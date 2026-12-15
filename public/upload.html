@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Upload a game — Slungus Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <a class="brand" href="/">SLUNGUS<span>GAMES</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link" href="/">← Back to games</a></nav>
+  </header>
+  <main class="auth-wrap upload-wrap">
+    <section class="auth-card upload-card">
+      <span class="eyebrow">ADD TO THE ARCADE</span>
+      <h1>Upload a game</h1>
+      <p class="auth-intro">Share a self-contained HTML game with the community.</p>
+      <p class="login-required" data-login-required hidden>You need to <a href="/login">log in</a> before uploading.</p>
+      <form class="form-stack" data-upload-form>
+        <label for="title">Game title</label>
+        <input id="title" name="title" type="text" required maxlength="80" placeholder="Neon Runner">
+        <label for="description">Description <span class="optional">(optional)</span></label>
+        <textarea id="description" name="description" maxlength="300" rows="3" placeholder="A quick description of your game"></textarea>
+        <label for="gameFile">HTML game file</label>
+        <input id="gameFile" name="gameFile" type="file" accept=".html,text/html" required>
+        <span class="field-hint">One .html file, up to 5 MB. Keep your game self-contained.</span>
+        <label for="uploadPassword">Upload password</label>
+        <input id="uploadPassword" name="uploadPassword" type="password" autocomplete="off" required>
+        <p class="form-message" data-form-message role="status"></p>
+        <button class="button button-primary button-wide" type="submit">Upload to the arcade <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+    <div class="auth-decoration" aria-hidden="true"><span>✦</span><span>✧</span><span>✳</span></div>
+  </main>
+</body>
+</html>

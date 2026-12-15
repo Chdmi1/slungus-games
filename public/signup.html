@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Create account — Slungus Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <a class="brand" href="/">SLUNGUS<span>GAMES</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link" href="/">← Back to games</a></nav>
+  </header>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <span class="eyebrow">JOIN THE ARCADE</span>
+      <h1>Create account</h1>
+      <p class="auth-intro">One account gets you closer to game night.</p>
+      <form class="form-stack" data-auth-form data-endpoint="/api/signup">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]+">
+        <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+        <span class="field-hint">Use at least 10 characters.</span>
+        <p class="form-message" data-form-message role="status"></p>
+        <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-switch">Already a member? <a href="/login">Log in</a></p>
+    </section>
+    <div class="auth-decoration" aria-hidden="true"><span>✦</span><span>✧</span><span>✳</span></div>
+  </main>
+</body>
+</html>

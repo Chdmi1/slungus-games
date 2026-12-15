@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Log in — Slungus Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <a class="brand" href="/">SLUNGUS<span>GAMES</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a class="nav-link" href="/">← Back to games</a></nav>
+  </header>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h1>Log in</h1>
+      <p class="auth-intro">Pick up where you left off in the arcade.</p>
+      <form class="form-stack" data-auth-form data-endpoint="/api/login">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p class="form-message" data-form-message role="status"></p>
+        <button class="button button-primary button-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-switch">New around here? <a href="/signup">Create an account</a></p>
+    </section>
+    <div class="auth-decoration" aria-hidden="true"><span>✦</span><span>✧</span><span>✳</span></div>
+  </main>
+</body>
+</html>
