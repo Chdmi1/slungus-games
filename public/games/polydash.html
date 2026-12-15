@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8fd0ff">
+<title>PolyDash — Time Trial</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fd0ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;color:white;text-shadow:0 2px 3px #183456;pointer-events:none}.top{position:absolute;top:15px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}.time{font:800 clamp(30px,6vw,52px)/1 ui-monospace,monospace}.best{margin-top:5px;font:700 13px ui-monospace,monospace}.splits{position:absolute;top:16px;left:17px;font:700 14px/1.7 ui-monospace,monospace}.splits div{opacity:.55}.splits .done{opacity:1;color:#9bffb5}.speed{position:absolute;right:20px;bottom:18px;text-align:right;font:800 52px/1 ui-monospace,monospace}.speed small{display:block;font:700 13px system-ui}.help{position:absolute;left:16px;bottom:14px;font-size:12px;line-height:1.55}.message{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(20px,4vw,36px);font-weight:850;white-space:pre-line}.badge{position:absolute;top:16px;right:16px;font-size:12px;font-weight:800;letter-spacing:.14em}.touch{position:absolute;right:14px;bottom:95px;display:none;gap:8px;pointer-events:auto}.touch button{width:53px;height:53px;border:1px solid #fff8;border-radius:14px;background:#193a6580;color:#fff;font-size:22px;font-weight:bold;touch-action:none}.touch .gas{background:#237844a8}@media(max-width:700px){.touch{display:flex}.help{max-width:45%;font-size:10px}.splits{font-size:11px}.speed{font-size:40px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="top"><div class="time" id="timer">00:00.000</div><div class="best" id="best">BEST --:--.---</div></div>
+  <div class="splits" id="splits"><div>CP 1&nbsp; --:--.---</div><div>CP 2&nbsp; --:--.---</div><div>CP 3&nbsp; --:--.---</div></div>
+  <div class="speed"><span id="speed">0</span><small>KM/H</small></div>
+  <div class="message" id="message">POLYDASH<br><small>Press W or ↑ to start</small></div>
+  <div class="badge">TIME TRIAL</div>
+  <div class="help">WASD / Arrows: drive<br>Space: brake &nbsp; R: respawn &nbsp; T: restart</div>
+  <div class="touch"><button data-key="ArrowLeft">‹</button><button class="gas" data-key="ArrowUp">▲</button><button data-key="ArrowRight">›</button></div>
+</div>
+<script>
+(() => {
+  const canvas = document.querySelector('#game');
+  const ctx = canvas.getContext('2d');
+  const timer = document.querySelector('#timer');
+  const bestEl = document.querySelector('#best');
+  const speedEl = document.querySelector('#speed');
+  const message = document.querySelector('#message');
+  const splitRows = [...document.querySelectorAll('#splits div')];
+  const bestKey = 'polydash.pb.v1';
+  const cx = 0, cy = 0, rx = 275, ry = 165, road = 82;
+  const car = { x: rx + cx, y: cy - 15, angle: -0.08, speed: 0 };
+  const keys = new Set();
+  let state = 'ready', elapsed = 0, progress = -0.08, checkpoint = 0, last = performance.now(), best = readBest();
+
+  function readBest() { try { return Number(localStorage.getItem(bestKey)) || null; } catch { return null; } }
+  function format(seconds) {
+    const ms = Math.max(0, Math.round(seconds * 1000));
+    return `${String(Math.floor(ms / 60000)).padStart(2,'0')}:${String(Math.floor(ms % 60000 / 1000)).padStart(2,'0')}.${String(ms % 1000).padStart(3,'0')}`;
+  }
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function reset() {
+    car.x = rx + cx;
+    car.y = cy - 15;
+    car.angle = Math.PI / 2 - 0.08;
+    car.speed = 0;
+    elapsed = 0;
+    progress = -0.08;
+    checkpoint = 0;
+    state = 'ready';
+    splitRows.forEach(row => { row.className = ''; row.textContent = `CP ${splitRows.indexOf(row) + 1}  --:--.---`; });
+    timer.textContent = '00:00.000';
+    message.innerHTML = 'POLYDASH<br><small>Press W or ↑ to start</small>';
+  }
+  function draw() {
+    const w = innerWidth, h = innerHeight;
+    const scale = Math.min(w / 900, h / 590, 1.45);
+    const ox = w / 2 - cx * scale, oy = h / 2 - cy * scale;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+    const sky = ctx.createLinearGradient(0,-360,0,360);
+    sky.addColorStop(0,'#74b9fa'); sky.addColorStop(1,'#c7e9ff');
+    ctx.fillStyle = sky; ctx.fillRect(-w/scale,-h/scale,w*2/scale,h*2/scale);
+    for (let i=0;i<30;i++) {
+      const x = ((i*179+63)%1100)-550, y = ((i*97+21)%800)-400;
+      ctx.fillStyle = i%2 ? '#fff7' : '#f2fbff99';
+      ctx.beginPath(); ctx.ellipse(x,y,18+(i%5)*7,8+(i%4)*4,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#79bf66'; ctx.fillRect(-520,-340,1040,680);
+    for(let i=0;i<90;i++){
+      const a=i*2.399, r=340+(i%7)*24, x=Math.cos(a)*r, y=Math.sin(a)*r*.62;
+      ctx.fillStyle=i%3?'#3e9954':'#529f4d';
+      ctx.beginPath();ctx.moveTo(x,y-15);ctx.lineTo(x-12,y+10);ctx.lineTo(x+13,y+10);ctx.fill();
+      ctx.fillStyle='#755b42';ctx.fillRect(x-2,y+7,4,10);
+    }
+    ctx.lineCap='round';
+    ctx.strokeStyle='#e7e6dd';ctx.lineWidth=road+22;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#424958';ctx.lineWidth=road;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([19,17]);ctx.strokeStyle='#f6d978';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    // Checkpoint arches are placed in race order around the circuit.
+    for(let i=0;i<3;i++){
+      const a=(i+1)*Math.PI/2, x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+      ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/2);
+      ctx.fillStyle=i<checkpoint?'#2fd58b':i===checkpoint?'#ff9f1c':'#d55e4d';
+      ctx.fillRect(-road/2,-5,road,10);
+      ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('CP '+(i+1),0,-13);
+      ctx.restore();
+    }
+    ctx.save();ctx.translate(cx+rx,cy);ctx.fillStyle='#39bd70';ctx.fillRect(-5,-road/2,10,road);
+    for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#111':'#fff';ctx.fillRect(-5,-road/2+i*road/8,10,road/8);}
+    ctx.restore();
+    ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.angle);
+    ctx.fillStyle='#202b3d';ctx.fillRect(-14,-21,8,14);ctx.fillRect(7,-21,8,14);ctx.fillRect(-14,8,8,14);ctx.fillRect(7,8,8,14);
+    ctx.shadowColor='#18283c88';ctx.shadowBlur=12;ctx.shadowOffsetY=6;
+    ctx.fillStyle='#f34343';ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(13,-15);ctx.lineTo(12,21);ctx.lineTo(0,25);ctx.lineTo(-12,21);ctx.lineTo(-13,-15);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#b9e8ff';ctx.fillRect(-8,-11,16,10);ctx.fillStyle='#fff4a8';ctx.fillRect(-9,-23,5,4);ctx.fillRect(4,-23,5,4);
+    ctx.restore();ctx.restore();
+  }
+  function update(dt) {
+    const up=keys.has('ArrowUp')||keys.has('KeyW'), down=keys.has('ArrowDown')||keys.has('KeyS');
+    const left=keys.has('ArrowLeft')||keys.has('KeyA'), right=keys.has('ArrowRight')||keys.has('KeyD');
+    const brake=keys.has('Space');
+    if(state==='ready'&&(up||down)){state='run';message.textContent='';}
+    if(state==='run')elapsed+=dt;
+    const steer=(right?1:0)-(left?1:0);
+    car.speed += (up?230:0)*dt;
+    car.speed -= (down?270:0)*dt;
+    car.speed -= (brake?360:18)*dt*Math.sign(car.speed);
+    car.speed=Math.max(-95,Math.min(330,car.speed));
+    const turn=steer*(0.6+Math.min(Math.abs(car.speed)/130,1.35))*dt*Math.sign(car.speed||1);
+    car.angle+=turn;
+    car.x+=Math.cos(car.angle)*car.speed*dt;
+    car.y+=Math.sin(car.angle)*car.speed*dt;
+    const dx=(car.x-cx)/rx,dy=(car.y-cy)/ry;
+    const ring=Math.hypot(dx,dy), off=Math.abs(ring-1)*Math.min(rx,ry);
+    if(off>road/2-5)car.speed*=Math.max(0,1-2.6*dt);
+    const angle=Math.atan2(dy,dx);
+    let delta=angle-((progress%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
+    if(delta>Math.PI)delta-=Math.PI*2;
+    if(delta< -Math.PI)delta+=Math.PI*2;
+    if(Math.abs(delta)<.25&&car.speed>0&&off<road/2)progress+=delta;
+    const gates=[Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2];
+    if(state==='run'&&checkpoint<3&&progress>=gates[checkpoint]){
+      splitRows[checkpoint].classList.add('done');
+      splitRows[checkpoint].textContent=`CP ${checkpoint+1}  ${format(elapsed)}`;
+      checkpoint++;
+    }
+    if(state==='run'&&checkpoint===3&&progress>=gates[3]){
+      state='finished';car.speed=0;
+      if(best===null||elapsed<best){best=elapsed;try{localStorage.setItem(bestKey,String(best));}catch{};parent.postMessage({type:'polydash:save',time:elapsed},'*');message.textContent='NEW PERSONAL BEST!';}
+      else message.textContent='FINISH';
+      message.innerHTML+=`<br><small>${format(elapsed)} · Press T to race again</small>`;
+    }
+    timer.textContent=format(state==='finished'?elapsed:elapsed);
+    speedEl.textContent=Math.round(Math.abs(car.speed)*.72);
+    bestEl.textContent=`BEST ${best===null?'--:--.---':format(best)}`;
+  }
+  function frame(now){
+    const dt=Math.min(.04,(now-last)/1000);last=now;
+    if(state!=='finished')update(dt);
+    draw();requestAnimationFrame(frame);
+  }
+  addEventListener('message',event=>{if(event.source===parent&&event.data?.type==='polydash:best'){best=Number.isFinite(event.data.best)?event.data.best:null;bestEl.textContent=`BEST ${best===null?'--:--.---':format(best)}`;}});
+  parent.postMessage({type:'polydash:load'},'*');
+  addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'){const gateAngle=checkpoint*Math.PI/2;car.x=cx+rx*Math.cos(gateAngle);car.y=cy+ry*Math.sin(gateAngle);car.angle=gateAngle+Math.PI/2;car.speed=0;progress=gateAngle-.08;}if(e.code==='KeyT')reset();});
+  addEventListener('keyup',e=>keys.delete(e.code));
+  addEventListener('blur',()=>keys.clear());
+  document.querySelectorAll('[data-key]').forEach(button=>{
+    const key=button.dataset.key;
+    button.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(key);button.setPointerCapture(e.pointerId);});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>keys.delete(key));
+  });
+  addEventListener('resize',resize);resize();
+  bestEl.textContent=`BEST ${best===null?'--:--.---':format(best)}`;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

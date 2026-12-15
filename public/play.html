@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Play — Slungus Games</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="play-page">
+  <header class="play-bar">
+    <a class="brand" href="/">SLUNGUS<span>GAMES</span></a>
+    <h1 data-play-title>Loading game…</h1>
+    <a class="button button-outline" href="/">Back to games</a>
+  </header>
+  <main class="game-stage">
+    <p class="empty-state" data-play-error hidden>This game could not be found. <a href="/">Return to the arcade.</a></p>
+    <iframe class="game-frame" data-game-frame title="Game player" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="fullscreen; gamepad"></iframe>
+  </main>
+</body>
+</html>

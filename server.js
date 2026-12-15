@@ -1,193 +1,255 @@
 require('dotenv').config();
-const express = require('express');
-const session = require('express-session');
-const SQLiteStore = require('connect-sqlite3')(session);
-const multer = require('multer');
-const { v4: uuidv4 } = require('uuid');
-const cloudinary = require('cloudinary').v2;
-const fs = require('fs');
-const path = require('path');
 
-// --- Setup Cloudinary ---
-cloudinary.config({ 
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-  api_key: process.env.CLOUDINARY_API_KEY, 
-  api_secret: process.env.CLOUDINARY_API_SECRET 
-});
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const bcrypt = require('bcryptjs');
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
+const multer = require('multer');
+const session = require('express-session');
+const { db, SQLiteSessionStore } = require('./db');
 
 const app = express();
-app.use(express.json());
-app.use(express.static('public')); // Serve your HTML/CSS/JS
+const isProduction = process.env.NODE_ENV === 'production';
+const sessionSecret = process.env.SESSION_SECRET;
 
-// --- SQLite Session Store ---
-// This ensures login sessions persist even after server restarts
-const store = new SQLiteStore({
-  db: 'sessions.db',
-  dir: './',
-  table: 'sessions',
-  interval: 120000
-});
-
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'default-secret-change-me',
-  resave: false,
-  saveUninitialized: true,
-  store: store
-}));
-
-// --- Multer Config for Temporary Uploads ---
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = './uploads';
-    if (!fs.existsSync(dir)){
-      fs.mkdirSync(dir);
-    }
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${uuidv4()}-${file.originalname}`);
-  }
-});
-const upload = multer({ storage });
-
-// --- In-Memory User Store (Simple for demo) ---
-// In production, put this in SQLite too, but let's keep it simple first.
-let users = []; 
-
-// --- Routes ---
-
-// Login Check Middleware
-function isLoggedIn(req, res, next) {
-  if (req.session.userId) return next();
-  res.redirect('/login');
+if (isProduction && !sessionSecret) {
+  throw new Error('SESSION_SECRET must be set in production.');
 }
 
-// Upload Route
-app.post('/upload', isLoggedIn, upload.single('gameFile'), async (req, res) => {
-  const password = req.body.uploadPassword;
-  
-  if (password !== 'slungus') {
-    return res.send('<h1>Wrong Password!</h1><a href="/upload">Try Again</a>');
-  }
-
-  try {
-    // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload(req.file.path, {
-      resource_type: 'auto',
-      folder: 'slungus-games'
-    });
-
-    // Save Game Info to Local JSON (Simple DB)
-    const gamesFile = './games.json';
-    let games = [];
-    if (fs.existsSync(gamesFile)) {
-      games = JSON.parse(fs.readFileSync(gamesFile));
+app.set('trust proxy', isProduction ? 1 : false);
+app.use(helmet({
+  originAgentCluster: false,
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      fontSrc: ["'self'", 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      connectSrc: ["'self'"],
+      frameSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: isProduction ? [] : null
     }
-    
-    games.unshift({
-      id: uuidv4(),
-      title: req.body.gameTitle || 'Untitled Game',
-      url: result.secure_url,
-      date: new Date().toISOString()
+  }
+}));
+app.use(express.json({ limit: '16kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(session({
+  name: 'slungus.sid',
+  secret: sessionSecret || crypto.randomBytes(32).toString('hex'),
+  store: new SQLiteSessionStore(),
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProduction,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  }
+}));
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+const uploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+const uploadDirectory = path.join(path.dirname(process.env.DB_PATH || path.join(__dirname, 'data', 'slungus.sqlite')), 'games');
+fs.mkdirSync(uploadDirectory, { recursive: true });
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter(req, file, callback) {
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (extension !== '.html' || !['text/html', 'application/xhtml+xml'].includes(file.mimetype)) {
+      return callback(new Error('Upload one .html game file.'));
+    }
+    callback(null, true);
+  }
+});
+
+const builtInGame = {
+  id: 'polydash',
+  title: 'PolyDash — Time Trial',
+  description: 'Race a low-poly circuit, hit every checkpoint, and chase your best time.',
+  creator: 'Slungus Games',
+  builtIn: true
+};
+
+function isValidUsername(username) {
+  return typeof username === 'string' && /^[A-Za-z0-9_-]{3,24}$/.test(username);
+}
+
+function getPublicGame(row) {
+  return {
+    id: String(row.id),
+    title: row.title,
+    description: row.description,
+    creator: row.creator,
+    builtIn: false
+  };
+}
+
+function findGame(id) {
+  if (id === builtInGame.id) return builtInGame;
+  const row = db.prepare(`
+    SELECT games.id, games.title, games.description, games.file_name, users.username AS creator
+    FROM games JOIN users ON users.id = games.owner_id
+    WHERE games.id = ?
+  `).get(Number(id));
+  return row ? { ...getPublicGame(row), fileName: row.file_name } : null;
+}
+
+function requireUser(req, res, next) {
+  const user = req.session.userId
+    ? db.prepare('SELECT id, username FROM users WHERE id = ?').get(req.session.userId)
+    : null;
+  if (!user) return res.status(401).json({ error: 'Log in to continue.' });
+  req.user = user;
+  next();
+}
+
+app.get('/api/me', (req, res) => {
+  const user = req.session.userId
+    ? db.prepare('SELECT username FROM users WHERE id = ?').get(req.session.userId)
+    : null;
+  res.json({ user: user || null });
+});
+
+app.post('/api/signup', authLimiter, (req, res, next) => {
+  const { username, password } = req.body || {};
+  if (!isValidUsername(username)) {
+    return res.status(400).json({ error: 'Username must be 3–24 characters using letters, numbers, _ or -.' });
+  }
+  if (typeof password !== 'string' || password.length < 10 || password.length > 128) {
+    return res.status(400).json({ error: 'Password must be between 10 and 128 characters.' });
+  }
+  try {
+    const result = db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
+      .run(username, bcrypt.hashSync(password, 12));
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.userId = Number(result.lastInsertRowid);
+      res.status(201).json({ user: { username } });
     });
-
-    fs.writeFileSync(gamesFile, JSON.stringify(games, null, 2));
-
-    // Clean up temp file
-    fs.unlinkSync(req.file.path);
-
-    res.redirect('/');
   } catch (error) {
-    console.error(error);
-    res.status(500).send('Upload failed');
+    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      return res.status(409).json({ error: 'That username is already taken.' });
+    }
+    next(error);
   }
 });
 
-// Play Game
-app.get('/play/:id', async (req, res) => {
-  const gamesFile = './games.json';
-  if (!fs.existsSync(gamesFile)) return res.status(404).send('No games found');
-  
-  const games = JSON.parse(fs.readFileSync(gamesFile));
-  const game = games.find(g => g.id === req.params.id);
-  
-  if (!game) return res.status(404).send('Game not found');
-  
-  res.redirect(game.url);
-});
-
-// Home Page
-app.get('/', (req, res) => {
-  const gamesFile = './games.json';
-  let games = [];
-  if (fs.existsSync(gamesFile)) {
-    games = JSON.parse(fs.readFileSync(gamesFile));
+app.post('/api/login', authLimiter, (req, res, next) => {
+  const { username, password } = req.body || {};
+  if (typeof username !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Enter your username and password.' });
   }
-
-  res.send(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Slungus Games</title>
-      <style>
-        body { background: #1a1a1a; color: white; font-family: sans-serif; padding: 20px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-        .card { background: #333; padding: 15px; border-radius: 8px; text-align: center; }
-        .card h3 { margin: 0 0 10px 0; }
-        a { color: #00ffcc; text-decoration: none; }
-        button { background: #00ffcc; border: none; padding: 10px; cursor: pointer; border-radius: 5px; }
-      </style>
-    </head>
-    <body>
-      <h1>Slungus Games</h1>
-      <div class="grid">
-        ${games.map(g => `
-          <div class="card">
-            <h3>${g.title}</h3>
-            <a href="/play/${g.id}">Play Now</a>
-          </div>
-        `).join('')}
-      </div>
-      <br>
-      <a href="/upload"><button>Upload New Game</button></a>
-    </body>
-    </html>
-  `);
-});
-
-// Simple Login/Signup Page (In-memory for now)
-app.get('/login', (req, res) => {
-  if (req.session.userId) return res.redirect('/');
-  
-  res.send(`
-    <form method="POST" action="/login">
-      Username: <input name="username"><br>
-      Password: <input type="password" name="password"><br>
-      <button type="submit">Login</button>
-    </form>
-  `);
-});
-
-app.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  // Simple check: if user exists in our array or create them
-  let user = users.find(u => u.username === username && u.password === password);
-  if (!user) {
-    // Auto-register if not exists (for simplicity)
-    user = { username, password };
-    users.push(user);
+  const user = db.prepare('SELECT id, username, password_hash FROM users WHERE username = ?').get(username);
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(401).json({ error: 'Incorrect username or password.' });
   }
-  req.session.userId = user.username;
-  res.redirect('/');
+  req.session.regenerate((error) => {
+    if (error) return next(error);
+    req.session.userId = user.id;
+    res.json({ user: { username: user.username } });
+  });
 });
 
-app.get('/logout', (req, res) => {
-  req.session.destroy();
-  res.redirect('/');
+app.post('/api/logout', (req, res, next) => {
+  req.session.destroy((error) => {
+    if (error) return next(error);
+    res.clearCookie('slungus.sid');
+    res.status(204).end();
+  });
 });
 
-// Start Server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.get('/api/games', (req, res) => {
+  const rows = db.prepare(`
+    SELECT games.id, games.title, games.description, users.username AS creator
+    FROM games JOIN users ON users.id = games.owner_id
+    ORDER BY games.created_at DESC, games.id DESC
+  `).all();
+  res.json([builtInGame, ...rows.map(getPublicGame)]);
+});
+
+app.get('/api/games/:id', (req, res) => {
+  const game = findGame(req.params.id);
+  if (!game) return res.status(404).json({ error: 'Game not found.' });
+  res.json(game);
+});
+
+app.post('/api/games', requireUser, uploadLimiter, (req, res, next) => {
+  upload.single('gameFile')(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({ error: error.message });
+    }
+    const { title, description = '' } = req.body || {};
+    if (typeof title !== 'string' || !title.trim() || title.trim().length > 80) {
+      return res.status(400).json({ error: 'Enter a game title of up to 80 characters.' });
+    }
+    if (typeof description !== 'string' || description.length > 300) {
+      return res.status(400).json({ error: 'Descriptions must be 300 characters or fewer.' });
+    }
+    if (!req.file || !/<(?:!doctype\s+html|html)(?:\s|>)/i.test(req.file.buffer.toString('utf8', 0, 2048))) {
+      return res.status(400).json({ error: 'The file must contain an HTML document.' });
+    }
+    const fileName = `${crypto.randomUUID()}.html`;
+    const destination = path.join(uploadDirectory, fileName);
+    try {
+      fs.writeFileSync(destination, req.file.buffer, { flag: 'wx' });
+      const result = db.prepare(`
+        INSERT INTO games (title, description, file_name, owner_id)
+        VALUES (?, ?, ?, ?)
+      `).run(title.trim(), description.trim(), fileName, req.user.id);
+      res.status(201).json({ id: String(result.lastInsertRowid) });
+    } catch (writeError) {
+      fs.rmSync(destination, { force: true });
+      next(writeError);
+    }
+  });
+});
+
+app.get('/play/:id', (req, res) => {
+  if (!findGame(req.params.id)) return res.status(404).send('Game not found.');
+  res.sendFile(path.join(__dirname, 'public', 'play.html'));
+});
+
+app.get('/game-content/:id', (req, res, next) => {
+  const game = findGame(req.params.id);
+  if (!game) return res.status(404).send('Game not found.');
+  const filePath = game.builtIn
+    ? path.join(__dirname, 'public', 'games', 'polydash.html')
+    : path.join(uploadDirectory, game.fileName);
+  res.set({
+    'Content-Security-Policy': "default-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; frame-ancestors 'self'; sandbox allow-scripts allow-pointer-lock allow-forms",
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.sendFile(filePath, (error) => {
+    if (error && !res.headersSent) next(error);
+  });
+});
+
+app.get('/healthz', (req, res) => res.status(200).send('ok'));
+
+app.use((error, req, res, next) => {
+  console.error(error);
+  if (res.headersSent) return next(error);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
+
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Slungus Games listening on port ${port}`);
 });

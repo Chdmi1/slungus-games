@@ -125,7 +125,51 @@ async function setupUploadForm() {
   });
 }
 
+async function setupGamePlayer() {
+  const frame = document.querySelector('[data-game-frame]');
+  if (!frame) return;
+  const title = document.querySelector('[data-play-title]');
+  const id = decodeURIComponent(window.location.pathname.split('/').pop());
+  try {
+    const game = await requestJson(`/api/games/${encodeURIComponent(id)}`);
+    title.textContent = game.title;
+    frame.title = game.title;
+    if (id === 'polydash') {
+      window.addEventListener('message', (event) => {
+        if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
+        if (event.data.type === 'polydash:load') {
+          let best = null;
+          try {
+            const value = Number(localStorage.getItem('polydash.pb.v1'));
+            if (Number.isFinite(value) && value > 0) best = value;
+          } catch {
+            return;
+          }
+          frame.contentWindow.postMessage({ type: 'polydash:best', best }, '*');
+        } else if (event.data.type === 'polydash:save') {
+          const time = Number(event.data.time);
+          if (!Number.isFinite(time) || time <= 0 || time > 36000) return;
+          try {
+            const previous = Number(localStorage.getItem('polydash.pb.v1'));
+            if (!previous || time < previous) localStorage.setItem('polydash.pb.v1', String(time));
+            const best = Number(localStorage.getItem('polydash.pb.v1'));
+            frame.contentWindow.postMessage({ type: 'polydash:best', best }, '*');
+          } catch {
+            return;
+          }
+        }
+      });
+    }
+    frame.src = `/game-content/${encodeURIComponent(id)}`;
+  } catch {
+    title.textContent = 'Game unavailable';
+    frame.remove();
+    document.querySelector('[data-play-error]').hidden = false;
+  }
+}
+
 renderNavigation();
 renderGames();
 setupAuthForm();
 setupUploadForm();
+setupGamePlayer();

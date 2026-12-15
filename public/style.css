@@ -149,6 +149,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .game-card-body p { min-height: 38px; margin: 7px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .game-creator { color: #848ba0; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
 .empty-state { grid-column: 1 / -1; min-height: 210px; padding: 30px; border: 1px dashed rgba(192,203,255,.16); border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+.empty-state[hidden] { display: none; }
 .empty-state h3 { margin: 9px 0 0; color: var(--text); font: 600 19px var(--font-display); }
 .empty-state p { margin: 8px 0 17px; font-size: 13px; }
 .empty-icon { color: var(--purple); font-size: 28px; }.loading-mark { width: 19px; height: 19px; border: 2px solid rgba(167,139,250,.22); border-top-color: var(--purple); border-radius: 50%; animation: spin .8s linear infinite; }

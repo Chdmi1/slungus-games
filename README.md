@@ -1,24 +1,22 @@
 # Slungus Games
 
-A dark-themed community arcade for browser games made with Node.js, Express, and SQLite.
+A community arcade for discovering, playing, and sharing browser games. PolyDash, a keyboard-driven time trial, is included out of the box.
 
 ## Run locally
 
-Requires Node.js 18 or newer.
+Requires Node.js 22 or newer.
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The default upload password is `slungus`; set `UPLOAD_PASSWORD` to change it. Users, games, and sessions are stored in SQLite at `data/slungus.sqlite`, and uploaded UTF-8 HTML files are stored in `public/games/`. Set `DB_PATH` to choose another database location.
+Open [http://localhost:3000](http://localhost:3000). Create an account to upload one `.html` game file (up to 5 MB). Accounts, sessions, and game listings are stored in SQLite; uploaded files are stored alongside the database in `data/games/`. Set `DB_PATH` to move the database and uploads to another persistent location.
 
-## Production and hosting
+## Deploy to Render
 
-Deploy the Express server to Render or another Node.js host. GitHub Pages only serves static files and cannot run this backend; use it for the source repository, not as the application server. On Render, add a persistent disk and set `DB_PATH` to a location on that disk so the database and uploaded games survive restarts or redeploys.
+Create a Render Web Service from this repository. `render.yaml` configures the Node service, a persistent disk at `/var/data`, `DB_PATH`, and a generated `SESSION_SECRET`. The disk keeps the SQLite database and uploaded games across deploys. A persistent disk requires a paid Render instance.
 
-Set `SESSION_SECRET` to a long, random secret and set `UPLOAD_PASSWORD` to a private value in the host's environment settings. HTTPS is required in production for secure session cookies. The application rejects production startup if `SESSION_SECRET` is missing.
+## Game uploads
 
-## Upload and game isolation
-
-Account passwords are bcrypt-hashed, and sessions are stored in SQLite. Uploads require an account and the upload password; only `.html` files up to 5 MB are accepted. Games run in a sandboxed iframe with a restrictive Content Security Policy. Treat community HTML as untrusted: the sandbox prevents access to the parent page and its session, but published games can still execute scripts inside their isolated frame and may request external resources.
+Uploaded games are served from a separate content route inside a sandboxed iframe, not from the arcade's origin context. The player adds a restrictive Content Security Policy; treat community HTML as untrusted regardless, since game scripts can still run within their isolated frame and make external requests.
