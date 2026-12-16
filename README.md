@@ -2,6 +2,8 @@
 
 A community arcade for discovering, playing, and sharing browser games. PolyDash, a keyboard-driven time trial, is included out of the box.
 
+The home page organizes games into Racing, Action, Puzzle, and Arcade categories. PolyDash is listed under Racing; newly uploaded games can be assigned a category and the category filters show an empty state until more games are added.
+
 ## Run locally
 
 Requires Node.js 22 or newer.
@@ -11,7 +13,7 @@ npm ci
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Create an account to upload one `.html` game file (up to 5 MB). Accounts, sessions, and game listings are stored in SQLite; uploaded files are stored alongside the database in `data/games/`. Set `DB_PATH` to move the database and uploads to another persistent location.
+Open [http://localhost:3000](http://localhost:3000). Create an account to upload one `.html` game file (up to 5 MB) and choose its category. Accounts, sessions, categories, and game listings are stored in SQLite; uploaded files are stored alongside the database in `data/games/`. Set `DB_PATH` to move the database and uploads to another persistent location.
 
 ## Deploy the static arcade to GitHub Pages
 

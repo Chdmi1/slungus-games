@@ -82,6 +82,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .button:hover { transform: translateY(-2px); }
 .button:disabled { opacity: .58; cursor: wait; transform: none; }
+[data-server-feature][hidden] { display: none !important; }
 .button-primary { background: var(--purple); color: #151122; box-shadow: 0 6px 22px rgba(167, 139, 250, .13); }
 .button-primary:hover { background: #b7a3ff; box-shadow: 0 8px 28px rgba(167, 139, 250, .25); }
 .button-outline { border-color: rgba(167, 139, 250, .35); background: rgba(167, 139, 250, .07); color: #d3c7ff; }
@@ -125,6 +126,11 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 22px; }
 .section-heading h2, .upload-cta h2 { margin: 7px 0 0; font: 600 25px var(--font-display); letter-spacing: -.04em; }
 .game-count { color: #83899e; font-size: 10px; letter-spacing: .12em; }
+.category-filters { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 20px; }
+.category-filter { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.025); color: #aeb3c5; font-size: 11px; font-weight: 600; cursor: pointer; transition: .18s ease; }
+.category-filter:hover { border-color: rgba(167,139,250,.4); color: var(--text); }
+.category-filter[aria-pressed="true"] { border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.14); color: #d3c7ff; }
+.category-filter:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
 .game-card { display: block; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .game-card:hover { transform: translateY(-5px); border-color: rgba(167, 139, 250, .4); box-shadow: 0 15px 40px rgba(0,0,0,.24); }
@@ -142,6 +148,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .play-indicator { position: absolute; right: 13px; bottom: 13px; z-index: 2; width: 32px; height: 32px; display: grid; place-items: center; padding-left: 2px; border: 1px solid rgba(255,255,255,.17); border-radius: 50%; background: rgba(9,11,18,.58); color: white; font-size: 11px; opacity: 0; transform: translateY(3px); transition: .2s ease; }
 .game-card:hover .play-indicator { opacity: 1; transform: none; }
 .game-card-body { padding: 16px 17px 17px; }
+.game-category { display: inline-block; margin-bottom: 8px; color: var(--cyan); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .game-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .game-card h3 { overflow: hidden; margin: 0; font: 600 16px var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
 .card-arrow { color: var(--cyan); opacity: 0; transition: .2s ease; }
@@ -169,8 +176,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .auth-intro { margin: 0 0 26px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .form-stack { display: flex; flex-direction: column; }
 .form-stack label { margin: 15px 0 7px; color: #d7d9e5; font-size: 12px; font-weight: 600; }
-.form-stack input, .form-stack textarea { width: 100%; border: 1px solid rgba(192,203,255,.14); border-radius: 7px; outline: none; background: #0c0f18; color: var(--text); padding: 12px 13px; font-size: 13px; transition: border-color .18s ease, box-shadow .18s ease; }
-.form-stack input:focus, .form-stack textarea:focus { border-color: rgba(167,139,250,.68); box-shadow: 0 0 0 3px rgba(167,139,250,.1); }
+.form-stack input, .form-stack textarea, .form-stack select { width: 100%; border: 1px solid rgba(192,203,255,.14); border-radius: 7px; outline: none; background: #0c0f18; color: var(--text); padding: 12px 13px; font-size: 13px; transition: border-color .18s ease, box-shadow .18s ease; }
+.form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus { border-color: rgba(167,139,250,.68); box-shadow: 0 0 0 3px rgba(167,139,250,.1); }
 .form-stack input[type="file"] { padding: 9px; color: var(--muted); }
 .form-stack input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 10px; border: 0; border-radius: 5px; background: #252238; color: #ddd5ff; font: 600 11px var(--font-body); cursor: pointer; }
 .form-stack textarea { resize: vertical; }

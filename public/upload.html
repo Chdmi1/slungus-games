@@ -23,6 +23,13 @@
       <form class="form-stack" data-upload-form>
         <label for="title">Game title</label>
         <input id="title" name="title" type="text" required maxlength="80" placeholder="Neon Runner">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="Arcade">Arcade</option>
+          <option value="Action">Action</option>
+          <option value="Puzzle">Puzzle</option>
+          <option value="Racing">Racing</option>
+        </select>
         <label for="description">Description <span class="optional">(optional)</span></label>
         <textarea id="description" name="description" maxlength="300" rows="3" placeholder="A quick description of your game"></textarea>
         <label for="gameFile">HTML game file</label>

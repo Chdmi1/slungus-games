@@ -22,6 +22,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'Arcade',
     file_name TEXT NOT NULL UNIQUE,
     owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -36,6 +37,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS sessions_expired_idx ON sessions(expired);
   CREATE INDEX IF NOT EXISTS games_created_at_idx ON games(created_at DESC);
 `);
+
+if (!db.pragma('table_info(games)').some((column) => column.name === 'category')) {
+  db.exec("ALTER TABLE games ADD COLUMN category TEXT NOT NULL DEFAULT 'Arcade'");
+}
 
 class SQLiteSessionStore extends session.Store {
   get(sid, callback) {

@@ -6,6 +6,10 @@ const escapeText = (value) => String(value).replace(/[&<>"']/g, (character) => (
   "'": '&#39;'
 })[character]);
 
+const gameCategories = ['Racing', 'Action', 'Puzzle', 'Arcade'];
+let catalogGames = [];
+let activeCategory = 'All';
+
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -35,49 +39,75 @@ async function renderNavigation() {
   }
 }
 
-async function renderGames() {
+function renderGameCards() {
   const grid = document.querySelector('[data-game-grid]');
   if (!grid) return;
   const count = document.querySelector('[data-game-count]');
+  const games = activeCategory === 'All'
+    ? catalogGames
+    : catalogGames.filter((game) => game.category === activeCategory);
+  count.textContent = activeCategory === 'All'
+    ? `${games.length} ${games.length === 1 ? 'GAME' : 'GAMES'}`
+    : `${games.length} ${games.length === 1 ? 'GAME' : 'GAMES'} IN ${activeCategory.toUpperCase()}`;
+  if (!games.length) {
+    const message = activeCategory === 'All'
+      ? 'No games yet. Be the first to add one.'
+      : `More ${escapeText(activeCategory.toLowerCase())} games are on the way.`;
+    grid.innerHTML = `<div class="empty-state"><span class="empty-icon">✳</span><h3>The arcade is warming up</h3><p>${message}</p></div>`;
+    return;
+  }
+  grid.innerHTML = games.map((game, index) => `
+    <a class="game-card" href="${escapeText(game.staticHref || `/play/${encodeURIComponent(game.id)}`)}">
+      <div class="game-art art-tone-${index % 4}">
+        <span class="game-art-mark">${['✳', '◈', '✦', '◎'][index % 4]}</span>
+        <span class="play-indicator" aria-hidden="true">▶</span>
+      </div>
+      <div class="game-card-body">
+        <span class="game-category">${escapeText(game.category || 'Arcade')}</span>
+        <div class="game-card-heading">
+          <h3>${escapeText(game.title)}</h3>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <p>${escapeText(game.description || 'Jump in and give this community game a try.')}</p>
+        <span class="game-creator">BY ${escapeText(game.creator)}</span>
+      </div>
+    </a>`).join('');
+}
+
+function setupCategoryFilters() {
+  const filters = document.querySelector('[data-category-filters]');
+  if (!filters) return;
+  filters.innerHTML = ['All', ...gameCategories].map((category) => `
+    <button class="category-filter" type="button" data-category="${category}" aria-pressed="${category === activeCategory}">
+      ${category === 'All' ? 'All games' : escapeText(category)}
+    </button>`).join('');
+  filters.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-category]');
+    if (!button) return;
+    activeCategory = button.dataset.category;
+    filters.querySelectorAll('[data-category]').forEach((filter) => {
+      filter.setAttribute('aria-pressed', String(filter === button));
+    });
+    renderGameCards();
+  });
+}
+
+async function renderGames() {
+  const grid = document.querySelector('[data-game-grid]');
+  if (!grid) return;
   try {
-    const games = await requestJson('/api/games');
-    count.textContent = `${games.length} ${games.length === 1 ? 'GAME' : 'GAMES'}`;
-    if (!games.length) {
-      grid.innerHTML = '<div class="empty-state"><span class="empty-icon">✳</span><h3>The arcade is warming up</h3><p>No games yet. Be the first to add one.</p><a class="button button-outline" href="/upload">Upload a game</a></div>';
-      return;
-    }
-    grid.innerHTML = games.map((game, index) => `
-      <a class="game-card" href="/play/${encodeURIComponent(game.id)}">
-        <div class="game-art art-tone-${index % 4}">
-          <span class="game-art-mark">${['✳', '◈', '✦', '◎'][index % 4]}</span>
-          <span class="play-indicator" aria-hidden="true">▶</span>
-        </div>
-        <div class="game-card-body">
-          <div class="game-card-heading">
-            <h3>${escapeText(game.title)}</h3>
-            <span class="card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <p>${escapeText(game.description || 'Jump in and give this community game a try.')}</p>
-          <span class="game-creator">BY ${escapeText(game.creator)}</span>
-        </div>
-      </a>`).join('');
+    catalogGames = await requestJson('/api/games');
+    renderGameCards();
   } catch {
-    count.textContent = '1 GAME';
-    grid.innerHTML = `
-      <a class="game-card" href="./games/polydash.html">
-        <div class="game-art art-tone-0">
-          <span class="game-art-mark">✳</span>
-          <span class="play-indicator" aria-hidden="true">▶</span>
-        </div>
-        <div class="game-card-body">
-          <div class="game-card-heading">
-            <h3>PolyDash — Time Trial</h3>
-            <span class="card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <p>Race a low-poly circuit, hit every checkpoint, and chase your best time.</p>
-          <span class="game-creator">BY SLUNGUS GAMES</span>
-        </div>
-      </a>`;
+    catalogGames = [{
+      id: 'polydash',
+      title: 'PolyDash — Time Trial',
+      description: 'Race a low-poly circuit, hit every checkpoint, and chase your best time.',
+      category: 'Racing',
+      creator: 'Slungus Games',
+      staticHref: './games/polydash.html'
+    }];
+    renderGameCards();
     document.querySelectorAll('[data-server-feature]').forEach((element) => { element.hidden = true; });
   }
 }
@@ -184,6 +214,7 @@ async function setupGamePlayer() {
 }
 
 renderNavigation();
+setupCategoryFilters();
 renderGames();
 setupAuthForm();
 setupUploadForm();

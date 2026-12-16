@@ -79,10 +79,13 @@ const upload = multer({
   }
 });
 
+const gameCategories = ['Racing', 'Action', 'Puzzle', 'Arcade'];
+
 const builtInGame = {
   id: 'polydash',
   title: 'PolyDash — Time Trial',
   description: 'Race a low-poly circuit, hit every checkpoint, and chase your best time.',
+  category: 'Racing',
   creator: 'Slungus Games',
   builtIn: true
 };
@@ -96,6 +99,7 @@ function getPublicGame(row) {
     id: String(row.id),
     title: row.title,
     description: row.description,
+    category: row.category,
     creator: row.creator,
     builtIn: false
   };
@@ -177,7 +181,7 @@ app.post('/api/logout', (req, res, next) => {
 
 app.get('/api/games', (req, res) => {
   const rows = db.prepare(`
-    SELECT games.id, games.title, games.description, users.username AS creator
+    SELECT games.id, games.title, games.description, games.category, users.username AS creator
     FROM games JOIN users ON users.id = games.owner_id
     ORDER BY games.created_at DESC, games.id DESC
   `).all();
@@ -195,12 +199,15 @@ app.post('/api/games', requireUser, uploadLimiter, (req, res, next) => {
     if (error) {
       return res.status(400).json({ error: error.message });
     }
-    const { title, description = '' } = req.body || {};
+    const { title, description = '', category = 'Arcade' } = req.body || {};
     if (typeof title !== 'string' || !title.trim() || title.trim().length > 80) {
       return res.status(400).json({ error: 'Enter a game title of up to 80 characters.' });
     }
     if (typeof description !== 'string' || description.length > 300) {
       return res.status(400).json({ error: 'Descriptions must be 300 characters or fewer.' });
+    }
+    if (typeof category !== 'string' || !gameCategories.includes(category)) {
+      return res.status(400).json({ error: 'Choose a valid game category.' });
     }
     if (!req.file || !/<(?:!doctype\s+html|html)(?:\s|>)/i.test(req.file.buffer.toString('utf8', 0, 2048))) {
       return res.status(400).json({ error: 'The file must contain an HTML document.' });
@@ -210,9 +217,9 @@ app.post('/api/games', requireUser, uploadLimiter, (req, res, next) => {
     try {
       fs.writeFileSync(destination, req.file.buffer, { flag: 'wx' });
       const result = db.prepare(`
-        INSERT INTO games (title, description, file_name, owner_id)
-        VALUES (?, ?, ?, ?)
-      `).run(title.trim(), description.trim(), fileName, req.user.id);
+        INSERT INTO games (title, description, category, file_name, owner_id)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(title.trim(), description.trim(), category, fileName, req.user.id);
       res.status(201).json({ id: String(result.lastInsertRowid) });
     } catch (writeError) {
       fs.rmSync(destination, { force: true });
