@@ -31,7 +31,7 @@ async function renderNavigation() {
       window.location.reload();
     });
   } catch {
-    nav.textContent = 'Account unavailable';
+    nav.hidden = true;
   }
 }
 
@@ -62,8 +62,23 @@ async function renderGames() {
         </div>
       </a>`).join('');
   } catch {
-    count.textContent = 'ARCADE OFFLINE';
-    grid.innerHTML = '<div class="empty-state"><h3>Couldn’t load the games</h3><p>Please refresh in a moment.</p></div>';
+    count.textContent = '1 GAME';
+    grid.innerHTML = `
+      <a class="game-card" href="./games/polydash.html">
+        <div class="game-art art-tone-0">
+          <span class="game-art-mark">✳</span>
+          <span class="play-indicator" aria-hidden="true">▶</span>
+        </div>
+        <div class="game-card-body">
+          <div class="game-card-heading">
+            <h3>PolyDash — Time Trial</h3>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </div>
+          <p>Race a low-poly circuit, hit every checkpoint, and chase your best time.</p>
+          <span class="game-creator">BY SLUNGUS GAMES</span>
+        </div>
+      </a>`;
+    document.querySelectorAll('[data-server-feature]').forEach((element) => { element.hidden = true; });
   }
 }
 
