@@ -15,7 +15,7 @@ Open [http://localhost:3000](http://localhost:3000). Create an account to upload
 
 ## Deploy the static arcade to GitHub Pages
 
-GitHub Pages publishes the files in `public/`; the included GitHub Actions workflow deploys them whenever you push to `main`. In the repository, open **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, and wait for the **Deploy static arcade to GitHub Pages** workflow to finish. The site will then be available at `https://chdmi1.github.io/slungus-games/`. PolyDash loads Three.js and cannon-es from jsDelivr, so players need an internet connection to those CDN files.
+GitHub Pages publishes the files in `public/`; the included GitHub Actions workflow deploys them whenever you push to `main` and attempts to enable Pages on its first run. If that first run cannot enable Pages, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source, then rerun the workflow. The site will then be available at `https://chdmi1.github.io/slungus-games/`. PolyDash loads Three.js and cannon-es from jsDelivr, so players need an internet connection to those CDN files.
 
 Pages serves static files only. PolyDash and the static arcade listing work there, but accounts, uploads, and community games need the Node.js server and SQLite database; those features will not work on Pages. The existing Render deployment configuration is still in the repository for running those server features.
 
