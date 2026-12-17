@@ -8,6 +8,7 @@
   let peerIds = () => [];
   let stream = null;
   let enabled = false;
+  let micMuted = false;
   const remoteVoice = new Set();
   const connections = new Map();
   const audioElements = new Map();
@@ -59,7 +60,7 @@
         document.body.append(audio);
         audioElements.set(id, audio);
       }
-      audio.srcObject = event.streams[0];
+      audio.srcObject = event.streams[0] || new MediaStream([event.track]);
       audio.play().catch(() => setStatus('Tap voice to enable audio playback'));
     };
     connection.onconnectionstatechange = () => {
@@ -151,13 +152,10 @@
 
   async function toggleVoice() {
     if (enabled) {
-      enabled = false;
-      send(null, 'state', { enabled: false });
-      closeAll();
-      stream?.getTracks().forEach((track) => track.stop());
-      stream = null;
-      button.textContent = 'Enable voice';
-      setStatus('Voice off');
+      micMuted = !micMuted;
+      stream?.getTracks().forEach((track) => { track.enabled = !micMuted; });
+      button.textContent = micMuted ? 'Unmute mic' : 'Mute mic';
+      setStatus(micMuted ? 'Mic muted' : 'Mic on');
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') {
@@ -165,8 +163,15 @@
       return;
     }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
       enabled = true;
+      micMuted = false;
       button.textContent = 'Mute mic';
       setStatus('Mic on');
       send(null, 'state', { enabled: true });
@@ -199,6 +204,7 @@
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     enabled = false;
+    micMuted = false;
     channel = null;
     userId = '';
     remoteVoice.clear();

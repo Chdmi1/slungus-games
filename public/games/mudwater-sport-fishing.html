@@ -74,7 +74,7 @@ body>canvas{filter:saturate(.88) contrast(1.05) sepia(.08)}
 .voice-audio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:600px){#online{right:4px;width:160px}#onlineChat{left:4px;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:min(340px,94vw)}#onlineChatButton{left:4px}#voiceToggle{left:88px}#voiceStatus{left:4px}}
 </style>
-<aside id="online" aria-label="Online players"><div id="onlineTitle">Online</div><div id="onlineRoom"></div><div id="onlineStatus">Offline mode</div><div id="onlinePlayers"></div><button id="onlineChatButton" type="button">Text chat</button><button id="voiceToggle" type="button">Enable voice</button><div id="voiceStatus">Voice off</div><a id="onlineLogin" href="../#account-area">Log in on the home page to play with others</a><div id="onlineFeed"></div></aside>
+<aside id="online" aria-label="Online players"><div id="onlineTitle">Online</div><div id="onlineRoom"></div><div id="onlineStatus">Offline mode</div><div id="onlinePlayers"></div><button id="onlineChatButton" type="button" aria-label="Open text chat (J)">Text chat (J)</button><button id="voiceToggle" type="button">Enable voice</button><div id="voiceStatus">Voice off</div><a id="onlineLogin" href="../#account-area">Log in on the home page to play with others</a><div id="onlineFeed"></div></aside>
 <div id="onlineChat"><div id="onlineChatLog"></div><form><input id="onlineChatInput" maxlength="120" autocomplete="off" aria-label="Chat message" placeholder="Message (Enter to send, Esc to close)"></form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./online-voice.js"></script>
@@ -891,7 +891,7 @@ const ONLINE=(()=>{
  chatBox.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=chatInput.value.trim().slice(0,120),now=Date.now();if(t&&now-lastChat>=2000){send('chat',{t});appendChat(name+': '+t);setBubble({bubble:localBubble},t,performance.now()+5000);lastChat=now}chatInput.value='';closeChat()});
  addEventListener('keydown',e=>{
   if(chatInput===document.activeElement){if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopImmediatePropagation();return}
-  if(e.key.toLowerCase()==='t'&&!e.repeat&&!(e.target instanceof Element&&e.target.closest('input,textarea,select'))){e.preventDefault();e.stopImmediatePropagation();openChat()}
+  if(e.key.toLowerCase()==='j'&&!e.repeat&&!(e.target instanceof Element&&e.target.closest('input,textarea,select'))){e.preventDefault();e.stopImmediatePropagation();openChat()}
  },true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hiddenAt&&Date.now()-hiddenAt>=60000&&!channel)joinRoom(S.loc)});
  addEventListener('pagehide',()=>{closed=true;if(channel){const old=channel;channel=null;ARC.sb.removeChannel(old).catch(()=>{})}});
