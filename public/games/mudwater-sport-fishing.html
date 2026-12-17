@@ -62,18 +62,22 @@ body>canvas{filter:saturate(.88) contrast(1.05) sepia(.08)}
 <style>
 #online{position:fixed;right:8px;top:50px;z-index:10;width:190px;padding:8px;background:#2b2117ee;border:1px solid #d6b87a;border-radius:3px;font:12px system-ui;color:#efe4cc;user-select:text}
 #online button,#onlineChatButton{font:12px system-ui;padding:4px 7px;margin:2px}
-#onlineTitle{font-weight:bold;color:#f2c573}#onlinePlayers{max-height:90px;overflow:auto}
+#onlineTitle{font-weight:bold;color:#f2c573}#onlinePlayers{max-height:70px;overflow:auto}
 #onlinePlayers div{display:flex;justify-content:space-between;align-items:center;gap:4px}
-#onlineStatus{font-size:11px;color:#d9cfae}#onlineChat{display:none;position:fixed;z-index:11;left:50%;bottom:82px;transform:translateX(-50%);width:min(380px,94vw);padding:8px;background:#2b2117ee;border:1px solid #d6b87a}
+#onlineStatus,#voiceStatus{font-size:11px;color:#d9cfae}#onlineChat{display:none;position:fixed;z-index:11;left:8px;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:min(340px,94vw);padding:8px;background:#2b2117ee;border:1px solid #d6b87a}
 #onlineChatLog{max-height:100px;overflow:auto;font:12px system-ui;user-select:text}
 #onlineChat input{width:100%;box-sizing:border-box;font:14px system-ui;padding:6px;user-select:text}
-#onlineEmotes{display:flex;flex-wrap:wrap}
 #onlineFeed{font-size:11px;max-height:82px;overflow:auto;border-top:1px solid #d6b87a66;margin-top:4px;padding-top:3px}
-@media(max-width:600px){#online{top:auto;bottom:90px;right:4px;width:160px}#onlineChat{bottom:82px}}
+#onlineChatButton,#voiceToggle{position:fixed;z-index:12;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:8px}
+#voiceToggle{left:94px}
+#voiceStatus{position:fixed;z-index:12;left:8px;bottom:calc(40px + env(safe-area-inset-bottom,0px));padding:2px 6px;background:#2b2117ee}
+.voice-audio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:600px){#online{right:4px;width:160px}#onlineChat{left:4px;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:min(340px,94vw)}#onlineChatButton{left:4px}#voiceToggle{left:88px}#voiceStatus{left:4px}}
 </style>
-<aside id="online" aria-label="Online players"><div id="onlineTitle">Online</div><div id="onlineRoom"></div><div id="onlineStatus">Offline mode</div><div id="onlinePlayers"></div><div id="onlineEmotes"><button data-emote="wave" type="button">Wave</button><button data-emote="cheer" type="button">Cheer</button><button data-emote="laugh" type="button">Laugh</button><button data-emote="point" type="button">Point</button></div><button id="onlineChatButton" type="button">Chat</button><a id="onlineLogin" href="../login.html">Log in to play with others</a><div id="onlineFeed"></div></aside>
+<aside id="online" aria-label="Online players"><div id="onlineTitle">Online</div><div id="onlineRoom"></div><div id="onlineStatus">Offline mode</div><div id="onlinePlayers"></div><button id="onlineChatButton" type="button">Text chat</button><button id="voiceToggle" type="button">Enable voice</button><div id="voiceStatus">Voice off</div><a id="onlineLogin" href="../#account-area">Log in on the home page to play with others</a><div id="onlineFeed"></div></aside>
 <div id="onlineChat"><div id="onlineChatLog"></div><form><input id="onlineChatInput" maxlength="120" autocomplete="off" aria-label="Chat message" placeholder="Message (Enter to send, Esc to close)"></form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./online-voice.js"></script>
 <script data-game="mudwater">
 const ARC=(()=>{
 const GAME=document.currentScript.dataset.game,mode=new URLSearchParams(location.search).get('mode')==='cpu'?'cpu':'gpu',gpu=mode==='gpu';
@@ -750,7 +754,7 @@ fctx.clearRect(0,0,320,88);for(let i=0;i<48;i++){const v=activity((G.hour+i/2)%2
 // ===== ONLINE CO-PRESENCE =====
 const ONLINE=(()=>{
  const $=q=>document.querySelector(q),statusEl=$('#onlineStatus'),roomEl=$('#onlineRoom'),playersEl=$('#onlinePlayers'),feedEl=$('#onlineFeed');
- const emojis={wave:'👋',cheer:'🎉',laugh:'😂',point:'👉'},validEmotes=new Set(Object.keys(emojis)),peers=new Map(),muted=new Set(),lines=[],catches=[];
+ const peers=new Map(),muted=new Set(),lines=[],catches=[];
  let channel=null,roomWater=-1,roomK=0,joining=false,leaving=false,enabled=false,uid='',name='Player',retryAt=0,hiddenAt=0,lastSent=0,lastPose=null,forcePose=false,lastChat=0,closed=false,trackTimes=[],frameNow=0;
  const setStatus=s=>{statusEl.textContent=s},clean=(s,n)=>typeof s==='string'?s.slice(0,n):'';
  const presenceCount=state=>Object.keys(state).reduce((n,key)=>n+((state[key]||[]).length),0);
@@ -789,7 +793,7 @@ const ONLINE=(()=>{
    let p=peers.get(data.userId);if(!p){p=createPeer(data.userId,data);peers.set(p.id,p)}else p.name=clean(data.username,24)||'Player'
   }
   for(const[id,p]of peers)if(!keys.some(k=>(state[k]||[]).some(v=>v&&v.userId===id))){disposePeer(p);peers.delete(id)}
-  renderPlayers()
+  renderPlayers();window.SlungusVoice?.refresh()
  }
  function renderPlayers(){
   playersEl.replaceChildren();
@@ -813,30 +817,25 @@ const ONLINE=(()=>{
    if(typeof payload.t!=='string'||payload.t.length>120)return;
    if(!muted.has(p.id)){setBubble(p,payload.t,now+5000);appendChat(p.name+': '+payload.t)}return
   }
-  if(event==='emote'){
-   if(!validEmotes.has(payload.e))return;
-   if(!muted.has(p.id))setBubble(p,emojis[payload.e],now+1800);return
-  }
   if(event==='catch'){
    if(typeof payload.n!=='string'||payload.n.length>40||!TIER.includes(payload.t)||!Number.isFinite(payload.w)||payload.w<0||payload.w>1000)return;
    catches.push(p.name+' caught a '+payload.t+' '+payload.n+', '+payload.w.toFixed(1)+' kg');if(catches.length>5)catches.shift();renderFeed()
   }
  }
- async function discard(){const old=channel;channel=null;roomK=0;for(const p of peers.values())disposePeer(p);peers.clear();renderPlayers();if(old&&ARC.sb)await ARC.sb.removeChannel(old).catch(()=>{})}
+ async function discard(){window.SlungusVoice?.detach();const old=channel;channel=null;roomK=0;for(const p of peers.values())disposePeer(p);peers.clear();renderPlayers();if(old&&ARC.sb)await ARC.sb.removeChannel(old).catch(()=>{})}
  async function joinRoom(water){
   if(!enabled||joining||leaving||closed||document.hidden||Date.now()<retryAt||!ARC.sb)return;
   joining=true;setStatus('Connecting');
   try{
    for(let k=1;k<=10;k++){
     if(closed||document.hidden)return;
-    await ARC.sb.realtime.setAuth();
     if(closed||document.hidden)return;
     let first=false,resolveSync,subResolve;
     const firstSync=new Promise(resolve=>resolveSync=resolve),subReady=new Promise(resolve=>subResolve=resolve);
-    const ch=ARC.sb.channel('mudwater:'+water+':'+k,{config:{private:true,presence:{key:uid},broadcast:{self:false}}});
+    const ch=ARC.sb.channel('mudwater:'+water+':'+k,{config:{private:false,presence:{key:uid},broadcast:{self:false}}});
     channel=ch;roomWater=water;roomK=k;peers.clear();
     ch.on('presence',{event:'sync'},()=>{updatePlayers();if(!first){first=true;resolveSync(presenceCount(ch.presenceState()))}});
-    for(const event of ['pose','chat','emote','catch'])ch.on('broadcast',{event},msg=>onBroadcast(event,msg&&msg.payload));
+    for(const event of ['pose','chat','catch'])ch.on('broadcast',{event},msg=>onBroadcast(event,msg&&msg.payload));
     ch.subscribe(state=>{if(state==='SUBSCRIBED'){subResolve(true);if(!joining)setStatus('Online')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){subResolve(false);if(!joining&&channel===ch)failedChannel(ch)}});
     const ok=await Promise.race([subReady,new Promise(resolve=>setTimeout(()=>resolve(false),9000))]);if(!ok)throw Error('Realtime subscription unavailable');
     const count=await Promise.race([firstSync,new Promise(resolve=>setTimeout(()=>resolve(-1),4000))]);if(count<0)throw Error('Presence sync unavailable');
@@ -845,6 +844,7 @@ const ONLINE=(()=>{
     const now=Date.now();trackTimes=trackTimes.filter(t=>now-t<30000);if(trackTimes.length>=5)throw Error('Presence track rate limit');
     trackTimes.push(now);const tracked=await ch.track({userId:uid,username:name,look:{form:'angler'}});
     if(tracked!=='ok')throw Error('Presence tracking unavailable');
+    window.SlungusVoice?.attach(ch,uid,()=>[...peers.keys()]);
     setStatus(k>1?'Room full - moved to room '+k:'Online');forcePose=true;updatePlayers();return
    }
    await discard();setStatus('Room full - moved to room 10');retryAt=Date.now()+30000
@@ -853,11 +853,10 @@ const ONLINE=(()=>{
  }
  async function leave(){if(leaving)return;leaving=true;await discard();lastPose=null;forcePose=false;leaving=false}
  async function init(){
-  if(!ARC.sb){$('#onlineLogin').style.display='inline';setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000;return}
-  try{const{data,error}=await ARC.sb.auth.getSession(),session=data&&data.session;
-   if(error||!session||!session.user||!session.user.id){$('#onlineLogin').style.display='inline';setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000;return}
-   const metadata=session.user.user_metadata||{};uid=clean(session.user.id,80);name=clean(ARC.user!=='Guest'?ARC.user:metadata.username||metadata.name,24)||'Player';enabled=!!uid;$('#onlineLogin').style.display='none';await joinRoom(S.loc)
-  }catch(_){setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000}
+  if(ARC.user==='Guest'){$('#onlineLogin').style.display='inline';$('#onlineChatButton').disabled=true;$('#voiceToggle').disabled=true;setStatus('Log in to play with others');return}
+  $('#onlineLogin').style.display='none';
+  if(!ARC.sb){$('#onlineChatButton').disabled=true;$('#voiceToggle').disabled=true;setStatus('Online service unavailable');retryAt=Date.now()+30000;return}
+  uid=crypto.randomUUID();name=clean(ARC.user,24)||'Player';enabled=true;await joinRoom(S.loc)
  }
  function failedChannel(ch){if(channel===ch)leave().then(()=>{setStatus('Offline mode');retryAt=Date.now()+30000})}
  function send(event,payload){if(!channel||!enabled)return;const ch=channel;ch.send({type:'broadcast',event,payload:{...payload,i:uid}}).then(result=>{if(result!=='ok')failedChannel(ch)}).catch(()=>failedChannel(ch))}
@@ -889,7 +888,6 @@ const ONLINE=(()=>{
  function catchFish(fish){if(!fish||!fish.f)return;send('catch',{n:clean(fish.f[0],40),t:TIER[fish.tier],w:+fish.w.toFixed(1)})}
  const chatBox=$('#onlineChat'),chatInput=$('#onlineChatInput');function openChat(){chatBox.style.display='block';chatInput.focus()}function closeChat(){chatBox.style.display='none';chatInput.blur()}
  $('#onlineChatButton').onclick=openChat;
- document.querySelectorAll('#onlineEmotes [data-emote]').forEach(b=>b.onclick=()=>{const emote=b.dataset.emote;if(validEmotes.has(emote)){send('emote',{e:emote});setBubble({bubble:localBubble},emojis[emote],performance.now()+1800)}});
  chatBox.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=chatInput.value.trim().slice(0,120),now=Date.now();if(t&&now-lastChat>=2000){send('chat',{t});appendChat(name+': '+t);setBubble({bubble:localBubble},t,performance.now()+5000);lastChat=now}chatInput.value='';closeChat()});
  addEventListener('keydown',e=>{
   if(chatInput===document.activeElement){if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopImmediatePropagation();return}

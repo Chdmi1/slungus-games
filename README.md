@@ -19,6 +19,8 @@ GitHub Pages publishes the files in `public/`; the included GitHub Actions workf
 
 The Pages launcher provides local sign-up, login, guest play, and profile import/export using browser `localStorage`. Accounts and scores exist only in the current device/browser and are not secure server accounts; clearing browser data erases them. Use **Export Save (.json)** to back up or transfer a profile. The Pages version lists the HTML games included in `public/games/`; update the game cards in `public/index.html` and the score labels in `public/auth.js` when adding another static game. Uploads and community game storage still require the Node.js server and SQLite database, so those server features are not available on Pages. The existing Render deployment configuration remains available for running them.
 
+The Mudwater and Tidecore online lobbies use the signed-in local profile name for presence and text chat. Voice chat is opt-in and requires microphone permission on a secure connection (HTTPS); voice may not connect on networks that block direct WebRTC traffic.
+
 ### Use a custom domain
 
 1. In **Settings → Pages → Custom domain**, enter your domain (for example, `games.example.com`) and save it before changing DNS.

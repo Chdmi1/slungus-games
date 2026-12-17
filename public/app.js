@@ -15,6 +15,10 @@ async function requestJson(url, options = {}) {
     ...options,
     headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...options.headers }
   });
+  const contentType = response.headers.get('content-type') || '';
+  if (response.status !== 204 && !contentType.includes('application/json')) {
+    throw new Error('Server login is unavailable on this static site. Log in from the homepage instead.');
+  }
   const payload = response.status === 204 ? {} : await response.json();
   if (!response.ok) throw new Error(payload.error || 'Request failed. Please try again.');
   return payload;
