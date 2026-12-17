@@ -1,8 +1,6 @@
 # Slungus Games
 
-A community arcade for discovering, playing, and sharing browser games. PolyDash, a keyboard-driven time trial, is included out of the box.
-
-The home page organizes games into Racing, Action, Puzzle, and Arcade categories. PolyDash is listed under Racing; newly uploaded games can be assigned a category and the category filters show an empty state until more games are added.
+A community arcade for discovering and playing browser games. PolyDash, Mudwater: Sport Fishing, Neon Drift, and Tidecore are included in the static launcher.
 
 ## Run locally
 
@@ -13,13 +11,13 @@ npm ci
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Create an account to upload one `.html` game file (up to 5 MB) and choose its category. Accounts, sessions, categories, and game listings are stored in SQLite; uploaded files are stored alongside the database in `data/games/`. Set `DB_PATH` to move the database and uploads to another persistent location.
+Open [http://localhost:3000](http://localhost:3000). The homepage's local profile is stored in browser `localStorage`; the server-backed account, game-upload, and community listing APIs remain available separately. Server accounts, sessions, categories, and game listings are stored in SQLite; uploaded files are stored alongside the database in `data/games/`. Set `DB_PATH` to move the database and uploads to another persistent location.
 
 ## Deploy the static arcade to GitHub Pages
 
-GitHub Pages publishes the files in `public/`; the included GitHub Actions workflow deploys them whenever you push to `main` and attempts to enable Pages on its first run. If that first run cannot enable Pages, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source, then rerun the workflow. The site will then be available at `https://chdmi1.github.io/slungus-games/`. PolyDash loads Three.js and cannon-es from jsDelivr, so players need an internet connection to those CDN files.
+GitHub Pages publishes the files in `public/`; the included GitHub Actions workflow deploys them whenever you push to `main` and attempts to enable Pages on its first run. If that first run cannot enable Pages, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source, then rerun the workflow. The site will then be available at `https://chdmi1.github.io/slungus-games/`. The games load their engines and fonts from CDNs, so players need an internet connection to those services.
 
-Pages serves static files only. PolyDash and the static arcade listing work there, but accounts, uploads, and community games need the Node.js server and SQLite database; those features will not work on Pages. The existing Render deployment configuration is still in the repository for running those server features.
+The Pages launcher provides local sign-up, login, guest play, and profile import/export using browser `localStorage`. Accounts and scores exist only in the current device/browser and are not secure server accounts; clearing browser data erases them. Use **Export Save (.json)** to back up or transfer a profile. The Pages version lists the HTML games included in `public/games/`; update the game cards in `public/index.html` and the score labels in `public/auth.js` when adding another static game. Uploads and community game storage still require the Node.js server and SQLite database, so those server features are not available on Pages. The existing Render deployment configuration remains available for running them.
 
 ### Use a custom domain
 

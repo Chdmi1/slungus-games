@@ -1,0 +1,65 @@
+.account-section { padding: 5px 0 42px; }
+.auth-card, .profile-card, .guest-card {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(17,20,31,.92);
+  box-shadow: 0 20px 70px rgba(0,0,0,.2);
+}
+.auth-card h2, .profile-card h2, .guest-card h2 {
+  margin: 8px 0 6px;
+  font: 600 27px var(--font-display);
+  letter-spacing: -.045em;
+}
+.auth-intro, .guest-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.warning-banner {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,190,103,.28);
+  border-radius: 8px;
+  background: rgba(255,190,103,.075);
+  color: #e6c997;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.auth-tabs { display: flex; gap: 9px; margin: 0 0 14px; }
+.auth-tabs .category-filter { min-width: 90px; }
+.auth-card .form-stack { max-width: 430px; }
+.account-actions, .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.account-actions { margin-top: 16px; }
+.profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.profile-heading h2 { overflow-wrap: anywhere; }
+.profile-stats { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 14px; }
+.stat-card, .scores-card { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.025); }
+.stat-label { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.stat-card strong { display: block; margin-top: 10px; color: var(--cyan); font: 600 30px var(--font-display); }
+.scores-card h3 { margin: 0 0 12px; font: 600 15px var(--font-display); }
+.scores-card ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.scores-card li { display: flex; justify-content: space-between; gap: 12px; color: #c5c8d6; font-size: 12px; }
+.scores-card li strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+.scores-card .score-empty { color: var(--muted); }
+.guest-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.guest-card p { margin: 5px 0 0; }
+.game-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.game-actions .button { flex: 1 1 125px; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  .auth-card, .profile-card, .guest-card { padding: 22px 18px; }
+  .profile-heading { align-items: flex-start; flex-direction: column; }
+  .profile-stats { grid-template-columns: 1fr; }
+  .guest-card { align-items: flex-start; flex-direction: column; }
+  .account-actions { align-items: stretch; flex-direction: column; }
+  .account-actions .button { width: 100%; }
+}
