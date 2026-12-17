@@ -59,6 +59,21 @@ body>canvas{filter:saturate(.88) contrast(1.05) sepia(.08)}
 #top,#fc{top:calc(28px + env(safe-area-inset-top,0px))!important}#mm{top:calc(122px + env(safe-area-inset-top,0px))!important}
 </style></head><body>
 <div id="arc"><span id="arcUser"></span><span id="arcMode" class="m"></span><a id="arcBack" href="../index.html#games">&larr; Back to Menu</a></div>
+<style>
+#online{position:fixed;right:8px;top:50px;z-index:10;width:190px;padding:8px;background:#2b2117ee;border:1px solid #d6b87a;border-radius:3px;font:12px system-ui;color:#efe4cc;user-select:text}
+#online button,#onlineChatButton{font:12px system-ui;padding:4px 7px;margin:2px}
+#onlineTitle{font-weight:bold;color:#f2c573}#onlinePlayers{max-height:90px;overflow:auto}
+#onlinePlayers div{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#onlineStatus{font-size:11px;color:#d9cfae}#onlineChat{display:none;position:fixed;z-index:11;left:50%;bottom:82px;transform:translateX(-50%);width:min(380px,94vw);padding:8px;background:#2b2117ee;border:1px solid #d6b87a}
+#onlineChatLog{max-height:100px;overflow:auto;font:12px system-ui;user-select:text}
+#onlineChat input{width:100%;box-sizing:border-box;font:14px system-ui;padding:6px;user-select:text}
+#onlineEmotes{display:flex;flex-wrap:wrap}
+#onlineFeed{font-size:11px;max-height:82px;overflow:auto;border-top:1px solid #d6b87a66;margin-top:4px;padding-top:3px}
+@media(max-width:600px){#online{top:auto;bottom:90px;right:4px;width:160px}#onlineChat{bottom:82px}}
+</style>
+<aside id="online" aria-label="Online players"><div id="onlineTitle">Online</div><div id="onlineRoom"></div><div id="onlineStatus">Offline mode</div><div id="onlinePlayers"></div><div id="onlineEmotes"><button data-emote="wave" type="button">Wave</button><button data-emote="cheer" type="button">Cheer</button><button data-emote="laugh" type="button">Laugh</button><button data-emote="point" type="button">Point</button></div><button id="onlineChatButton" type="button">Chat</button><a id="onlineLogin" href="../login.html">Log in to play with others</a><div id="onlineFeed"></div></aside>
+<div id="onlineChat"><div id="onlineChatLog"></div><form><input id="onlineChatInput" maxlength="120" autocomplete="off" aria-label="Chat message" placeholder="Message (Enter to send, Esc to close)"></form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-game="mudwater">
 const ARC=(()=>{
 const GAME=document.currentScript.dataset.game,mode=new URLSearchParams(location.search).get('mode')==='cpu'?'cpu':'gpu',gpu=mode==='gpu';
@@ -75,7 +90,8 @@ function write(pts,run){try{if(user==='Guest')return;const all=db();if(!all)retu
  const hs=(u.highScores&&typeof u.highScores==='object')?u.highScores:(u.highScores={});
  hs[GAME]=Math.max(Number(hs[GAME])||0,run);
  localStorage.setItem('arcadeUsers',JSON.stringify(all))}catch(e){}}
-return{mode,gpu,user,
+const sb=window.supabase&&window.supabase.createClient('https://kwhadnipnjgbakurwzix.supabase.co','sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya');
+return{mode,gpu,user,sb,
  glOpts:gpu?{antialias:true,powerPreference:'high-performance'}:{antialias:false,powerPreference:'low-power'},
  high(){try{const a=db(),u=a&&a[user];return(u&&u.highScores&&Number(u.highScores[GAME]))||0}catch(e){return 0}},
  add(pts,run){pts=Math.round(pts);if(!(pts>0))return;session+=pts;write(pts,run==null?session:run)}};
@@ -569,7 +585,7 @@ G.ang+=Math.sin(G.t*.7)*dt*.08*G.sta*(1+G.surge);
 let x=G.x+Math.sin(G.ang)*G.dist,z=G.z+Math.cos(G.ang)*G.dist;if(H(x,z)<-.2||G.dist<5)lure.set(x,0,z);else G.ang+=Math.sin(G.yaw-G.ang)*dt;
 if(R()<dt*(2+G.surge*5))splash(lure.x,lure.z,G.surge*3);
 if(G.dist<3.5||(G.dist<7&&H(lure.x,lure.z)>-.8&&G.sta<.6))landed()}
-function landed(){const F=G.fish,r=F.f[11],prot=F.f[0]=='Bull Trout',lk=LOOK[F.f[0]]||{},val=Math.round(F.w*F.f[6]*1.25*RV[r]*[.5,1,1.5,2.5][F.tier])+(F.tier>1?F.tier*25*(1+r):0);G.st='card';plop(.3);G.val=val;G.isNew=!S.log[F.f[0]];fan(r);
+function landed(){const F=G.fish,r=F.f[11],prot=F.f[0]=='Bull Trout',lk=LOOK[F.f[0]]||{},val=Math.round(F.w*F.f[6]*1.25*RV[r]*[.5,1,1.5,2.5][F.tier])+(F.tier>1?F.tier*25*(1+r):0);G.st='card';plop(.3);G.val=val;G.isNew=!S.log[F.f[0]];fan(r);ONLINE.catchFish(F);
 open(`<div class="rb m${r}" style="--c:${RC[r]}">${RN[r]}</div>${G.isNew?'<span class="nw">NEW SPECIES</span>':''}<h2>${TIER[F.tier]} ${F.f[0]}</h2><img alt="${F.f[0]}" style="width:100%" src="${purl(F.f)}">${lk.n&&r>=3?'<p><i>'+lk.n+'</i></p>':''}<p>${F.w} kg, ${F.len} cm. ${prot?'<b>Protected species.</b> Release it. Keeping one costs a $100 fine.':'Market value $'+val+(F.tier>1?', trophy bonus included.':'.')}</p><button data-a="keep">Keep</button> <button data-a="release">Release (bonus XP)</button>`);
 $('#card').classList.add('r'+r);$('#card').style.borderTopColor=RC[r]}
 const fan=r=>{if(!A||r<2)return;[523,659,784,1047,1319,1568,2093].slice(0,r+1).forEach((f,i)=>setTimeout(()=>snd(f,f*1.005,.45,.09,'triangle'),i*110));if(r==6)snd(70,40,1.6,.25,'sawtooth');if(r==5)setTimeout(()=>snd(3000,5200,.6,.05,'sine'),700)};
@@ -616,7 +632,7 @@ function panel(p){if(G.st!='idle'&&p!='help')return say('Finish this cast first 
 if(p=='tackle'||p=='shop'||p=='net')return gearUI(p);if(p=='log')return logUI();if(p=='map')return mapUI();
 if(p=='boats'){const here=atBoat();h=`<h2>Boat shop, $${S.cash}</h2>${here?'':'<p>Walk to the Boat Shop on the bank to buy.</p>'}`+BOATS.map((b,i)=>`<div class="r">${b[0]}, speed ${b[2]}${S.boats.includes(i)?btn('useboat:'+i,S.boat==i?'Your boat':'Use',S.boat==i):btn('buyboat:'+i,'Buy $'+b[1],0,!here||S.cash<b[1])}</div>`).join('')+`<div class="r">Fish radar, shows where each species gathers${S.radar?'<b>Owned</b>':btn('buyradar','Buy $500',0,!here||S.cash<500)}</div>`}
 if(p=='travel')h='<h2>Travel</h2>'+WATER.map((n,i)=>`<div class="r">${n}${i&&!S.river?btn('unlock','Unlock: level 3 and $500',0,level()<3||S.cash<500):btn('go:'+i,S.loc==i?'You are here':'Travel',S.loc==i)}</div>`).join('');
-if(p=='help')h=`<h2>Mudwater: how to fish</h2><p><b>Walk:</b> W/S to move, A/D to turn (arrows work too).<br><b>Cast:</b> hold Space to charge, release to cast. C switches overhead and pitch.<br><b>Bite:</b> ignore nibbles. When the float goes under, press Space.<br><b>Fight:</b> hold Space or R to reel, W/S to pump the rod, hold Q or E to lower or raise the drag (tap for half steps). A white marker shows your pull against the drag setting. Stop reeling when a bar turns red. Lower the rod on jumps.<br><b>Look:</b> drag the screen. <b>Camera:</b> V cycles first person, float cam, third person and the underwater lure cam. L jumps straight to the lure cam. In the lure cam, drag or scroll to orbit and zoom.<br><b>Shop:</b> turn around, walk up to the cabin and press F to sell fish and buy gear.<br><b>Boats:</b> buy one and the radar at the Boat Shop on the bank. B boards or leaves at the water’s edge. Casting into a radar zone greatly raises the odds of that species.</p><p><b>Rarity:</b> every species has a rank: Common, Uncommon, Rare, Epic, Legendary, Mythic and Prehistoric. Higher ranks bite less often, are worth far more and need strong gear and big hooks. Prehistoric fish only live in deep water. Track what you have caught in the Fish Log.</p><p><b>Map:</b> the corner map follows you. Click it or press M for the full map with spots, shops and radar zones. The lake is now much longer: take a boat to the far water for the biggest fish.</p><p><b>Starter setup:</b> worms, #6 hook, float at 1.5 m, cast at the weed bed left of the pier. Big fish want heavier rod, reel, line and hooks; lures must be kept moving.</p>${btn('close','Start fishing')} ${btn('reset','Reset save')}`;
+if(p=='help')h=`<h2>Mudwater: how to fish</h2><p><b>Walk:</b> W/S to move, A/D to turn (arrows work too).<br><b>Cast:</b> hold Space to charge, release to cast. C switches overhead and pitch.<br><b>Bite:</b> ignore nibbles. When the float goes under, press Space.<br><b>Fight:</b> hold Space or R to reel, W/S to pump the rod, hold Q or E to lower or raise the drag (tap for half steps). A white marker shows your pull against the drag setting. Stop reeling when a bar turns red. Lower the rod on jumps.<br><b>Look:</b> click the water to lock the mouse; move it to look and tilt the camera, press Esc to unlock. Touch: drag the screen. <b>Camera:</b> V cycles first person, float cam, third person and the underwater lure cam. L jumps straight to the lure cam. In the lure cam, drag or scroll to orbit and zoom.<br><b>Shop:</b> turn around, walk up to the cabin and press F to sell fish and buy gear.<br><b>Boats:</b> buy one and the radar at the Boat Shop on the bank. B boards or leaves at the water’s edge. Casting into a radar zone greatly raises the odds of that species.</p><p><b>Rarity:</b> every species has a rank: Common, Uncommon, Rare, Epic, Legendary, Mythic and Prehistoric. Higher ranks bite less often, are worth far more and need strong gear and big hooks. Prehistoric fish only live in deep water. Track what you have caught in the Fish Log.</p><p><b>Map:</b> the corner map follows you. Click it or press M for the full map with spots, shops and radar zones. The lake is now much longer: take a boat to the far water for the biggest fish.</p><p><b>Starter setup:</b> worms, #6 hook, float at 1.5 m, cast at the weed bed left of the pier. Big fish want heavier rod, reel, line and hooks; lures must be kept moving.</p>${btn('close','Start fishing')} ${btn('reset','Reset save')}`;
 open(h+(p=='help'?'':X))}
 const svg=(b,v='0 0 64 40')=>`<svg viewBox="${v}" aria-hidden="true" fill="none" stroke-linecap="round">${b}</svg>`;
 const path=(d,c,w=2,f='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}"/>`,dot=(x,y,r,f,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="1.5"/>`;
@@ -681,7 +697,7 @@ addEventListener('keyup',e=>{const k=MAP[e.code]||e.code;keys[k]=false;release(k
 for(const b of document.querySelectorAll('[data-k]')){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;press(k)};b.onpointerup=b.onpointercancel=()=>{keys[k]=false;release(k)}}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(G.st=='charge')G.st='idle'});
 
-G.pitch=-.1;{const cv=ren.domElement;let px,py;cv.onpointerdown=e=>{px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onwheel=e=>{if(UW){G.lcD=cl(G.lcD+e.deltaY*.002,1,6);e.preventDefault()}};cv.onpointermove=e=>{if(!cv.hasPointerCapture(e.pointerId))return;if(UW){G.lcY-=(e.clientX-px)*.006;G.lcP=cl(G.lcP+(e.clientY-py)*.004,-.35,1.1);px=e.clientX;py=e.clientY;return}if(G.st!='fight')G.yaw-=(e.clientX-px)*.005;G.pitch=cl(G.pitch-(e.clientY-py)*.004,-.9,.5);px=e.clientX;py=e.clientY}}
+G.pitch=-.1;{const cv=ren.domElement;let px,py;cv.onpointerdown=e=>{if(e.pointerType==='mouse'){try{const request=cv.requestPointerLock();if(request&&request.catch)request.catch(()=>{})}catch(_){}return}px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onwheel=e=>{if(UW){G.lcD=cl(G.lcD+e.deltaY*.002,1,6);e.preventDefault()}};cv.onpointermove=e=>{if(document.pointerLockElement===cv){if(UW){G.lcY-=e.movementX*.006;G.lcP=cl(G.lcP+e.movementY*.004,-.35,1.1);return}if(G.st!='fight')G.yaw-=e.movementX*.005;G.pitch=cl(G.pitch-e.movementY*.004,-.9,.5);return}if(!cv.hasPointerCapture(e.pointerId))return;if(UW){G.lcY-=(e.clientX-px)*.006;G.lcP=cl(G.lcP+(e.clientY-py)*.004,-.35,1.1);px=e.clientX;py=e.clientY;return}if(G.st!='fight')G.yaw-=(e.clientX-px)*.005;G.pitch=cl(G.pitch-(e.clientY-py)*.004,-.9,.5);px=e.clientX;py=e.clientY}}
 let demoT=0;
 function autoplay(dt){demoT-=dt;if(G.st=='card'){if(demoT<0){finish(G.fish.w<20);if(netKg()>15)act('sell'),close();demoT=2}return}
 if(G.st=='idle'&&demoT<0){close();G.yaw=Math.PI+.3+R()*.4;press('Space');demoT=.6+R()*.5}
@@ -731,7 +747,159 @@ if(fi&&G.load&&G.lim)$('#fight').innerHTML=fightHTML();$('[data-a=view]').textCo
 if((hudT-=dt)>0)return;hudT=.2;const h=G.hour|0,m=(G.hour%1*60)|0,out=G.st=='wait'||fi;
 $('#top').innerHTML=`<b>${WATER[S.loc]}</b><br>$${S.cash}, level ${level()} (${S.xp} XP)<br>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}, ${['sunny','overcast','rain'][G.wx]}, water ${temp()}°C<br>${GEAR.rod[S.rod][0]}, ${GEAR.line[S.line][0]}<br>${BAIT[S.bait][0]} on ${HOOK[S.hook]}, ${S.rig=='float'?'float '+S.depth+' m':'bottom'}<br>Drag ${(+S.drag).toFixed(1)}/8 (Q/E), keepnet ${netKg().toFixed(1)}/${NETMAX} kg, log ${Object.keys(S.log).length}/${FISH.length}<meter min="0" max="${NETMAX}" value="${netKg()}" style="width:100%"></meter><br>${out?`Cast ${Math.hypot(lure.x-G.x,lure.z-G.z).toFixed(0)} m, bottom ${Math.max(0,-H(lure.x,lure.z)).toFixed(1)} m, ${spot(lure.x,lure.z).n.toLowerCase()}`:'Ready to cast'}`;
 fctx.clearRect(0,0,320,88);for(let i=0;i<48;i++){const v=activity((G.hour+i/2)%24,G.wx)/2;fctx.fillStyle=i?'#c9b27a':'#ff6a2b';fctx.fillRect(i*6.66,88-v*44,5,v*44)}}
+// ===== ONLINE CO-PRESENCE =====
+const ONLINE=(()=>{
+ const $=q=>document.querySelector(q),statusEl=$('#onlineStatus'),roomEl=$('#onlineRoom'),playersEl=$('#onlinePlayers'),feedEl=$('#onlineFeed');
+ const emojis={wave:'👋',cheer:'🎉',laugh:'😂',point:'👉'},validEmotes=new Set(Object.keys(emojis)),peers=new Map(),muted=new Set(),lines=[],catches=[];
+ let channel=null,roomWater=-1,roomK=0,joining=false,leaving=false,enabled=false,uid='',name='Player',retryAt=0,hiddenAt=0,lastSent=0,lastPose=null,forcePose=false,lastChat=0,closed=false,trackTimes=[],frameNow=0;
+ const setStatus=s=>{statusEl.textContent=s},clean=(s,n)=>typeof s==='string'?s.slice(0,n):'';
+ const presenceCount=state=>Object.keys(state).reduce((n,key)=>n+((state[key]||[]).length),0);
+ const rodState=()=>G.st=='fight'?'fighting':G.st=='wait'?'waiting':G.st=='flight'||G.st=='charge'?'casting':'idle';
+ const bounds=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&x>=-100&&x<=100&&z>=-175&&z<=70;
+ function makePose(){const state=rodState(),out={x:+G.x.toFixed(1),z:+G.z.toFixed(1),y:+G.yaw.toFixed(2),b:!!G.boating,d:Number.isInteger(S.boat)?S.boat:-1,r:state,w:roomWater};
+  if(['flight','wait','fight'].includes(G.st)&&S.rig==='float'&&bounds(lure.x,lure.z)){out.fx=+lure.x.toFixed(1);out.fz=+lure.z.toFixed(1)}return out}
+ function validPose(p){const hasX=p&&p.fx!==undefined,hasZ=p&&p.fz!==undefined;return p&&bounds(p.x,p.z)&&Number.isFinite(p.y)&&Math.abs(p.y)<=Math.PI*4&&typeof p.b==='boolean'&&Number.isInteger(p.d)&&p.d>=-1&&p.d<BOATS.length&&['idle','casting','waiting','fighting'].includes(p.r)&&p.w===roomWater&&hasX===hasZ&&(!hasX||bounds(p.fx,p.fz))}
+ function makeLabel(text){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=256;c.height=64;ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#17120d';ctx.strokeText(text,128,42);ctx.fillStyle='#fff4dc';ctx.fillText(text,128,42);
+  const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));sprite.scale.set(3.1,.78,1);return sprite
+ }
+ function makeBubble(){
+  const c=document.createElement('canvas');c.width=512;c.height=96;const texture=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));sprite.scale.set(4.4,.82,1);sprite.visible=false;
+  return{sprite,canvas:c,texture,ctx:c.getContext('2d'),until:0}
+ }
+ function setBubble(p,text,until){
+  const b=p.bubble;b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);b.ctx.font='bold 30px system-ui';b.ctx.textAlign='center';b.ctx.lineWidth=8;b.ctx.strokeStyle='#17120dee';b.ctx.strokeText(text.slice(0,48),256,58);b.ctx.fillStyle='#fff';b.ctx.fillText(text.slice(0,48),256,58);b.texture.needsUpdate=true;b.until=until;b.sprite.visible=true
+ }
+ const localBubble=makeBubble();scene.add(localBubble.sprite);
+ function createPeer(id,data){
+  const root=new THREE.Group(),angler=new THREE.Group(),boat=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.19,.25,.78,7),new THREE.MeshLambertMaterial({color:0x78906a}));
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshLambertMaterial({color:0xd9b39a}));head.position.y=.53;angler.add(body,head);
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(1.7,.3,3),new THREE.MeshLambertMaterial({color:0x6f7f5a}));boat.add(hull);
+  const marker=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:0xff6a2b}));marker.position.y=.18;
+  const label=makeLabel(clean(data.username,24)||'Player'),bubble=makeBubble(),float=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xff6a2b}));
+  root.add(angler,boat,marker,label.sprite,bubble.sprite,float);scene.add(root);
+  return{id,name:clean(data.username,24)||'Player',root,angler,boat,marker,label,bubble,float,x:0,z:0,yaw:0,tx:0,tz:0,tyaw:0,moveAt:0,poseAt:0,boatId:-1,rod:'idle',fx:0,fz:0,hasFloat:false}
+ }
+ function disposePeer(p){scene.remove(p.root);p.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map)m.map.dispose();m.dispose()}}})}
+ function updatePlayers(){
+  const state=channel&&channel.presenceState?channel.presenceState():{},keys=Object.keys(state);
+  for(const key of keys)for(const data of state[key]||[]){
+   if(!data||typeof data.userId!=='string'||data.userId.length>80||data.userId===uid)continue;
+   let p=peers.get(data.userId);if(!p){p=createPeer(data.userId,data);peers.set(p.id,p)}else p.name=clean(data.username,24)||'Player'
+  }
+  for(const[id,p]of peers)if(!keys.some(k=>(state[k]||[]).some(v=>v&&v.userId===id))){disposePeer(p);peers.delete(id)}
+  renderPlayers()
+ }
+ function renderPlayers(){
+  playersEl.replaceChildren();
+  for(const[id,p]of peers){const row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button');label.textContent=p.name;button.type='button';button.textContent=muted.has(id)?'Unmute':'Mute';button.onclick=()=>{muted.has(id)?muted.delete(id):muted.add(id);renderPlayers()};row.append(label,button);playersEl.appendChild(row)}
+  roomEl.textContent=roomK?'Room '+roomK+' - '+(peers.size+1)+'/4 players':''
+ }
+ function renderFeed(){
+  feedEl.replaceChildren();for(const line of catches){const row=document.createElement('div');row.textContent=line;feedEl.appendChild(row)}
+ }
+ function appendChat(text){lines.push(text.slice(0,160));if(lines.length>5)lines.shift();const el=$('#onlineChatLog');el.replaceChildren();for(const line of lines){const row=document.createElement('div');row.textContent=line;el.appendChild(row)}}
+ function authorized(id){return typeof id==='string'&&id.length>0&&id.length<=80&&id!==uid&&peers.has(id)}
+ function onBroadcast(event,payload){
+  if(!payload||typeof payload!=='object'||!authorized(payload.i))return;
+  const p=peers.get(payload.i),now=performance.now();
+  if(event==='pose'){
+   if(!validPose(payload))return;
+   if(!p.poseAt){p.x=payload.x;p.z=payload.z;p.yaw=payload.y}
+   p.tx=payload.x;p.tz=payload.z;p.tyaw=payload.y;p.moveAt=now+250;p.poseAt=now;p.boatId=payload.d;p.rod=payload.r;p.hasFloat=Number.isFinite(payload.fx)&&Number.isFinite(payload.fz);if(p.hasFloat){p.fx=payload.fx;p.fz=payload.fz}p.boating=payload.b;return
+  }
+  if(event==='chat'){
+   if(typeof payload.t!=='string'||payload.t.length>120)return;
+   if(!muted.has(p.id)){setBubble(p,payload.t,now+5000);appendChat(p.name+': '+payload.t)}return
+  }
+  if(event==='emote'){
+   if(!validEmotes.has(payload.e))return;
+   if(!muted.has(p.id))setBubble(p,emojis[payload.e],now+1800);return
+  }
+  if(event==='catch'){
+   if(typeof payload.n!=='string'||payload.n.length>40||!TIER.includes(payload.t)||!Number.isFinite(payload.w)||payload.w<0||payload.w>1000)return;
+   catches.push(p.name+' caught a '+payload.t+' '+payload.n+', '+payload.w.toFixed(1)+' kg');if(catches.length>5)catches.shift();renderFeed()
+  }
+ }
+ async function discard(){const old=channel;channel=null;roomK=0;for(const p of peers.values())disposePeer(p);peers.clear();renderPlayers();if(old&&ARC.sb)await ARC.sb.removeChannel(old).catch(()=>{})}
+ async function joinRoom(water){
+  if(!enabled||joining||leaving||closed||document.hidden||Date.now()<retryAt||!ARC.sb)return;
+  joining=true;setStatus('Connecting');
+  try{
+   for(let k=1;k<=10;k++){
+    if(closed||document.hidden)return;
+    await ARC.sb.realtime.setAuth();
+    if(closed||document.hidden)return;
+    let first=false,resolveSync,subResolve;
+    const firstSync=new Promise(resolve=>resolveSync=resolve),subReady=new Promise(resolve=>subResolve=resolve);
+    const ch=ARC.sb.channel('mudwater:'+water+':'+k,{config:{private:true,presence:{key:uid},broadcast:{self:false}}});
+    channel=ch;roomWater=water;roomK=k;peers.clear();
+    ch.on('presence',{event:'sync'},()=>{updatePlayers();if(!first){first=true;resolveSync(presenceCount(ch.presenceState()))}});
+    for(const event of ['pose','chat','emote','catch'])ch.on('broadcast',{event},msg=>onBroadcast(event,msg&&msg.payload));
+    ch.subscribe(state=>{if(state==='SUBSCRIBED'){subResolve(true);if(!joining)setStatus('Online')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){subResolve(false);if(!joining&&channel===ch)failedChannel(ch)}});
+    const ok=await Promise.race([subReady,new Promise(resolve=>setTimeout(()=>resolve(false),9000))]);if(!ok)throw Error('Realtime subscription unavailable');
+    const count=await Promise.race([firstSync,new Promise(resolve=>setTimeout(()=>resolve(-1),4000))]);if(count<0)throw Error('Presence sync unavailable');
+    if(closed||document.hidden){await ARC.sb.removeChannel(ch);if(channel===ch){channel=null;roomK=0}return}
+    if(count>=4){await ARC.sb.removeChannel(ch);channel=null;roomK=0;setStatus('Room full - moved to room '+(k+1));continue}
+    const now=Date.now();trackTimes=trackTimes.filter(t=>now-t<30000);if(trackTimes.length>=5)throw Error('Presence track rate limit');
+    trackTimes.push(now);const tracked=await ch.track({userId:uid,username:name,look:{form:'angler'}});
+    if(tracked!=='ok')throw Error('Presence tracking unavailable');
+    setStatus(k>1?'Room full - moved to room '+k:'Online');forcePose=true;updatePlayers();return
+   }
+   await discard();setStatus('Room full - moved to room 10');retryAt=Date.now()+30000
+  }catch(_){await discard();setStatus('Offline mode');retryAt=Date.now()+30000}
+  finally{joining=false}
+ }
+ async function leave(){if(leaving)return;leaving=true;await discard();lastPose=null;forcePose=false;leaving=false}
+ async function init(){
+  if(!ARC.sb){$('#onlineLogin').style.display='inline';setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000;return}
+  try{const{data,error}=await ARC.sb.auth.getSession(),session=data&&data.session;
+   if(error||!session||!session.user||!session.user.id){$('#onlineLogin').style.display='inline';setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000;return}
+   const metadata=session.user.user_metadata||{};uid=clean(session.user.id,80);name=clean(ARC.user!=='Guest'?ARC.user:metadata.username||metadata.name,24)||'Player';enabled=!!uid;$('#onlineLogin').style.display='none';await joinRoom(S.loc)
+  }catch(_){setStatus('Offline mode');enabled=ARC.user!=='Guest';retryAt=Date.now()+30000}
+ }
+ function failedChannel(ch){if(channel===ch)leave().then(()=>{setStatus('Offline mode');retryAt=Date.now()+30000})}
+ function send(event,payload){if(!channel||!enabled)return;const ch=channel;ch.send({type:'broadcast',event,payload:{...payload,i:uid}}).then(result=>{if(result!=='ok')failedChannel(ch)}).catch(()=>failedChannel(ch))}
+ function tick(){
+  if(!enabled||closed)return;
+  if(!uid){if(Date.now()>=retryAt){retryAt=Date.now()+30000;init()}return}
+  if(document.hidden){if(!hiddenAt)hiddenAt=Date.now();if(Date.now()-hiddenAt>=60000&&channel)leave();return}
+  if(hiddenAt){const elapsed=Date.now()-hiddenAt;hiddenAt=0;if(elapsed>=60000&&!channel)joinRoom(S.loc);else forcePose=true;return}
+  if(!joining&&channel&&S.loc!==roomWater){leave().then(()=>joinRoom(S.loc));return}
+  if(joining)return;
+  if(!channel&&!joining&&!leaving&&Date.now()>=retryAt)joinRoom(S.loc);
+  if(!channel)return;
+  const now=performance.now();
+  if(now-lastSent>=333){const p=makePose(),changed=!lastPose||Math.hypot(lastPose.x-p.x,lastPose.z-p.z)>.5||Math.abs(Math.atan2(Math.sin(lastPose.y-p.y),Math.cos(lastPose.y-p.y)))>.08||lastPose.b!==p.b||lastPose.d!==p.d||lastPose.r!==p.r||lastPose.fx!==p.fx||lastPose.fz!==p.fz;
+   if(forcePose||changed){send('pose',p);lastPose=p;lastSent=now;forcePose=false}}
+  frameNow=now;peers.forEach(expirePeer)
+ }
+ function expirePeer(p){if(p.poseAt&&frameNow-p.poseAt>10000)p.poseAt=0;if(p.bubble.until<frameNow)p.bubble.sprite.visible=false}
+ function renderPeer(p){
+  if(!p.poseAt||frameNow-p.poseAt>10000){p.root.visible=false;return}
+  p.root.visible=true;const f=Math.max(0,Math.min(1,(frameNow-p.moveAt)/250));p.x+=(p.tx-p.x)*f;p.z+=(p.tz-p.z)*f;p.yaw+=Math.atan2(Math.sin(p.tyaw-p.yaw),Math.cos(p.tyaw-p.yaw))*f;
+  const ground=p.boating?.22:onPier(p.x,p.z)?.62:Math.max(H(p.x,p.z),0);
+  p.root.position.set(p.x,ground,p.z);p.root.rotation.y=p.yaw;p.angler.visible=!p.boating;p.boat.visible=!!p.boating;p.marker.visible=!!p.boating;
+  p.boat.children[0].material.color.setHex(p.boatId>=0?BOATS[p.boatId][3]:0x6f7f5a);
+  p.label.sprite.position.set(0,p.boating?2.3:2.1,0);p.bubble.sprite.position.set(0,p.boating?3.15:2.95,0);
+  p.float.visible=p.rod!=='idle'&&p.hasFloat;if(p.float.visible){const dx=p.fx-p.x,dz=p.fz-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);p.float.position.set(dx*c-dz*s,.2-ground,dx*s+dz*c)}
+ }
+ function render(){frameNow=performance.now();peers.forEach(renderPeer);localBubble.sprite.visible=localBubble.until>frameNow;if(localBubble.sprite.visible)localBubble.sprite.position.set(G.x,gy()+2.5,G.z)}
+ function catchFish(fish){if(!fish||!fish.f)return;send('catch',{n:clean(fish.f[0],40),t:TIER[fish.tier],w:+fish.w.toFixed(1)})}
+ const chatBox=$('#onlineChat'),chatInput=$('#onlineChatInput');function openChat(){chatBox.style.display='block';chatInput.focus()}function closeChat(){chatBox.style.display='none';chatInput.blur()}
+ $('#onlineChatButton').onclick=openChat;
+ document.querySelectorAll('#onlineEmotes [data-emote]').forEach(b=>b.onclick=()=>{const emote=b.dataset.emote;if(validEmotes.has(emote)){send('emote',{e:emote});setBubble({bubble:localBubble},emojis[emote],performance.now()+1800)}});
+ chatBox.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=chatInput.value.trim().slice(0,120),now=Date.now();if(t&&now-lastChat>=2000){send('chat',{t});appendChat(name+': '+t);setBubble({bubble:localBubble},t,performance.now()+5000);lastChat=now}chatInput.value='';closeChat()});
+ addEventListener('keydown',e=>{
+  if(chatInput===document.activeElement){if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopImmediatePropagation();return}
+  if(e.key.toLowerCase()==='t'&&!e.repeat&&!(e.target instanceof Element&&e.target.closest('input,textarea,select'))){e.preventDefault();e.stopImmediatePropagation();openChat()}
+ },true);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hiddenAt&&Date.now()-hiddenAt>=60000&&!channel)joinRoom(S.loc)});
+ addEventListener('pagehide',()=>{closed=true;if(channel){const old=channel;channel=null;ARC.sb.removeChannel(old).catch(()=>{})}});
+ init();return{tick,render,catchFish};
+})();
 build();if(!demo)panel('help');else say('Demo mode: autoplay',5);
 let last=performance.now();
-(function loop(now){const dt=cl((now-last)/1000,0,.05);last=now;if($('#modal').style.display!='flex'||G.st=='card'&&demo)update(dt);render(dt);requestAnimationFrame(loop)})(last);
+(function loop(now){const dt=cl((now-last)/1000,0,.05);last=now;if($('#modal').style.display!='flex'||G.st=='card'&&demo)update(dt);ONLINE.tick();render(dt);ONLINE.render();requestAnimationFrame(loop)})(last);
 </script></body></html>
