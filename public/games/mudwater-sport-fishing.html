@@ -579,7 +579,7 @@ function updateFish(dt,bp){
  if(u.mode=='gone')return u;
  u.ph+=dt*u.frq;u.m.scale.setScalar(u.sc);u.m.rotation.set(u.pitch,u.yaw,u.roll);
  const off=new THREE.Vector3(0,0,.5*u.sc*.96).applyEuler(u.m.rotation);u.m.position.copy(u.mouth).sub(off);u.cen.copy(u.m.position);
- u.m.userData.upd(u.ph,u.amp,u.bend,u.open);return u}
+ u.meshAcc=(u.meshAcc||0)+dt;if(u.meshAcc>=.05){u.meshAcc%=.05;u.m.userData.upd(u.ph,u.amp,u.bend,u.open)}return u}
 
 // ---------- line, rig and fish per frame ----------
 function rigFrame(dt,a,b,out,fighting){
@@ -651,7 +651,7 @@ const depthAt=()=>{const b=-H(lure.x,lure.z);return S.rig=='float'?Math.min(S.de
 function scores(){const d=depthAt(),sp=spot(lure.x,lure.z).k,isLure='cp'.includes(S.bait),moving=keys.KeyR;
 return FISH.map(f=>{if(f[1]!=2&&f[1]!=S.loc)return 0;return(f[4].includes(S.bait)?1:.04)*(.08+Math.exp(-(((d-f[3])/1.6)**2)))*(f[8]==sp?3:1)*(.5+near(G.hour,f[9],12))*Math.exp(-(((S.hook-f[5])/1.4)**2))*(isLure?(moving?1.6:.2):1)*(f[2]>15?.45:1)*(zone(lure.x,lure.z)==f[0]?8:1)})}
 function pick(){const zn=zone(lure.x,lure.z),s=scores().map((v,i)=>v*(zn==FISH[i][0]?Math.max(RW[FISH[i][11]],.15):RW[FISH[i][11]]));let t=R()*s.reduce((a,b)=>a+b,0),i=0;while(i<s.length-1&&(t-=s[i])>0)i++;const f=FISH[i],q=.04+.96*R()**2.6,w=f[2]*q;return{f,i,w:+w.toFixed(2),len:Math.round(f[2]**.33*38*q**.33+6),tier:q<.15?0:q<.55?1:q<.85?2:3}}
-function hookUp(){const F=G.next;G.st='fight';G.fish=F;const dx=lure.x-G.x,dz=lure.z-G.z;Object.assign(G,{dist:Math.hypot(dx,dz),ang:Math.atan2(dx,dz),sta:1,dmg:[0,0,0],slack:0,surge:0,stime:2,jump:0,t:0,take:0});say('Fish on! '+['','','','','Legendary! ','Something mythic... ','Something prehistoric! '][F.f[11]]+(F.w>5?'It’s heavy.':'Keep the line tight.'))}
+function hookUp(){const F=G.next;if(!F||!F.f)return;G.st='fight';G.fish=F;const dx=lure.x-G.x,dz=lure.z-G.z;Object.assign(G,{dist:Math.hypot(dx,dz),ang:Math.atan2(dx,dz),sta:1,dmg:[0,0,0],slack:0,surge:0,stime:2,jump:0,t:0,take:0});say('Fish on! '+['','','','','Legendary! ','Something mythic... ','Something prehistoric! '][F.f[11]]+(F.w>5?'It’s heavy.':'Keep the line tight.'))}
 function lose(m){G.st='idle';G.fish=null;say(m,4)}
 function fight(dt){const F=G.fish,style=F.f[7];G.t+=dt;G.stime-=dt;if(G.stime<0){G.surge=G.surge?0:1;G.stime=G.surge?(style==1?2+R()*2:.6+R()):1.5+R()*3;if(G.surge&&style==2&&R()<.6){G.jump=1;splash(lure.x,lure.z,20);plop(.4);say('It jumps! Lower the rod.',1.5)}}
 G.jump=Math.max(0,G.jump-dt);
