@@ -254,7 +254,28 @@ async function leaderboard(){
  if(!ARC.sb)return say('Leaderboard service unavailable.');
  open('<h2>Mudwater — Global records</h2><p>Personal bests saved for each player, not current balances.</p><div class="mw-board-tabs"><button data-mw-board="mudwater_money">Most money</button> <button data-mw-board="mudwater_xp">Most XP</button></div><div id="mwBoardRows">Loading…</div>'+X);
  $('#card').className='mp';
- async function showBoard(key){const box=$('#mwBoardRows');box.textContent='Loading…';try{const {data,error}=await ARC.sb.from('leaderboard_scores').select('user_id,score').eq('game_key',key).order('score',{ascending:false}).limit(10);if(error)throw error;if(!data||!data.length){box.textContent='No records yet — keep fishing to set a personal best!';return}const ids=[...new Set(data.map(x=>x.user_id))];const {data:ps,error:pe}=await ARC.sb.from('profiles').select('id,username').in('id',ids);if(pe)throw pe;const names=new Map((ps||[]).map(x=>[x.id,x.username]));const ol=document.createElement('ol');data.forEach(x=>{const li=document.createElement('li');const n=Number(x.score)||0;li.textContent=(names.get(x.user_id)||'Player')+' — '+(key==='mudwater_money'?'
+ const showBoard=async key=>{
+  const box=$('#mwBoardRows');box.textContent='Loading…';
+  try{
+   const {data,error}=await ARC.sb.from('leaderboard_scores').select('user_id,score').eq('game_key',key).order('score',{ascending:false}).limit(10);
+   if(error)throw error;
+   if(!data||!data.length){box.textContent='No records yet — keep fishing to set a personal best!';return}
+   const ids=[...new Set(data.map(x=>x.user_id))];
+   const {data:ps,error:pe}=await ARC.sb.from('profiles').select('id,username').in('id',ids);
+   if(pe)throw pe;
+   const names=new Map((ps||[]).map(x=>[x.id,x.username]));
+   const ol=document.createElement('ol');
+   data.forEach(x=>{
+    const li=document.createElement('li'),n=Number(x.score)||0;
+    li.textContent=(names.get(x.user_id)||'Player')+' — '+(key==='mudwater_money'?'$'+n.toLocaleString():n.toLocaleString()+' XP');
+    ol.appendChild(li)
+   });
+   box.replaceChildren(ol)
+  }catch(e){console.warn('Mudwater leaderboard failed',e);box.textContent='Leaderboard unavailable: '+(e.message||'Please try again.')}
+ };
+ document.querySelectorAll('[data-mw-board]').forEach(btn=>btn.addEventListener('click',()=>showBoard(btn.dataset.mwBoard)));
+ showBoard('mudwater_money');
+}
 function shop(){const x=SX(),y=1.95,wood=mat(0xd0b090,T.wood),dark=mat(0x8a6a4a,T.wood),box=(w,h,d,m,px,py,pz)=>add(new THREE.BoxGeometry(w,h,d),m,x+px,y+py,pz);
 box(8.4,1,6,mat(0x8a877e,T.rock),0,-.5,15.5);for(let i=0;i<10;i++){box(8,.3,.14,i%2?wood:dark,0,.16+i*.32,18);for(const s of[-4,4])box(.14,.3,5.4,i%2?wood:dark,s,.16+i*.32,15.4)}
 for(const s of[-4,4])box(.24,3.3,.24,dark,s,1.65,12.7);for(const s of[-1,1])box(4.7,.12,6.6,mat(0x7a362a),s*2.2,3.8,15.3).rotation.z=-s*.25;
