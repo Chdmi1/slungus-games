@@ -171,28 +171,29 @@ async function syncMudwaterWallet(loadFromCloud=false){
   const isSlungus=username==='slungus'||localName==='slungus';
   const {data:wallet,error:walletError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_cash').maybeSingle();
   if(walletError)throw walletError;
-  const {data:grant,error:grantError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_starter_grant').maybeSingle();
-  if(grantError)throw grantError;
   const onlineBalance=wallet&&Number.isFinite(Number(wallet.score))?Math.max(0,Math.floor(Number(wallet.score))):0;
-  let balance=Math.max(localBalance,onlineBalance);
-  // One-time 3000-coin starter grant for Slungus.
-  if(isSlungus&&!grant){
-   balance=Math.max(balance,3000);
-   const now=new Date().toISOString();
-   const {error:e}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_starter_grant',score:1,updated_at:now},{onConflict:'user_id,game_key'});
-   if(e)throw e;
-  }
-  // Keep whichever saved balance is higher, both locally and online.
-  if(!wallet||balance!==onlineBalance){
-   const {error:e}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:balance,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
-   if(e)throw e;
-  }
   if(loadFromCloud){
+   // Apply the Slungus starter grant once, using a new marker so a previous
+   // incomplete grant attempt cannot leave the account stuck at 120 coins.
+   let balance=Math.max(localBalance,onlineBalance);
+   let grantPending=false;
+   if(isSlungus){
+    const {data:grant,error:grantError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_starter_grant_v2').maybeSingle();
+    if(grantError)throw grantError;
+    if(!grant){balance=Math.max(balance,3000);grantPending=true}
+   }
+   const {error:saveError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:balance,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+   if(saveError)throw saveError;
+   if(grantPending){
+    const {error:markError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_starter_grant_v2',score:1,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+    if(markError)throw markError;
+   }
    S.cash=balance;
    try{localStorage.setItem('mudwater',JSON.stringify(S))}catch(e){}
-  }else if(balance!==localBalance){
-   S.cash=balance;
-   try{localStorage.setItem('mudwater',JSON.stringify(S))}catch(e){}
+  }else{
+   // During play, save the actual current balance (including purchases).
+   const {error:saveError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:localBalance,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+   if(saveError)throw saveError;
   }
  }catch(e){console.warn('Mudwater wallet sync failed',e)}
 }
