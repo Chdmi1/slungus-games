@@ -63,11 +63,13 @@
         </form>
 
         <form class="form-stack" data-auth-form="signup" hidden>
+          <div class="email-confirm-notice"><strong>IMPORTANT — EMAIL VERIFICATION REQUIRED</strong><span>After you create your account, open the confirmation email we send you and click its verification link. You cannot log in until you verify your email. Check your Spam/Junk folder too.</span></div>
           <label for="signup-username">Username</label>
           <input id="signup-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
           <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
           <label for="signup-email">Email</label>
           <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          <span class="field-hint">Use an email inbox you can open — you must click the verification link.</span>
           <label for="signup-password">Password</label>
           <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
           <span class="field-hint">Use at least 10 characters.</span>
