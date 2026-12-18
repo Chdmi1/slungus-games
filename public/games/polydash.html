@@ -73,8 +73,55 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const $ = id => document.getElementById(id);
 const pdSupabase = window.supabase?.createClient('https://kwhadnipnjgbakurwzix.supabase.co','sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya');
-async function submitPolyDash(seconds){try{if(!pdSupabase)return;const {data:{user}}=await pdSupabase.auth.getUser();if(!user)return;const score=Math.round(seconds*1000);const {data:old,error:readError}=await pdSupabase.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','polydash').maybeSingle();if(readError)throw readError;if(old&&Number(old.score)<=score)return;const {error}=await pdSupabase.from('leaderboard_scores').upsert({user_id:user.id,game_key:'polydash',score,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});if(error)throw error}catch(e){console.warn('PolyDash leaderboard save failed',e)}}
-async function showPolyDashBoard(){const box=$('pdBoard'),list=$('pdBoardRows');box.style.display='block';list.textContent='Loading…';try{const {data,error}=await pdSupabase.from('leaderboard_scores').select('user_id,score').eq('game_key','polydash').order('score',{ascending:true}).limit(10);if(error)throw error;if(!data.length){list.textContent='No times yet — set the first record!';return}const ids=[...new Set(data.map(x=>x.user_id))];const {data:ps,error:pe}=await pdSupabase.from('profiles').select('id,username').in('id',ids);if(pe)throw pe;const names=new Map(ps.map(x=>[x.id,x.username]));list.replaceChildren(...data.map((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+(names.get(x.user_id)||'Player')+' — '+(Number(x.score)/1000).toFixed(3)+' s';return li}))}catch(e){list.textContent='Leaderboard unavailable.';console.warn(e)}}
+async function submitPolyDash(seconds){
+  try {
+    if (!pdSupabase) throw new Error('Leaderboard service did not initialise. Reload the game.');
+    const { data: { session }, error: sessionError } = await pdSupabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const user = session?.user;
+    if (!user) return { ok: false, message: 'Log in to save your time to the global leaderboard.' };
+    const score = Math.round(Number(seconds) * 1000);
+    if (!Number.isFinite(score) || score <= 0) throw new Error('Invalid finish time.');
+    const { data: old, error: readError } = await pdSupabase
+      .from('leaderboard_scores').select('score')
+      .eq('user_id', user.id).eq('game_key', 'polydash').maybeSingle();
+    if (readError) throw readError;
+    if (old && Number(old.score) <= score) return { ok: true, improved: false };
+    const { error: saveError } = await pdSupabase.from('leaderboard_scores').upsert({
+      user_id: user.id, game_key: 'polydash', score,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,game_key' });
+    if (saveError) throw saveError;
+    return { ok: true, improved: true };
+  } catch (e) {
+    console.error('PolyDash leaderboard save failed:', e);
+    return { ok: false, message: 'Could not save your time: ' + (e?.message || 'database error') };
+  }
+}
+async function showPolyDashBoard(){
+  const box=$('pdBoard'),list=$('pdBoardRows');
+  box.style.display='block';list.textContent='Loading…';
+  try {
+    if (!pdSupabase) throw new Error('Supabase client did not initialise.');
+    const {data,error}=await pdSupabase.from('leaderboard_scores').select('user_id,score')
+      .eq('game_key','polydash').order('score',{ascending:true}).limit(10);
+    if(error) throw error;
+    if(!data?.length){list.textContent='No times yet — set the first record!';return;}
+    const ids=[...new Set(data.map(x=>x.user_id))];
+    let names=new Map();
+    const {data:profiles,error:profileError}=await pdSupabase.from('profiles')
+      .select('id,username').in('id',ids);
+    if(!profileError) names=new Map((profiles||[]).map(x=>[x.id,x.username]));
+    list.replaceChildren(...data.map((x,i)=>{
+      const li=document.createElement('li');
+      li.textContent=(i+1)+'. '+(names.get(x.user_id)||'Player')+' — '+(Number(x.score)/1000).toFixed(3)+' s';
+      return li;
+    }));
+  } catch(e) {
+    list.textContent='Leaderboard unavailable: '+(e?.message||'database error');
+    console.error('PolyDash leaderboard load failed:',e);
+  }
+}
 $('pdBoardBtn').addEventListener('click',showPolyDashBoard);$('pdBoardClose').addEventListener('click',()=>$('pdBoard').style.display='none');
 
 /* ============================== RENDERER / SCENE ============================== */
@@ -534,7 +581,11 @@ function onGate(g, tc) {
   }
   if (g.label === 'FINISH') {
     S.state = 'finished'; S.finalT = tc;
-    submitPolyDash(tc);
+    submitPolyDash(tc).then(result => {
+      if (!result.ok) msg('FINISH  ' + fmt(tc) + '\\n' + result.message + '\\nT to try again', 0);
+      else if (result.improved) msg('FINISH  ' + fmt(tc) + '\\nGLOBAL LEADERBOARD UPDATED!\\nT to try again', 0);
+      else msg('FINISH  ' + fmt(tc) + '\\nYour global record is still faster.\\nT to try again', 0);
+    });
     const best = !pb || tc < pb.t;
     if (best) {
       // close the recording with a frame at/after the finish time, then save it alongside the PB
