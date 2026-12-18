@@ -195,6 +195,7 @@ async function syncMudwaterWallet(loadFromCloud=false){
  }catch(e){console.warn('Mudwater wallet sync failed',e)}
 }
 const walletInit=syncMudwaterWallet(true).then(()=>syncMudwaterRecords());
+if(ARC.sb)ARC.sb.auth.onAuthStateChange((event,session)=>{if(session)setTimeout(()=>syncMudwaterWallet(true).then(()=>syncMudwaterRecords()),250)});
 const G={st:'idle',t:0,pow:0,mode:0,view:0,hour:6.5,wx:0,wxT:0,yaw:Math.PI,x:0,z:3,rodA:.4,T:0,fish:null,msg:'',msgT:0};
 const level=()=>1+Math.floor(Math.sqrt(S.xp/100)),say=(m,t=3)=>{G.msg=m;G.msgT=t};
 const temp=()=>Math.round((S.loc?11:18)+6*Math.sin((G.hour-9)/12*Math.PI)-G.wx*2);
