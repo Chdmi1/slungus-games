@@ -31,7 +31,10 @@
   #editor textarea{width:100%;height:64px;box-sizing:border-box;font:11px ui-monospace,Consolas,monospace;border-radius:6px;border:0;padding:6px;resize:vertical}
   #stat{min-height:18px;margin:6px 0;color:#ffd77a}
   #editor p{margin:6px 0 0;font-size:12px;opacity:.85}
-  #pdBoardBtn{position:fixed;top:14px;left:16px;z-index:6;border:0;border-radius:8px;padding:9px 13px;background:#174d91;color:white;font-weight:800;cursor:pointer}\n  #pdBoard{display:none;position:fixed;z-index:7;top:58px;left:16px;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#102746ed;color:white;font:600 14px system-ui;box-shadow:0 8px 30px #1238}\n  #pdBoard button{float:right}\n</style>
+  #pdBoardBtn{position:fixed;top:14px;left:16px;z-index:6;border:0;border-radius:8px;padding:9px 13px;background:#174d91;color:white;font-weight:800;cursor:pointer}
+  #pdBoard{display:none;position:fixed;z-index:7;top:58px;left:16px;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#102746ed;color:white;font:600 14px system-ui;box-shadow:0 8px 30px #1238}
+  #pdBoard button{float:right}
+</style>
 </head>
 <body>
 <div id="hud">
@@ -43,7 +46,9 @@
   <div id="msg"></div>
   <div id="help">W/A/S/D or Arrows: drive &nbsp; Space: brake / drift<br>R: respawn at checkpoint &nbsp; T: restart run</div>
 </div>
-<button id="pdBoardBtn" type="button">Leaderboard</button>\n<div id="pdBoard"><button id="pdBoardClose" type="button">Close</button><h3>PolyDash — Fastest times</h3><ol id="pdBoardRows"><li>Loading…</li></ol></div>\n<button id="editBtn">Track Editor</button>
+<button id="pdBoardBtn" type="button">Leaderboard</button>
+<div id="pdBoard"><button id="pdBoardClose" type="button">Close</button><h3>PolyDash — Fastest times</h3><ol id="pdBoardRows"><li>Loading…</li></ol></div>
+<button id="editBtn">Track Editor</button>
 <div id="editor">
   <h3>Track Editor</h3>
   <div class="g" id="pal"></div>
