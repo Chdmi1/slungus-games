@@ -772,7 +772,7 @@ if(c=='lc')G.lc=+k;else if(['tackle','shop','net','log','travel','help','boats',
 if(c=='close'){close();if(G.st=='card')finish(false);return}
 if(c=='keep'||c=='release')return finish(c=='keep');
 if(c=='reset'){try{localStorage.removeItem('mudwater')}catch(e){}S=fresh();G.st='idle';G.boating=false;G.x=0;G.z=3;G.yaw=Math.PI;build();close();return say('Save reset.')}
-if(c=='cat')G.cat=k;if(c=='buy'&&S.cash>=+v){S.cash-=+v;S.own.push(k)}
+if(c=='cat'){G.cat=k;save();return gearUI(G.panel)}if(c=='buy'){if(S.own.includes(k))return gearUI(G.panel);if(S.cash>=+v){S.cash-=+v;S.own.push(k);save();return gearUI(G.panel)}return say('Not enough money.');}
 if(c=='eq')S[k]=+v;if(c=='bait'||c=='rig')S[c]=k;if(c=='hook')S.hook=+k;if(c=='dep')S.depth=+k;
 if(c=='sell'){S.cash+=S.net.reduce((a,f)=>a+f.v,0);S.net=[]}
 if(c=='unlock'&&level()>=3&&S.cash>=500){S.cash-=500;S.river=true}
