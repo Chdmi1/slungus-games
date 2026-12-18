@@ -156,7 +156,18 @@ const TIER=['Young','Mature','Trophy','Unique'],WATER=['Mudwater Lake','Granite 
 const fresh=()=>({cash:120,xp:0,loc:0,net:[],own:['rod0','reel0','line0','w'],rod:0,reel:0,line:0,hook:1,bait:'w',rig:'float',depth:1.5,drag:5,river:false,boats:[],boat:null,radar:false,log:{}});
 let S=fresh();const demo=new URLSearchParams(location.search).get('demo')==='1';
 if(!demo)try{Object.assign(S,JSON.parse(localStorage.getItem('mudwater')))}catch(e){}
-let cashSyncTimer=null;async function syncMudwaterRecords(){try{if(!ARC.sb)return;const {data:{user}}=await ARC.sb.auth.getUser();if(!user)return;const now=new Date().toISOString();const records=[{game_key:'mudwater_money',score:Math.max(0,Math.floor(S.cash))},{game_key:'mudwater_xp',score:Math.max(0,Math.floor(S.xp))}];const {data:existing,error}=await ARC.sb.from('leaderboard_scores').select('game_key,score').eq('user_id',user.id).in('game_key',['mudwater_money','mudwater_xp','mudwater']);if(error)throw error;const best=new Map((existing||[]).map(x=>[x.game_key,Number(x.score)||0]));if(best.has('mudwater'))best.set('mudwater_money',Math.max(best.get('mudwater_money')||0,best.get('mudwater')||0));for(const r of records){if(r.score>(best.get(r.game_key)||0)){const {error:e}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:r.game_key,score:r.score,updated_at:now},{onConflict:'user_id,game_key'});if(e)throw e}}}catch(e){console.warn('Mudwater personal-best save failed',e)}}
+let cashSyncTimer=null;
+ // Local fallback for the Slungus starter grant. This runs even if Supabase
+ // auth is still restoring its session when the game first loads.
+ try{
+  const localName=String(localStorage.getItem('currentUser')||'').trim().toLowerCase();
+  if(localName==='slungus'&&!localStorage.getItem('mudwater_starter_grant_v3')){
+   S.cash=Math.max(3000,Math.floor(Number(S.cash)||0));
+   localStorage.setItem('mudwater',JSON.stringify(S));
+   localStorage.setItem('mudwater_starter_grant_v3','1');
+  }
+ }catch(e){}
+ async function syncMudwaterRecords(){try{if(!ARC.sb)return;const {data:{user}}=await ARC.sb.auth.getUser();if(!user)return;const now=new Date().toISOString();const records=[{game_key:'mudwater_money',score:Math.max(0,Math.floor(S.cash))},{game_key:'mudwater_xp',score:Math.max(0,Math.floor(S.xp))}];const {data:existing,error}=await ARC.sb.from('leaderboard_scores').select('game_key,score').eq('user_id',user.id).in('game_key',['mudwater_money','mudwater_xp','mudwater']);if(error)throw error;const best=new Map((existing||[]).map(x=>[x.game_key,Number(x.score)||0]));if(best.has('mudwater'))best.set('mudwater_money',Math.max(best.get('mudwater_money')||0,best.get('mudwater')||0));for(const r of records){if(r.score>(best.get(r.game_key)||0)){const {error:e}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:r.game_key,score:r.score,updated_at:now},{onConflict:'user_id,game_key'});if(e)throw e}}}catch(e){console.warn('Mudwater personal-best save failed',e)}}
 async function syncMudwaterWallet(loadFromCloud=false){
  try{
   if(!ARC.sb||demo)return;
@@ -178,14 +189,14 @@ async function syncMudwaterWallet(loadFromCloud=false){
    let balance=Math.max(localBalance,onlineBalance);
    let grantPending=false;
    if(isSlungus){
-    const {data:grant,error:grantError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_starter_grant_v2').maybeSingle();
+    const {data:grant,error:grantError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_starter_grant_v3').maybeSingle();
     if(grantError)throw grantError;
     if(!grant){balance=Math.max(balance,3000);grantPending=true}
    }
    const {error:saveError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:balance,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
    if(saveError)throw saveError;
    if(grantPending){
-    const {error:markError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_starter_grant_v2',score:1,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+    const {error:markError}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_starter_grant_v3',score:1,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
     if(markError)throw markError;
    }
    S.cash=balance;
