@@ -24,7 +24,7 @@
   async function getProfile(user){const {data,error}=await client.from('profiles').select('username').eq('id',user.id).single();if(error)throw error;return data.username}
   async function refresh(){if(!client){msg('[data-auth-message]','Account service unavailable. Please reload.');return}const {data:{session}}=await client.auth.getSession();if(session){try{render(await getProfile(session.user))}catch(e){render(session.user.email||'Player')}}else{const n=localStorage.getItem(CURRENT);if(n&&n.startsWith('guest'))render(n,true);else render('')}}
   document.querySelectorAll('[data-select-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.selectView)));
-  document.querySelectorAll('[data-auth-form]').forEach(form=>form.addEventListener('submit',async e=>{
+  document.querySelectorAll('[data-auth-form]').forEach(form=>{form.noValidate=true;form.addEventListener('submit',async e=>{
     e.preventDefault();if(!client){msg('[data-auth-message]','Account service unavailable.');return}
     const fd=new FormData(form),username=String(fd.get('username')||'').trim(),password=String(fd.get('password')||''),email=String(fd.get('email')||'').trim().toLowerCase();
     const button=form.querySelector('[type=submit]');if(button)button.disabled=true;
@@ -38,11 +38,11 @@
         else msg('[data-auth-message]','ACCOUNT CREATED — NOT READY TO LOG IN YET. Open the confirmation email sent to '+email+' and click CONFIRM YOUR EMAIL. Check Spam/Junk if you cannot find it. After confirming, return here and log in.');
       }else{
         const loginEmail=username.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))throw Error('Log in with the email address linked to your account.');
-        const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
+        const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error){if(error.message?.toLowerCase().includes('email not confirmed'))throw Error('Please verify your email first. Open the confirmation email and click its link, then log in again.');throw error;}const name=await getProfile(data.user);render(name);
       }
     }catch(err){msg('[data-auth-message]',err.message||'Something went wrong.')}
     finally{if(button)button.disabled=false}
-  }));
+  })});
   const signup=$('[data-auth-form="signup"]');if(signup&&!signup.querySelector('[name=email]')){const label=document.createElement('label');label.htmlFor='signup-email';label.textContent='Email';const input=document.createElement('input');input.id='signup-email';input.name='email';input.type='email';input.autocomplete='email';input.required=true;input.placeholder='you@example.com';const pass=signup.querySelector('[name=password]');signup.insertBefore(input,pass);signup.insertBefore(label,input)}
   const guest=$('[data-play-guest]');if(guest)guest.addEventListener('click',async()=>{try{if(client)await client.auth.signOut();render(guestName(),true)}catch(err){msg('[data-auth-message]',err.message)}});
   document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;try{if(client)await client.auth.signOut();render('')}catch(err){msg('[data-profile-message]',err.message)}});
