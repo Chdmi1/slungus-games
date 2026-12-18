@@ -1303,6 +1303,10 @@ const ONLINE=(()=>{
    p.tx=payload.x;p.ty=payload.y;p.th=payload.h;p.moveAt=now+250;p.poseAt=now;
    p.form=payload.f;p.attack=payload.a;p.hp=payload.p;return
   }
+  if(event==='pvp'){
+   const now=Date.now();if(!Number.isFinite(payload.x)||!Number.isFinite(payload.y)||!Number.isFinite(payload.r)||!Number.isFinite(payload.d)||Math.abs(payload.x)>1000000||Math.abs(payload.y)>1000000||payload.r<20||payload.r>650||payload.d<1||payload.d>500||now-(p.lastPvp||0)<350)return;
+   if(Math.hypot(me.x-payload.x,me.y-payload.y)>payload.r+35)return;p.lastPvp=now;me.hp=Math.max(0,me.hp-Math.round(payload.d));burst(me.x,me.y,'#ff5b50',10,220);say(p.name+' hit you!');return
+  }
   if(event==='chat'){
    if(typeof payload.t!=='string'||payload.t.length>120)return;
    p.chat=payload.t.slice(0,48);p.chatUntil=now+5000;appendLine(p.name+': '+payload.t);return
