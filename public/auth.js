@@ -17,7 +17,9 @@
     { id: 'mudwater', name: 'Mudwater: Sport Fishing' },
     { id: 'neon-drift', name: 'Neon Drift' },
     { id: 'tidecore', name: 'Tidecore' },
-    { id: 'floppy-fletchers', name: 'Floppy Fletchers' }
+    { id: 'floppy-fletchers', name: 'Floppy Fletchers' },
+    { id: 'minecraft-eaglercraft-1-8-8', name: 'Minecraft (Eaglercraft) 1.8.8' },
+    { id: 'minecraft-eaglercraft-1-12-2', name: 'Minecraft (Eaglercraft) 1.12.2' }
   ];
 
   function isPlainObject(value) {
