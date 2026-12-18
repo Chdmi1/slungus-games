@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./launcher.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="./auth.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="./auth.js" defer></script>\n  <script src="./leaderboards.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -107,6 +107,14 @@
         </div>
         <button class="button button-outline" type="button" data-logout>Switch account</button>
       </section>
+    </section>
+
+    <section class="games-section" id="leaderboards" aria-labelledby="leaderboards-heading">
+      <div class="section-heading"><div><span class="eyebrow">THE COMMUNITY</span><h2 id="leaderboards-heading">Global leaderboards</h2></div></div>
+      <div class="game-grid" id="globalLeaderboards">
+        <article class="game-card"><div class="game-card-body"><h3>PolyDash — Fastest times</h3><ol data-board="polydash"><li>Loading leaderboard…</li></ol></div></article>
+        <article class="game-card"><div class="game-card-body"><h3>Mudwater — Most money</h3><ol data-board="mudwater"><li>Loading leaderboard…</li></ol></div></article>
+      </div>
     </section>
 
     <section class="games-section" id="games" aria-labelledby="games-heading">
