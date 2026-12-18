@@ -640,6 +640,7 @@ const gy=()=>G.boating?.22:onPier(G.x,G.z)?.62:Math.max(H(G.x,G.z),0);
 function press(k){audio();if($('#modal').style.display=='flex')return;
 if(k=='Space'){if(G.st=='idle'){G.st='charge';G.pow=0;G.t=0}
 else if(G.st=='wait'){if(G.take>0)hookUp();else if(G.nib>0){say('Too early. The fish spooked.');G.next=null;G.nib=0}}}
+if(k=='KeyR'&&G.st=='wait'&&G.take>0)hookUp();
 if(k=='KeyQ'||k=='KeyE')nudgeDrag(k=='KeyE'?1:-1);
 if(k=='KeyV')act('view');if(k=='KeyL')act('lcam');if(k=='KeyM')act('map');if(k=='KeyF')act(atBoat()?'boats':'shop');if(k=='KeyB')act('board');if(k=='KeyC')act('mode')}
 function release(k){if(k=='Space'&&G.st=='charge')cast()}
@@ -802,7 +803,7 @@ if(G.st=='idle'){const m=((keys.KeyW?1:0)-(keys.KeyS?1:0))*dt*(G.boating?BOATS[S
 else{G.t+=dt;G.pow=Math.min(1,G.t/1.3)}}
 if(G.st=='flight'){G.t+=dt;const k=Math.min(1,G.t/G.dur);lure.lerpVectors(from,to,k);lure.y+=Math.sin(k*Math.PI)*G.arc;if(k==1)land()}
 if(G.st=='wait'){G.wait+=dt;
-if(keys.KeyR){const dx=G.x-lure.x,dz=G.z-lure.z,l=Math.hypot(dx,dz);lure.x+=dx/l*dt*2;lure.z+=dz/l*dt*2;if(l<4||H(lure.x,lure.z)>-.15){G.st='idle';G.nib=G.take=0}}
+if(keys.KeyR&&G.take<=0){const dx=G.x-lure.x,dz=G.z-lure.z,l=Math.hypot(dx,dz);if(l>1e-6&&Number.isFinite(l)){lure.x+=dx/l*dt*2;lure.z+=dz/l*dt*2;if(l<4||H(lure.x,lure.z)>-.15){G.st='idle';G.nib=G.take=0}}}
 if(G.take>0){G.take-=dt;if(G.take<=0){say('Missed it. The bait was stripped.');G.wait=0;G.next=null}}
 else if(G.nib>0){G.nib-=dt;if(R()<dt*4)splash(lure.x,lure.z,0);if(G.nib<=0){G.take=1.8;plop(.3);splash(lure.x,lure.z,8);say(S.rig=='float'?'Float is under. Strike!':'Rod tip is thumping. Strike!',1.8)}}
 else if(G.wait>2){const sum=scores().reduce((a,b)=>a+b,0),rate=cl(sum*RATEK,0,.3)*activity(G.hour,G.wx)*(1-S.line*.12)*(G.mode?1.2:1);if(R()<rate*dt||G.wait>11){G.next=pick();G.nibT=G.nib=G.wait>11?1.4+R()*1.4:1.6+R()*2.4}}}
