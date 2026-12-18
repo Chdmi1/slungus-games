@@ -14,7 +14,7 @@ test('main menu loads without raw source text', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 for (const [name,path] of games) test(`${name} loads and renders UI`, async ({page})=>{
-  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  const errors=[]; page.on('pageerror',e=>errors.push(e.stack||e.message));
   await page.goto(path,{waitUntil:'domcontentloaded'});
   await expect(page.locator('body')).not.toBeEmpty();
   await expect(page.locator('body')).not.toContainText('const Shop=');
