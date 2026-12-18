@@ -157,7 +157,32 @@ const fresh=()=>({cash:120,xp:0,loc:0,net:[],own:['rod0','reel0','line0','w'],ro
 let S=fresh();const demo=new URLSearchParams(location.search).get('demo')==='1';
 if(!demo)try{Object.assign(S,JSON.parse(localStorage.getItem('mudwater')))}catch(e){}
 let cashSyncTimer=null;async function syncMudwaterRecords(){try{if(!ARC.sb)return;const {data:{user}}=await ARC.sb.auth.getUser();if(!user)return;const now=new Date().toISOString();const records=[{game_key:'mudwater_money',score:Math.max(0,Math.floor(S.cash))},{game_key:'mudwater_xp',score:Math.max(0,Math.floor(S.xp))}];const {data:existing,error}=await ARC.sb.from('leaderboard_scores').select('game_key,score').eq('user_id',user.id).in('game_key',['mudwater_money','mudwater_xp','mudwater']);if(error)throw error;const best=new Map((existing||[]).map(x=>[x.game_key,Number(x.score)||0]));if(best.has('mudwater'))best.set('mudwater_money',Math.max(best.get('mudwater_money')||0,best.get('mudwater')||0));for(const r of records){if(r.score>(best.get(r.game_key)||0)){const {error:e}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:r.game_key,score:r.score,updated_at:now},{onConflict:'user_id,game_key'});if(e)throw e}}}catch(e){console.warn('Mudwater personal-best save failed',e)}}
-const save=()=>{if(!demo)try{localStorage.setItem('mudwater',JSON.stringify(S))}catch(e){}if(cashSyncTimer)clearTimeout(cashSyncTimer);cashSyncTimer=setTimeout(syncMudwaterRecords,1800)};
+async function syncMudwaterWallet(loadFromCloud=false){
+ try{
+  if(!ARC.sb||demo)return;
+  const {data:{user},error:authError}=await ARC.sb.auth.getUser();
+  if(authError||!user)return;
+  const {data:profile,error:profileError}=await ARC.sb.from('profiles').select('username').eq('id',user.id).maybeSingle();
+  if(profileError)throw profileError;
+  const {data:wallet,error:walletError}=await ARC.sb.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','mudwater_cash').maybeSingle();
+  if(walletError)throw walletError;
+  if(loadFromCloud){
+   if(wallet&&Number.isFinite(Number(wallet.score)))S.cash=Math.max(0,Math.floor(Number(wallet.score)));
+   else{
+    const starting=(String(profile?.username||'').toLowerCase()==='slungus')?3000:Math.max(120,Math.floor(Number(S.cash)||0));
+    S.cash=starting;
+    const {error}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:starting,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+    if(error)throw error;
+   }
+   try{localStorage.setItem('mudwater',JSON.stringify(S))}catch(e){}
+  }else{
+   const {error}=await ARC.sb.from('leaderboard_scores').upsert({user_id:user.id,game_key:'mudwater_cash',score:Math.max(0,Math.floor(Number(S.cash)||0)),updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});
+   if(error)throw error;
+  }
+ }catch(e){console.warn('Mudwater wallet sync failed',e)}
+}
+const walletInit=syncMudwaterWallet(true).then(()=>syncMudwaterRecords());
+const save=()=>{if(!demo)try{localStorage.setItem('mudwater',JSON.stringify(S))}catch(e){}if(cashSyncTimer)clearTimeout(cashSyncTimer);cashSyncTimer=setTimeout(async()=>{await walletInit;await syncMudwaterWallet(false);await syncMudwaterRecords()},1800)};
 const G={st:'idle',t:0,pow:0,mode:0,view:0,hour:6.5,wx:0,wxT:0,yaw:Math.PI,x:0,z:3,rodA:.4,T:0,fish:null,msg:'',msgT:0};
 const level=()=>1+Math.floor(Math.sqrt(S.xp/100)),say=(m,t=3)=>{G.msg=m;G.msgT=t};
 const temp=()=>Math.round((S.loc?11:18)+6*Math.sin((G.hour-9)/12*Math.PI)-G.wx*2);
