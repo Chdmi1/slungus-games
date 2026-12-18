@@ -226,6 +226,7 @@ const wood=mat(0xffffff,T.wood);for(const[x,z,a,l]of[[14,-10,.5,7],[16,-13,-.9,5
 if(!r){for(let z=3;z>-14;z-=.36)add(new THREE.BoxGeometry(rnd(2.7,2.9),.09,.33),wood,0,.57+R()*.012,z);for(const x of[-1.1,1.1])add(new THREE.BoxGeometry(.18,.2,17),wood,x,.43,-5.5);for(let z=2;z>-15;z-=3.2)for(const x of[-1.35,1.35])add(cyl(.12,.14,6),bark,x,-2.1,z)}shop();boatShop();radarZones()}
 function SX(){return S.loc?5:0}
 function BX(){return SX()+12}
+const atShop=()=>Math.hypot(G.x-SX(),G.z-15.5)<6;
 const atBoat=()=>!G.boating&&Math.hypot(G.x-BX(),G.z-8)<3.5;
 const BOATS=[['Jon boat',250,4.5,0x6f7f5a],['Skiff',700,7,0xd8d4c8],['Bass boat',1600,11,0xa8323a]];
 function makeBoat(c,p){const g=new THREE.Group();p.add(g);const sh=k=>{const s=new THREE.Shape();s.moveTo(-k,-1.8*k);s.lineTo(k,-1.8*k);s.lineTo(k,.8*k);s.quadraticCurveTo(.7*k,1.9*k,0,2.5*k);s.quadraticCurveTo(-.7*k,1.9*k,-k,.8*k);s.lineTo(-k,-1.8*k);return s},ex=(s,d,y,m)=>{const e=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});e.rotateX(Math.PI/2);add(e,m,0,y,0,g)},rim=sh(1);rim.holes.push(sh(.88));
