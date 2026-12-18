@@ -782,7 +782,7 @@ const ONLINE=(()=>{
  const rodState=()=>G.st=='fight'?'fighting':G.st=='wait'?'waiting':G.st=='flight'||G.st=='charge'?'casting':'idle';
  const bounds=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&x>=-100&&x<=100&&z>=-175&&z<=70;
  function makePose(){const state=rodState(),out={x:+G.x.toFixed(1),z:+G.z.toFixed(1),y:+G.yaw.toFixed(2),b:!!G.boating,d:Number.isInteger(S.boat)?S.boat:-1,r:state,w:roomWater};
-  if(['flight','wait','fight'].includes(G.st)&&S.rig==='float'&&bounds(lure.x,lure.z)){out.fx=+lure.x.toFixed(1);out.fz=+lure.z.toFixed(1)}return out}
+  if(['flight','wait','fight'].includes(G.st)&&bounds(lure.x,lure.z)){out.fx=+lure.x.toFixed(1);out.fz=+lure.z.toFixed(1)}return out}
  function validPose(p){const hasX=p&&p.fx!==undefined,hasZ=p&&p.fz!==undefined;return p&&bounds(p.x,p.z)&&Number.isFinite(p.y)&&Math.abs(p.y)<=Math.PI*4&&typeof p.b==='boolean'&&Number.isInteger(p.d)&&p.d>=-1&&p.d<BOATS.length&&['idle','casting','waiting','fighting'].includes(p.r)&&p.w===roomWater&&hasX===hasZ&&(!hasX||bounds(p.fx,p.fz))}
  function makeLabel(text){
   const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=256;c.height=64;ctx.font='bold 30px system-ui';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#17120d';ctx.strokeText(text,128,42);ctx.fillStyle='#fff4dc';ctx.fillText(text,128,42);
@@ -832,7 +832,7 @@ const ONLINE=(()=>{
   if(event==='pose'){
    if(!validPose(payload))return;
    if(!p.poseAt){p.x=payload.x;p.z=payload.z;p.yaw=payload.y}
-   p.tx=payload.x;p.tz=payload.z;p.tyaw=payload.y;p.moveAt=now+250;p.poseAt=now;p.boatId=payload.d;p.rod=payload.r;p.hasFloat=Number.isFinite(payload.fx)&&Number.isFinite(payload.fz);if(p.hasFloat){p.fx=payload.fx;p.fz=payload.fz}p.boating=payload.b;return
+   p.tx=payload.x;p.tz=payload.z;p.tyaw=payload.y;p.moveAt=now;p.poseAt=now;p.boatId=payload.d;p.rod=payload.r;p.hasFloat=Number.isFinite(payload.fx)&&Number.isFinite(payload.fz);if(p.hasFloat){p.fx=payload.fx;p.fz=payload.fz}p.boating=payload.b;return
   }
   if(event==='chat'){
    if(typeof payload.t!=='string'||payload.t.length>120)return;
@@ -902,7 +902,8 @@ const ONLINE=(()=>{
   if(!channel)return;
   const now=performance.now();
   if(now-lastSent>=333){const p=makePose(),changed=!lastPose||Math.hypot(lastPose.x-p.x,lastPose.z-p.z)>.5||Math.abs(Math.atan2(Math.sin(lastPose.y-p.y),Math.cos(lastPose.y-p.y)))>.08||lastPose.b!==p.b||lastPose.d!==p.d||lastPose.r!==p.r||lastPose.fx!==p.fx||lastPose.fz!==p.fz;
-   if(forcePose||changed){send('pose',p);lastPose=p;lastSent=now;forcePose=false}}
+   const heartbeat=now-lastSent>=2000;
+   if(forcePose||changed||heartbeat){send('pose',p);lastPose=p;lastSent=now;forcePose=false}}
   frameNow=now;peers.forEach(expirePeer)
  }
  function expirePeer(p){if(p.poseAt&&frameNow-p.poseAt>10000)p.poseAt=0;if(p.bubble.until<frameNow)p.bubble.sprite.visible=false}
