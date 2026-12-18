@@ -1,26 +1,6 @@
 {
-  "name": "slungus-games",
-  "version": "1.0.0",
+  "name": "slungus-games-browser-tests",
   "private": true,
-  "description": "A Render-ready community arcade for browser games.",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=22"
-  },
-  "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^13.2.0",
-    "dotenv": "^16.4.7",
-    "express": "^5.1.0",
-    "express-rate-limit": "^7.5.0",
-    "express-session": "^1.18.1",
-    "helmet": "^8.1.0",
-    "multer": "^2.0.0"
-  },
-  "allowScripts": {
-    "better-sqlite3@13.2.0": true
-  }
+  "scripts": {"test:e2e": "playwright test"},
+  "devDependencies": {"@playwright/test": "^1.57.0"}
 }
