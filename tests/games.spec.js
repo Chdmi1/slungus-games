@@ -19,6 +19,11 @@ for (const [name,path] of games) test(`${name} loads and renders UI`, async ({pa
   await expect(page.locator('body')).not.toBeEmpty();
   await expect(page.locator('body')).not.toContainText('const Shop=');
   await page.waitForTimeout(2500);
+  const parseDiagnostics = await page.evaluate(() => [...document.scripts].filter(x => !x.src).map((x,i) => {
+    try { new Function(x.textContent); return null; }
+    catch (e) { return {index:i, name:e.name, message:e.message, stack:e.stack}; }
+  }).filter(Boolean));
+  if (parseDiagnostics.length) console.error(name + ' inline script parse diagnostics: ' + JSON.stringify(parseDiagnostics));
   const canvas=await page.locator('canvas').count();
   const body=(await page.locator('body').innerText()).trim();
   expect(canvas>0||body.length>30,`${name} should render a canvas or visible UI`).toBeTruthy();
