@@ -533,7 +533,8 @@ function onGate(g, tc) {
     showDelta(d);
   }
   if (g.label === 'FINISH') {
-    S.state = 'finished'; S.finalT = tc;\n    submitPolyDash(tc);
+    S.state = 'finished'; S.finalT = tc;
+    submitPolyDash(tc);
     const best = !pb || tc < pb.t;
     if (best) {
       // close the recording with a frame at/after the finish time, then save it alongside the PB
