@@ -227,3 +227,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
   .game-stage { min-height: calc(100vh - 60px); padding: 10px; }
   .game-frame { min-height: calc(100vh - 80px); }
 }
+
+
+/* Make the required email-verification step impossible to miss. */
+.email-confirm-notice { display: grid; gap: 7px; margin: 4px 0 8px; padding: 13px 14px; border: 1px solid rgba(255,190,90,.55); border-radius: 10px; background: rgba(255,190,90,.09); color: #ffe0a8; font-size: 12px; line-height: 1.55; }
+.email-confirm-notice strong { color: #ffd18a; font-size: 12px; letter-spacing: .04em; }
+.form-message[data-auth-message] { overflow-wrap: anywhere; }
