@@ -611,8 +611,9 @@ function nudgeDrag(d){S.drag=cl(Math.round((S.drag+d*.5)*2)/2,1,8);dragTick();G.
 function dragHold(dt){const d=(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(d){G.dh=(G.dh||0)+dt;if(G.dh>.3){const o=S.drag;S.drag=cl(S.drag+d*dt*2.6,1,8);if(Math.floor(S.drag*2)!=Math.floor(o*2))dragTick();G.dragDirty=1}}else{G.dh=0;if(G.dragDirty){G.dragDirty=0;save()}}}
 const fbar=(n,v,txt,inv)=>{const w=inv?1-v:v;return `<div class="ft"><b>${n}</b><div class="trk"><s style="width:${cl(v*100,0,100)}%;background:${w>.9?'#ff3b30':w>.7?'#f2b035':'#7fc07a'}"></s></div><span>${txt||''}</span></div>`};
 function fightHTML(){const lim=G.lim||1,T=G.T||0,tr=T/lim,ld=G.load,mx=Math.max(...ld),dr=(+S.drag),kg=GEAR.reel[S.reel][1]*dr/8;
- const cue=G.jump>0?['JUMP! Lower the rod (S)','#ffd35a']:mx>.85?['Overload! Ease the drag (Q)','#ff5a4a']:G.slip?['Drag slipping, line is paying out','#f2b035']:G.slack>1?['Slack! Reel or raise the rod (W)','#ff8a4a']:G.surge?['It is running. Keep the rod up','#ffd35a']:G.sta<.3?['The fish is tiring. Reel it in!','#7fe08a']:['Steady pressure. Hold R or Space to reel','#cfe8d0'];
+ const phase=(G.t+.8)%2.4,windowOpen=phase<.58,cue=G.jump>0?['JUMP! Lower the rod (S)','#ffd35a']:mx>.85?['Overload! Ease the drag (Q)','#ff5a4a']:G.slip?['Drag slipping, line is paying out','#f2b035']:G.slack>1?['Slack! Reel or raise the rod (W)','#ff8a4a']:G.sta<.3?['The fish is tiring. Reel it in!','#7fe08a']:windowOpen?['REEL NOW! Press R in the green window','#7fe08a']:['Watch the timing bar. Tap R when it turns green','#cfe8d0'];
  return `<div class="cue" style="color:${cue[1]}">${cue[0]}</div>
+<div class="ft"><b>Timing</b><div class="trk"><s style="width:${cl(phase/2.4*100,0,100)}%;background:${windowOpen?'#7fe08a':'#d6a24f'}"></s><u style="left:${.58/2.4*100}%;background:#fff"></u></div><span>${windowOpen?'PERFECT!':'Wait for green'}</span></div>
 <div class="ft"><b>Dist</b><div class="trk"><i style="left:${cl(G.dist/85*100,2,98)}%"><svg viewBox="0 0 24 12" width="22" height="11"><path d="M1 6C6 0 14 0 19 5L23 1V11L19 7C14 12 6 12 1 6Z" fill="#e8c070" stroke="#000" stroke-opacity=".5"/></svg></i></div><span>${G.dist.toFixed(0)} m</span></div>
 ${fbar('Energy',G.sta,Math.round(G.sta*100)+'%',1)}${fbar('Line',ld[0],'')}${fbar('Reel',ld[1],'')}${fbar('Rod',ld[2],'')}
 <div class="ft"><b class="kq">Q</b><div class="trk dr"><s style="width:${(dr-1)/7*100}%;background:#5aa8ff"></s><u style="left:${cl(tr,0,1)*(dr-1)/7*100}%;background:${G.slip?'#f2b035':'#fff'}"></u></div><b class="kq">E</b><span>Drag ${kg.toFixed(1)} kg</span></div>`}
@@ -627,6 +628,7 @@ const dir=()=>V(Math.sin(G.yaw),0,Math.cos(G.yaw));
 const onPier=(x,z)=>!S.loc&&Math.abs(x)<1.35&&z<4&&z>-14;
 const gy=()=>G.boating?.22:onPier(G.x,G.z)?.62:Math.max(H(G.x,G.z),0);
 function press(k){audio();if($('#modal').style.display=='flex')return;
+if((k=='KeyR'||k=='Space')&&G.st=='fight'){const phase=(G.t+.8)%2.4;if(phase<.58){G.perfectUntil=G.t+.72;G.perfectHits=(G.perfectHits||0)+1;say('PERFECT REEL! Keep the pressure on.',.8);snd(880,1320,.12,.12,'triangle')}else{G.earlyReel=G.t;say('Wait for the green timing window.',.7)}}
 if(k=='Space'){if(G.st=='idle'){G.st='charge';G.pow=0;G.t=0}
 else if(G.st=='wait'){if(G.take>0)hookUp();else if(G.nib>0){say('Too early. The fish spooked.');G.next=null;G.nib=0}}}
 if(k=='KeyQ'||k=='KeyE')nudgeDrag(k=='KeyE'?1:-1);
@@ -643,13 +645,13 @@ function hookUp(){const F=G.next;G.st='fight';G.fish=F;const dx=lure.x-G.x,dz=lu
 function lose(m){G.st='idle';G.fish=null;say(m,4)}
 function fight(dt){const F=G.fish,style=F.f[7];G.t+=dt;G.stime-=dt;if(G.stime<0){G.surge=G.surge?0:1;G.stime=G.surge?(style==1?2+R()*2:.6+R()):1.5+R()*3;if(G.surge&&style==2&&R()<.6){G.jump=1;splash(lure.x,lure.z,20);plop(.4);say('It jumps! Lower the rod.',1.5)}}
 G.jump=Math.max(0,G.jump-dt);
-const up=(keys.KeyW?1:0)-(keys.KeyS?1:0),old=G.rodA;G.rodA=cl(G.rodA+up*dt*.9,0,1);const lift=G.rodA-old,reel=keys.KeyR||keys.Space;
+const up=(keys.KeyW?1:0)-(keys.KeyS?1:0),old=G.rodA;G.rodA=cl(G.rodA+up*dt*.9,0,1);const lift=G.rodA-old,perfect=G.perfectUntil>G.t,reel=keys.KeyR||keys.Space||perfect;
 let pull=Math.pow(F.w,.75)*(.6+G.surge*(style==1?.8:.55))*(.35+.65*G.sta);if(style==0)pull*=1+.3*Math.sin(G.t*20);
 const reelMax=GEAR.reel[S.reel][1],limit=reelMax*S.drag/8;let T=pull*(.65+.6*G.rodA)+(reel?pull*.3+.3:0)+(G.jump?G.rodA*pull:0);
 if(T>limit){G.dist+=(T-limit)*dt/(pull+1)*5;T=limit+(T-limit)*.1;G.click=(G.click||0)-dt;if(G.click<0){snd(2400,1800,.025,.1,'square');G.click=cl(.12-(pull-limit)*.01,.03,.12)}}
-else{if(reel){G.dist-=dt*(2.4-1.4*pull/(limit+.1));G.click=(G.click||0)-dt;if(G.click<0){snd(520,380,.03,.08,'triangle');G.click=.09}}if(lift>0)G.dist-=lift*2;
+else{if(reel){G.dist-=dt*(2.4-1.4*pull/(limit+.1))*(perfect?1.9:1);G.click=(G.click||0)-dt;if(G.click<0){snd(520,380,.03,.08,'triangle');G.click=.09}}if(lift>0)G.dist-=lift*2;
 if(!reel&&G.surge)G.dist+=dt*1.5}
-G.T=T;G.lim=limit;G.slip=T>limit*.995;G.sta=Math.max(0,G.sta-dt*cl(T/pull,.1,1.6)*.11/(1+F.w*.12));
+G.T=T;G.lim=limit;G.slip=T>limit*.995;G.sta=Math.max(0,G.sta-dt*cl(T/pull,.1,1.6)*.11/(1+F.w*.12));if(perfect)G.sta=Math.min(1,G.sta+dt*.24);
 const caps=[GEAR.line[S.line][1],reelMax,GEAR.rod[S.rod][1]];G.load=caps.map(c=>T/c);
 G.load.forEach((l,i)=>G.dmg[i]=Math.max(0,G.dmg[i]+(l>.92?(l-.8)*dt*2.5:-dt*.5)));
 if(G.dmg[0]>1)return lose('Line snapped. Loosen the drag or use stronger line.');
