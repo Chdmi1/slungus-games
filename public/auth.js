@@ -34,8 +34,8 @@
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address.');
         if(password.length<10||password.length>128)throw Error('Password must be 10–128 characters.');
         const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
-        if(data.session){render(username);msg('[data-profile-message]','Account created. Your profile is now saved online.')}
-        else msg('[data-auth-message]','Account created! Check your email to confirm, then log in.');
+        if(data.session){render(username);msg('[data-profile-message]','Account created and email verified. Your profile is saved online.')}
+        else msg('[data-auth-message]','ACCOUNT CREATED — NOT READY TO LOG IN YET. Open the confirmation email sent to '+email+' and click CONFIRM YOUR EMAIL. Check Spam/Junk if you cannot find it. After confirming, return here and log in.');
       }else{
         const loginEmail=username.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))throw Error('Log in with the email address linked to your account.');
         const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
