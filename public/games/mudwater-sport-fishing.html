@@ -533,11 +533,12 @@ const bubs=new THREE.Points(bgeo,new THREE.PointsMaterial({size:.055,map:dotTex,
 function bubble(p,n){for(let k=0;k<(n||1);k++){bubI=(bubI+1)%BN;bpos[bubI*3]=p.x+(R()-.5)*.05;bpos[bubI*3+1]=p.y+(R()-.5)*.04;bpos[bubI*3+2]=p.z+(R()-.5)*.05;blife[bubI]=1.5+R()}}
 const PN=260,ppos=new Float32Array(PN*3).map(()=>(R()-.5)*10),pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.BufferAttribute(ppos,3));
 const plank=new THREE.Points(pgeo,new THREE.PointsMaterial({size:.022,color:0xd8f0e0,transparent:true,opacity:.55,depthWrite:false}));plank.frustumCulled=false;plank.visible=false;scene.add(plank);
+let uwParticleAcc=0;
 function uwFx(dt){
  const day=cl(Math.sin((G.hour-6)/12*Math.PI)*2+.3,.08,1),dk=cl(1+cam.position.y*.1,.4,1),col=new THREE.Color(S.loc?0x2c7a72:0x2a6a58).multiplyScalar((.2+.8*day)*dk);
  scene.background.copy(col);scene.fog.color.copy(col);scene.fog.near=.4;scene.fog.far=(S.loc?15:11)*(G.wx==2?.75:1);sun.intensity*=.5;hemi.intensity=.75+day*.5;rain.visible=false;
  uwCeil.visible=true;uwCeil.position.set(cam.position.x,.03,cam.position.z);uwCeil.material.map.offset.set(time*.02,time*.013);uwCeil.material.color.setScalar(.35+.65*day);
- plank.visible=bubs.visible=true;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,L=10;
+ plank.visible=bubs.visible=true;uwParticleAcc+=dt;if(uwParticleAcc<.05)return;dt=uwParticleAcc;uwParticleAcc=0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,L=10;
  for(let i=0;i<PN;i++){let x=ppos[i*3]-cx+Math.sin(time*.3+i)*dt*.05,y=ppos[i*3+1]-cy+dt*.02,z=ppos[i*3+2]-cz;x=((x+L/2)%L+L)%L-L/2;y=((y+L/2)%L+L)%L-L/2;z=((z+L/2)%L+L)%L-L/2;ppos[i*3]=cx+x;ppos[i*3+1]=cy+y;ppos[i*3+2]=cz+z}pgeo.attributes.position.needsUpdate=true;
  for(let i=0;i<BN;i++){if(blife[i]>0){blife[i]-=dt;bpos[i*3+1]+=dt*(.3+.15*((i*7)%5)/5);bpos[i*3]+=Math.sin(time*5+i)*dt*.02;if(bpos[i*3+1]>-.04||blife[i]<=0){blife[i]=0;bpos[i*3+1]=-999}}}bgeo.attributes.position.needsUpdate=true}
 
