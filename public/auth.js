@@ -1,11 +1,11 @@
 (() => {
-  const URL='https://kwhadnipnjgbakurwzix.supabase.co';
+  const SUPABASE_URL='https://kwhadnipnjgbakurwzix.supabase.co';
   const KEY='sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya';
   const CURRENT='currentUser', GUEST_ID='slungusGuestId';
   const pattern=/^[A-Za-z0-9_-]{3,24}$/;
   const $=s=>document.querySelector(s);
   const authPanel=$('[data-auth-panel]'),profilePanel=$('[data-profile]'),guestPanel=$('[data-guest-panel]'),nav=$('[data-auth-nav]');
-  const client=window.supabase?.createClient(URL,KEY);
+  const client=window.supabase?.createClient(SUPABASE_URL,KEY);
   let currentName='';
   const msg=(s,t)=>{const e=$(s);if(e)e.textContent=t||''};
   function guestName(){let n=localStorage.getItem(GUEST_ID);if(!/^guest\d{9}$/.test(n||'')){n='guest'+Math.floor(100000000+Math.random()*900000000);localStorage.setItem(GUEST_ID,n)}return n}
@@ -37,9 +37,7 @@
         if(data.session){render(username);msg('[data-profile-message]','Account created. Your profile is now saved online.')}
         else msg('[data-auth-message]','Account created! Check your email to confirm, then log in.');
       }else{
-        let loginEmail=username;
-        if(!username.includes('@')){const {data,error}=await client.from('profiles').select('id,username').ilike('username',username).limit(1).maybeSingle();if(error)throw error;if(!data)throw Error('Username not found. You can also log in with your email.');const {data:u,error:ue}=await client.auth.admin?.getUserById?.(data.id)||{};if(ue)throw ue;throw Error('Please log in using the email address linked to this username.')}
-        const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
+        const loginEmail=username.toLowerCase();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(loginEmail))throw Error('Log in with the email address linked to your account.');\n        const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
       }
     }catch(err){msg('[data-auth-message]',err.message||'Something went wrong.')}
     finally{if(button)button.disabled=false}
