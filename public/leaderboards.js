@@ -11,9 +11,10 @@
       if(error)throw error;
       if(!data||!data.length){el.replaceChildren();const li=document.createElement('li');li.textContent='No scores yet — be the first!';el.append(li);return}
       const ids=[...new Set(data.map(x=>x.user_id))];
+      let names=new Map();
+      // A profile lookup failure must not hide valid public scores.
       const {data:profiles,error:pe}=await sb.from('profiles').select('id,username').in('id',ids);
-      if(pe)throw pe;
-      const names=new Map((profiles||[]).map(p=>[p.id,p.username]));
+      if(!pe) names=new Map((profiles||[]).map(p=>[p.id,p.username]));
       el.replaceChildren(...data.map((row,i)=>{const li=document.createElement('li');const score=game==='polydash'?(Number(row.score)/1000).toFixed(3)+' s':'$'+Number(row.score).toLocaleString();li.textContent=(i+1)+'. '+(names.get(row.user_id)||'Player')+' — '+score;return li}));
     }catch(e){el.textContent='Could not load leaderboard.';console.warn(labels[game]+' leaderboard:',e)}
   }
