@@ -853,10 +853,9 @@ const ONLINE=(()=>{
  }
  async function leave(){if(leaving)return;leaving=true;await discard();lastPose=null;forcePose=false;leaving=false}
  async function init(){
-  if(ARC.user==='Guest'){$('#onlineLogin').style.display='inline';$('#onlineChatButton').disabled=true;$('#voiceToggle').disabled=true;setStatus('Log in to play with others');return}
   $('#onlineLogin').style.display='none';
   if(!ARC.sb){$('#onlineChatButton').disabled=true;$('#voiceToggle').disabled=true;setStatus('Online service unavailable');retryAt=Date.now()+30000;return}
-  uid=crypto.randomUUID();name=clean(ARC.user,24)||'Player';enabled=true;await joinRoom(S.loc)
+  uid=crypto.randomUUID();name=ARC.user==='Guest'?'guest'+String(Math.floor(100000000+Math.random()*900000000)):clean(ARC.user,24)||'Player';enabled=true;await joinRoom(S.loc)
  }
  function failedChannel(ch){if(channel===ch)leave().then(()=>{setStatus('Offline mode');retryAt=Date.now()+30000})}
  function send(event,payload){if(!channel||!enabled)return;const ch=channel;ch.send({type:'broadcast',event,payload:{...payload,i:uid}}).then(result=>{if(result!=='ok')failedChannel(ch)}).catch(()=>failedChannel(ch))}
