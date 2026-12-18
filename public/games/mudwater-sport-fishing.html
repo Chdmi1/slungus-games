@@ -833,8 +833,8 @@ $('#act').textContent=G.st=='wait'?'Strike':G.st=='fight'?'Reel in':'Cast';
 const fi=G.st=='fight',ch=G.st=='charge';$('#fight').style.display=fi||ch?'block':'none';
 const bar=(n,v)=>`<div class="bar"><b>${n}</b><i><s style="width:${cl(v*100,0,100)}%;background:${v>.9?'#ff3b30':v>.7?'#f2b035':'#7fc07a'}"></s></i></div>`;
 if(ch)$('#fight').innerHTML=bar('Power',G.pow);
-if(fi&&G.load&&G.lim)$('#fight').innerHTML=fightHTML();$('[data-a=view]').textContent='View: '+['1st','Float','3rd','Lure'][G.view|0];$('[data-a=lcam]').classList.toggle('on',G.view==3);
-if((hudT-=dt)>0)return;hudT=.2;const h=G.hour|0,m=(G.hour%1*60)|0,out=G.st=='wait'||fi;
+$('[data-a=view]').textContent='View: '+['1st','Float','3rd','Lure'][G.view|0];$('[data-a=lcam]').classList.toggle('on',G.view==3);
+if((hudT-=dt)>0)return;hudT=.2;if(fi&&G.load&&G.lim)$('#fight').innerHTML=fightHTML();const h=G.hour|0,m=(G.hour%1*60)|0,out=G.st=='wait'||fi;
 $('#top').innerHTML=`<b>${WATER[S.loc]}</b><br>$${S.cash}, level ${level()} (${S.xp} XP)<br>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}, ${['sunny','overcast','rain'][G.wx]}, water ${temp()}°C<br>${GEAR.rod[S.rod][0]}, ${GEAR.line[S.line][0]}<br>${BAIT[S.bait][0]} on ${HOOK[S.hook]}, ${S.rig=='float'?'float '+S.depth+' m':'bottom'}<br>Drag ${(+S.drag).toFixed(1)}/8 (Q/E), keepnet ${netKg().toFixed(1)}/${NETMAX} kg, log ${Object.keys(S.log).length}/${FISH.length}<meter min="0" max="${NETMAX}" value="${netKg()}" style="width:100%"></meter><br>${out?`Cast ${Math.hypot(lure.x-G.x,lure.z-G.z).toFixed(0)} m, bottom ${Math.max(0,-H(lure.x,lure.z)).toFixed(1)} m, ${spot(lure.x,lure.z).n.toLowerCase()}`:'Ready to cast'}`;
 fctx.clearRect(0,0,320,88);for(let i=0;i<48;i++){const v=activity((G.hour+i/2)%24,G.wx)/2;fctx.fillStyle=i?'#c9b27a':'#ff6a2b';fctx.fillRect(i*6.66,88-v*44,5,v*44)}}
 // ===== ONLINE CO-PRESENCE =====
