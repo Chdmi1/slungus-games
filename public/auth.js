@@ -37,7 +37,7 @@
         if(data.session){render(username);msg('[data-profile-message]','Account created. Your profile is now saved online.')}
         else msg('[data-auth-message]','Account created! Check your email to confirm, then log in.');
       }else{
-        const loginEmail=username.toLowerCase();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(loginEmail))throw Error('Log in with the email address linked to your account.');
+        const loginEmail=username.toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))throw Error('Log in with the email address linked to your account.');
         const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
       }
     }catch(err){msg('[data-auth-message]',err.message||'Something went wrong.')}
