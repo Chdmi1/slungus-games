@@ -46,6 +46,58 @@
   const signup=$('[data-auth-form="signup"]');if(signup&&!signup.querySelector('[name=email]')){const label=document.createElement('label');label.htmlFor='signup-email';label.textContent='Email';const input=document.createElement('input');input.id='signup-email';input.name='email';input.type='email';input.autocomplete='email';input.required=true;input.placeholder='you@example.com';const pass=signup.querySelector('[name=password]');signup.insertBefore(input,pass);signup.insertBefore(label,input)}
   const guest=$('[data-play-guest]');if(guest)guest.addEventListener('click',async()=>{try{if(client)await client.auth.signOut();render(guestName(),true)}catch(err){msg('[data-auth-message]',err.message)}});
   document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;try{if(client)await client.auth.signOut();render('')}catch(err){msg('[data-profile-message]',err.message)}});
+  const settingsToggle=$('[data-settings-toggle]'),settingsContent=$('[data-settings-content]');
+  if(settingsToggle&&settingsContent)settingsToggle.addEventListener('click',()=>{
+    const opening=settingsContent.hidden;
+    settingsContent.hidden=!opening;
+    settingsToggle.setAttribute('aria-expanded',String(opening));
+    settingsToggle.textContent=opening?'Close settings':'Open settings';
+    const field=$('[data-username-form] [name=username]');
+    if(opening&&field)field.value=currentName;
+  });
+  const usernameForm=$('[data-username-form]');
+  if(usernameForm)usernameForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const username=String(new FormData(usernameForm).get('username')||'').trim();
+    const button=usernameForm.querySelector('[type=submit]');
+    msg('[data-username-message]','');
+    if(!client){msg('[data-username-message]','Account service unavailable.');return}
+    if(!pattern.test(username)||username.toLowerCase()==='guest'){msg('[data-username-message]','Username must be 3–24 characters using letters, numbers, _ or -.');return}
+    if(username.toLowerCase()===currentName.toLowerCase()){msg('[data-username-message]','That is already your username.');return}
+    if(button)button.disabled=true;
+    try{
+      const {data:{user},error:authError}=await client.auth.getUser();
+      if(authError||!user)throw Error('Please log in again to change your username.');
+      const {error}=await client.from('profiles').update({username}).eq('id',user.id);
+      if(error){if(error.code==='23505')throw Error('That username is already taken.');throw error}
+      const {error:metadataError}=await client.auth.updateUser({data:{username}});
+      if(metadataError)console.warn('Username metadata update failed',metadataError);
+      render(username);
+      msg('[data-profile-message]','Username updated successfully.');
+      msg('[data-username-message]','Username saved.');
+    }catch(err){msg('[data-username-message]',err.message||'Could not update username.')}
+    finally{if(button)button.disabled=false}
+  });
+  const passwordForm=$('[data-password-form]');
+  if(passwordForm)passwordForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(passwordForm),password=String(fd.get('password')||''),confirm=String(fd.get('confirmPassword')||'');
+    const button=passwordForm.querySelector('[type=submit]');
+    msg('[data-password-message]','');
+    if(password.length<10||password.length>128){msg('[data-password-message]','Password must be 10–128 characters.');return}
+    if(password!==confirm){msg('[data-password-message]','The passwords do not match.');return}
+    if(!client){msg('[data-password-message]','Account service unavailable.');return}
+    if(button)button.disabled=true;
+    try{
+      const {data:{user},error:sessionError}=await client.auth.getUser();
+      if(sessionError||!user)throw Error('Please log in again to change your password.');
+      const {error}=await client.auth.updateUser({password});
+      if(error)throw error;
+      passwordForm.reset();
+      msg('[data-password-message]','Password updated successfully.');
+    }catch(err){msg('[data-password-message]',err.message||'Could not update password.')}
+    finally{if(button)button.disabled=false}
+  });
   const exp=$('[data-export]');if(exp)exp.addEventListener('click',()=>{const data={username:currentName,exportedAt:new Date().toISOString(),note:'Online account profile. Game progress migration is not yet supported.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=currentName+'-slungus-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
   const imp=$('[data-import]');if(imp)imp.addEventListener('click',()=>msg('[data-auth-message]','Local save import is being updated for online accounts. Existing browser saves are not deleted.'));
   if(client)client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
