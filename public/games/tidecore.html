@@ -1347,8 +1347,19 @@ const ONLINE=(()=>{
  async function leave(){if(leaving)return;leaving=true;await discard();lastPose=null;forcePose=false;leaving=false}
  async function init(){
   $('onlineLogin').style.display='none';
-  if(!ARC.sb){$('onlineChatButton').disabled=true;$('voiceToggle').disabled=true;setStatus('Online service unavailable');retryAt=Date.now()+30000;return}
-  uid=crypto.randomUUID();name=ARC.user==='Guest'?'guest'+String(Math.floor(100000000+Math.random()*900000000)):clean(ARC.user,24)||'Player';enabled=true;await joinRoom(currentIsland())
+  if(!ARC.sb){$('onlineLogin').style.display='none';$('#onlineChatButton').disabled=true;$('#voiceToggle').disabled=true;setStatus('Online service unavailable');retryAt=Date.now()+30000;return}
+  try{
+   const {data:{session}}=await ARC.sb.auth.getSession();
+   if(session?.user){
+    const {data:profile}=await ARC.sb.from('profiles').select('username').eq('id',session.user.id).maybeSingle();
+    if(profile?.username)ARC.user=profile.username;
+    else if(session.user.email)ARC.user=session.user.email.split('@')[0];
+   }
+  }catch(e){console.warn('Could not read account session for multiplayer',e)}
+  uid=crypto.randomUUID();
+  name=ARC.user==='Guest'?'guest'+String(Math.floor(100000000+Math.random()*900000000)):clean(ARC.user,24)||'Player';
+  enabled=true;
+  await joinRoom(currentIsland());
  }
  function failedChannel(ch){if(channel===ch)leave().then(()=>{setStatus('Offline mode');retryAt=Date.now()+30000})}
  function send(event,payload){if(!channel||!enabled)return;const ch=channel;ch.send({type:'broadcast',event,payload:{...payload,i:uid}}).then(result=>{if(result!=='ok')failedChannel(ch)}).catch(()=>failedChannel(ch))}
