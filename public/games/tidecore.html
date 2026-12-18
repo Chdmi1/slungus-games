@@ -286,7 +286,7 @@ function hurt(f,d){if(f.dead)return;d=Math.round(d);f.hp-=d;f.flash=.15;bleed(f.
  const before=mastery();save.mast[save.core]+=save.slot?0:f.boss?8:1;if(mastery()>before)say(CORES[save.core].name+' mastery '+mastery()+'!');
  if(quest[q]>=0&&++quest[q]==goalFor(q)){quest[q]=-1;save.coins+=qsel[q]?qsel[q].m*(150+f.I.lv*20):0;save.q[q]=Math.min(10,save.q[q]+(qsel[q]?qsel[q].c:1));save.coins+=60+f.I.lv*10;save.xp+=f.I.lv*60;say(save.q[q]<10?'Quest '+save.q[q]+'/10 done!':'10/10! The boss is waiting in the arena')}else say('+'+xp+' XP, +'+coins+' coins');
  while(save.xp>=save.lv*60){save.xp-=save.lv*60;save.lv++;save.pts+=2;me.hp=maxHp();say('Level '+save.lv+'! 2 stat points')}store()}
-function area(x,y,r,d,col){ring(x,y,r,col);shock(x,y,r,col);burst(x,y,col,24,400);for(const f of foes)if(!f.dead&&Math.hypot(f.x-x,f.y-y)<r+(f.boss?30:10)){hurt(f,d);if(CORES[save.core].slow)f.slow=2}}
+function area(x,y,r,d,col){ring(x,y,r,col);shock(x,y,r,col);burst(x,y,col,24,400);for(const f of foes)if(!f.dead&&Math.hypot(f.x-x,f.y-y)<r+(f.boss?30:10)){hurt(f,d);if(CORES[save.core].slow)f.slow=2}if(typeof ONLINE!=='undefined')ONLINE.attackArea(x,y,r,d,col)}
 function shop(i){if(dist(me,SMITH)>170)return say('Visit the weapon smith on Crossroads (press H)');const W=WEAPONS[i];if(!save.own[i]){if(save.coins<W.cost)return say(W.name+' costs '+W.cost+' coins');save.coins-=W.cost;save.own[i]=1}save.wep=i;say(W.name+' equipped');store()}
 function travel(){if(cine)return;if(dist(me,HUB)>HUB.r){me.back={x:me.x,y:me.y};me.x=HUB.x;me.y=HUB.y+180;me.a=-Math.PI/2;say('Welcome to Crossroads. H takes you back')}else if(me.back){me.x=me.back.x;me.y=me.back.y;me.back=null}}
 function menu(title,rows){let el=document.getElementById('menu');el.innerHTML='';el.style.display='flex';try{document.exitPointerLock()}catch(_){}hold=false;const h=document.createElement('b');h.textContent=title;el.appendChild(h);for(const[label,fn]of[...rows,['Close',null]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{el.style.display='none';lockMouse();if(fn)fn()};el.appendChild(b)}}
@@ -1322,7 +1322,7 @@ const ONLINE=(()=>{
     const ch=ARC.sb.channel('tidecore:'+island+':'+k,{config:{private:false,presence:{key:uid},broadcast:{self:false}}});
     channel=ch;roomIsland=island;roomK=k;peers.clear();
     ch.on('presence',{event:'sync'},()=>{updatePlayers();if(!first){first=true;resolveSync(presenceCount(ch.presenceState()))}});
-    for(const event of ['pose','chat'])ch.on('broadcast',{event},msg=>onBroadcast({event,payload:msg&&msg.payload}));
+    for(const event of ['pose','chat','pvp'])ch.on('broadcast',{event},msg=>onBroadcast({event,payload:msg&&msg.payload}));
     ch.subscribe(state=>{if(state==='SUBSCRIBED'){subResolve(true);if(!joining)setStatus('Online')}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){subResolve(false);if(!joining&&channel===ch)failedChannel(ch)}});
     const ok=await Promise.race([subReady,new Promise(resolve=>setTimeout(()=>resolve(false),9000))]);
     if(!ok)throw Error('Realtime subscription unavailable');
@@ -1391,7 +1391,7 @@ const ONLINE=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hiddenAt&&Date.now()-hiddenAt>=60000&&!channel)joinRoom(currentIsland())});
  addEventListener('pagehide',()=>{closed=true;if(channel){const old=channel;channel=null;ARC.sb.removeChannel(old).catch(()=>{})}});
  init();
- return{tick,draw};
+ return{tick,draw,attackArea(x,y,r,d,col){if(!channel||!enabled)return;send('pvp',{x:Math.round(x),y:Math.round(y),r:Math.round(Math.min(650,r)),d:Math.round(Math.min(500,Math.max(1,d))),c:clean(col,20)})}};
 })();
 let last=performance.now();function loop(now){const t=Math.min(.033,(now-last)/1000);last=now;update(t);ONLINE.tick();fxTick(t);outlineSoon.splice(0).forEach(outline);g.setTransform(HS,0,0,HS,0,0);draw();bountyHud();if(mapOpen)worldMap();ONLINE.draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
