@@ -44,7 +44,7 @@
     finally{if(button)button.disabled=false}
   }));
   const signup=$('[data-auth-form="signup"]');if(signup&&!signup.querySelector('[name=email]')){const label=document.createElement('label');label.htmlFor='signup-email';label.textContent='Email';const input=document.createElement('input');input.id='signup-email';input.name='email';input.type='email';input.autocomplete='email';input.required=true;input.placeholder='you@example.com';const pass=signup.querySelector('[name=password]');signup.insertBefore(input,pass);signup.insertBefore(label,input)}
-  const guest=$('[data-play-guest]');if(guest)guest.addEventListener('click',()=>render(guestName(),true));
+  const guest=$('[data-play-guest]');if(guest)guest.addEventListener('click',async()=>{try{if(client)await client.auth.signOut();render(guestName(),true)}catch(err){msg('[data-auth-message]',err.message)}});
   document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;try{if(client)await client.auth.signOut();render('')}catch(err){msg('[data-profile-message]',err.message)}});
   const exp=$('[data-export]');if(exp)exp.addEventListener('click',()=>{const data={username:currentName,exportedAt:new Date().toISOString(),note:'Online account profile. Game progress migration is not yet supported.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=currentName+'-slungus-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
   const imp=$('[data-import]');if(imp)imp.addEventListener('click',()=>msg('[data-auth-message]','Local save import is being updated for online accounts. Existing browser saves are not deleted.'));
