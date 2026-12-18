@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./launcher.css">
-  <script src="./auth.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="./auth.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -44,7 +44,7 @@
         <span class="eyebrow">YOUR ARCADE PROFILE</span>
         <h2 id="account-heading" data-auth-heading>Log in or create an account</h2>
         <p class="auth-intro">Save your arcade profile on this device or jump straight in as a guest.</p>
-        <p class="warning-banner">Warning: Accounts and high scores are saved on this device/browser only. Clearing browser data will erase your account—use Export Save below to back up or transfer your profile.</p>
+        <p class="warning-banner">Your account is stored online. Guest progress is temporary until you create an account.</p>
 
         <div class="auth-tabs" role="group" aria-label="Account action">
           <button class="category-filter" type="button" data-select-view="login" aria-pressed="true">Log in</button>
@@ -64,7 +64,7 @@
           <label for="signup-username">Username</label>
           <input id="signup-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
           <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
-          <label for="signup-password">Password</label>
+          <label for="signup-email">Email</label>\n          <input id="signup-email" name="email" type="email" autocomplete="email" required>\n          <label for="signup-password">Password</label>
           <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
           <span class="field-hint">Use at least 10 characters.</span>
           <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
@@ -103,7 +103,7 @@
         <div>
           <span class="eyebrow">GUEST MODE</span>
           <h2>Playing as Guest</h2>
-          <p>Your games are ready. Create or import a profile any time to save account data on this device.</p>
+          <p>Your games are ready. Your guest name stays on this browser. Create an account to save your profile online.</p>
         </div>
         <button class="button button-outline" type="button" data-logout>Switch account</button>
       </section>
