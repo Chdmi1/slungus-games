@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const vm = require('node:vm');
 const games = [
   ['PolyDash', 'games/polydash.html'],
   ['Mudwater Fishing', 'games/mudwater-sport-fishing.html'],
@@ -19,10 +20,11 @@ for (const [name,path] of games) test(`${name} loads and renders UI`, async ({pa
   await expect(page.locator('body')).not.toBeEmpty();
   await expect(page.locator('body')).not.toContainText('const Shop=');
   await page.waitForTimeout(2500);
-  const parseDiagnostics = await page.evaluate(() => [...document.scripts].filter(x => !x.src).map((x,i) => {
-    try { new Function(x.textContent); return null; }
-    catch (e) { return {index:i, name:e.name, message:e.message, stack:e.stack}; }
-  }).filter(Boolean));
+  const inlineScripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map((x,i) => ({index:i,type:x.type||'classic',text:x.textContent})));
+  const parseDiagnostics = inlineScripts.filter(x=>x.type!=='module').flatMap(x=>{
+    try { new vm.Script(x.text,{filename:name+' inline script '+x.index}); return []; }
+    catch(e) { return [{index:x.index,name:e.name,message:e.message,stack:e.stack}]; }
+  });
   if (parseDiagnostics.length) console.error(name + ' inline script parse diagnostics: ' + JSON.stringify(parseDiagnostics));
   const canvas=await page.locator('canvas').count();
   const body=(await page.locator('body').innerText()).trim();
