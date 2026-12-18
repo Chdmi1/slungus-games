@@ -1,449 +1,54 @@
-
 (() => {
-  const USERS_KEY = 'arcadeUsers';
-  const CURRENT_USER_KEY = 'currentUser';
-  const GUEST_USERNAME = 'Guest';
-  const USERNAME_PATTERN = /^[A-Za-z0-9_-]{3,24}$/;
-  const DEVICE_WARNING = 'Warning: Accounts and high scores are saved on this device/browser only. Clearing browser data will erase your account—use Export Save below to back up or transfer your profile.';
-
-  const authPanel = document.querySelector('[data-auth-panel]');
-  const profilePanel = document.querySelector('[data-profile]');
-  const guestPanel = document.querySelector('[data-guest-panel]');
-  const authNav = document.querySelector('[data-auth-nav]');
-  const importInput = document.querySelector('[data-import-input]');
-
-  const games = [
-    { id: 'polydash', name: 'PolyDash — Time Trial' },
-    { id: 'mudwater', name: 'Mudwater: Sport Fishing' },
-    { id: 'neon-drift', name: 'Neon Drift' },
-    { id: 'tidecore', name: 'Tidecore' },
-    { id: 'floppy-fletchers', name: 'Floppy Fletchers' },
-    { id: 'minecraft-eaglercraft-1-8-8', name: 'Minecraft (Eaglercraft) 1.8.8' },
-    { id: 'minecraft-eaglercraft-1-12-2', name: 'Minecraft (Eaglercraft) 1.12.2' }
-  ];
-
-  function isPlainObject(value) {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  const URL='https://kwhadnipnjgbakurwzix.supabase.co';
+  const KEY='sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya';
+  const CURRENT='currentUser', GUEST_ID='slungusGuestId';
+  const pattern=/^[A-Za-z0-9_-]{3,24}$/;
+  const $=s=>document.querySelector(s);
+  const authPanel=$('[data-auth-panel]'),profilePanel=$('[data-profile]'),guestPanel=$('[data-guest-panel]'),nav=$('[data-auth-nav]');
+  const client=window.supabase?.createClient(URL,KEY);
+  let currentName='';
+  const msg=(s,t)=>{const e=$(s);if(e)e.textContent=t||''};
+  function guestName(){let n=localStorage.getItem(GUEST_ID);if(!/^guest\d{9}$/.test(n||'')){n='guest'+Math.floor(100000000+Math.random()*900000000);localStorage.setItem(GUEST_ID,n)}return n}
+  function view(v){document.querySelectorAll('[data-auth-form]').forEach(f=>f.hidden=f.dataset.authForm!==v);document.querySelectorAll('[data-select-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.selectView===v)));msg('[data-auth-message]','')}
+  function render(name,guest=false){
+    currentName=name||'';
+    if(name)localStorage.setItem(CURRENT,name);else localStorage.removeItem(CURRENT);
+    if(authPanel)authPanel.hidden=!!name;
+    if(profilePanel)profilePanel.hidden=!name||guest;
+    if(guestPanel)guestPanel.hidden=!guest;
+    const heading=$('[data-auth-heading]');if(heading)heading.textContent=guest?'Playing as Guest':name?'Your arcade account':'Log in or create an account';
+    if(guestPanel){const h=guestPanel.querySelector('h2');if(h)h.textContent='Playing as '+name}
+    if(profilePanel){const u=$('[data-profile-username]');if(u)u.textContent=name}
+    if(nav){nav.replaceChildren();if(name){const s=document.createElement('span');s.className='nav-greeting';s.textContent='Hey, '+name;const b=document.createElement('button');b.type='button';b.className='nav-link nav-button';b.dataset.logout='';b.textContent=guest?'Switch account':'Log out';nav.append(s,b)}else{const l=document.createElement('a');l.className='button button-small button-primary';l.href='#account-area';l.textContent='Log in';nav.append(l)}}
   }
-
-  function validateAccount(account) {
-    if (!isPlainObject(account)
-      || typeof account.username !== 'string'
-      || !USERNAME_PATTERN.test(account.username)
-      || account.username.toLowerCase() === GUEST_USERNAME.toLowerCase()
-      || typeof account.password !== 'string'
-      || account.password.length < 1
-      || account.password.length > 128
-      || typeof account.totalPoints !== 'number'
-      || !Number.isFinite(account.totalPoints)
-      || account.totalPoints < 0
-      || !isPlainObject(account.highScores)) {
-      return false;
-    }
-
-    return Object.entries(account.highScores).every(([game, score]) =>
-      game.length > 0 && game.length <= 100
-      && typeof score === 'number' && Number.isFinite(score) && score >= 0
-    );
-  }
-
-  function copyAccount(account) {
-    const highScores = Object.create(null);
-
-    for (const [game, score] of Object.entries(account.highScores)) {
-      highScores[game] = score;
-    }
-
-    return {
-      username: account.username,
-      password: account.password,
-      totalPoints: account.totalPoints,
-      highScores
-    };
-  }
-
-  function readUsers() {
-    const stored = localStorage.getItem(USERS_KEY);
-
-    if (stored === null) return Object.create(null);
-
-    const parsed = JSON.parse(stored);
-
-    if (!isPlainObject(parsed)) {
-      throw new Error('Saved account data is invalid.');
-    }
-
-    const users = Object.create(null);
-
-    for (const [key, account] of Object.entries(parsed)) {
-      if (!validateAccount(account)) {
-        throw new Error('Saved account data is invalid.');
+  async function getProfile(user){const {data,error}=await client.from('profiles').select('username').eq('id',user.id).single();if(error)throw error;return data.username}
+  async function refresh(){if(!client){msg('[data-auth-message]','Account service unavailable. Please reload.');return}const {data:{session}}=await client.auth.getSession();if(session){try{render(await getProfile(session.user))}catch(e){render(session.user.email||'Player')}}else{const n=localStorage.getItem(CURRENT);if(n&&n.startsWith('guest'))render(n,true);else render('')}}
+  document.querySelectorAll('[data-select-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.selectView)));
+  document.querySelectorAll('[data-auth-form]').forEach(form=>form.addEventListener('submit',async e=>{
+    e.preventDefault();if(!client){msg('[data-auth-message]','Account service unavailable.');return}
+    const fd=new FormData(form),username=String(fd.get('username')||'').trim(),password=String(fd.get('password')||''),email=String(fd.get('email')||'').trim().toLowerCase();
+    const button=form.querySelector('[type=submit]');if(button)button.disabled=true;
+    try{
+      if(form.dataset.authForm==='signup'){
+        if(!pattern.test(username)||username.toLowerCase()==='guest')throw Error('Username must be 3–24 characters using letters, numbers, _ or -.');
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address.');
+        if(password.length<10||password.length>128)throw Error('Password must be 10–128 characters.');
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
+        if(data.session){render(username);msg('[data-profile-message]','Account created. Your profile is now saved online.')}
+        else msg('[data-auth-message]','Account created! Check your email to confirm, then log in.');
+      }else{
+        let loginEmail=username;
+        if(!username.includes('@')){const {data,error}=await client.from('profiles').select('id,username').ilike('username',username).limit(1).maybeSingle();if(error)throw error;if(!data)throw Error('Username not found. You can also log in with your email.');const {data:u,error:ue}=await client.auth.admin?.getUserById?.(data.id)||{};if(ue)throw ue;throw Error('Please log in using the email address linked to this username.')}
+        const {data,error}=await client.auth.signInWithPassword({email:loginEmail,password});if(error)throw error;const name=await getProfile(data.user);render(name);
       }
-
-      users[key] = copyAccount(account);
-    }
-
-    return users;
-  }
-
-  function writeUsers(users) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
-
-  function findUser(users, username) {
-    const normalized = username.toLowerCase();
-
-    return Object.entries(users).find(
-      ([, account]) => account.username.toLowerCase() === normalized
-    ) || null;
-  }
-
-  function setMessage(selector, text) {
-    const element = document.querySelector(selector);
-
-    if (element) element.textContent = text;
-  }
-
-  function setAuthView(view) {
-    document.querySelectorAll('[data-auth-form]').forEach((form) => {
-      form.hidden = form.dataset.authForm !== view;
-    });
-
-    document.querySelectorAll('[data-select-view]').forEach((button) => {
-      button.setAttribute(
-        'aria-pressed',
-        String(button.dataset.selectView === view)
-      );
-    });
-
-    const heading = document.querySelector('[data-auth-heading]');
-
-    if (heading) {
-      heading.textContent = view === 'signup'
-        ? 'Create your account'
-        : 'Log in or create an account';
-    }
-
-    setMessage('[data-auth-message]', '');
-  }
-
-  function renderScores(account) {
-    const list = document.querySelector('[data-high-scores]');
-
-    if (!list) return;
-
-    const scores = Object.entries(account.highScores);
-
-    const relevantScores = games.filter((game) =>
-      Object.hasOwn(account.highScores, game.id)
-    );
-
-    if (scores.length === 0) {
-      list.innerHTML = '<li class="score-empty">No high scores saved yet.</li>';
-      return;
-    }
-
-    const displayed = relevantScores.length > 0
-      ? relevantScores
-      : scores.map(([id]) => ({ id, name: id }));
-
-    list.replaceChildren(...displayed.map((game) => {
-      const item = document.createElement('li');
-      const name = document.createElement('span');
-      const score = document.createElement('strong');
-
-      name.textContent = game.name;
-      score.textContent = Number(
-        account.highScores[game.id]
-      ).toLocaleString();
-
-      item.append(name, score);
-
-      return item;
-    }));
-  }
-
-  function renderNavigation(username) {
-    if (!authNav) return;
-
-    authNav.replaceChildren();
-
-    const greeting = document.createElement('span');
-    greeting.className = 'nav-greeting';
-    greeting.textContent = username ? `Hey, ${username}` : 'Local profile';
-
-    authNav.append(greeting);
-
-    if (username) {
-      const button = document.createElement('button');
-
-      button.className = 'nav-link nav-button';
-      button.type = 'button';
-      button.dataset.logout = '';
-      button.textContent = username === GUEST_USERNAME
-        ? 'Switch account'
-        : 'Log out';
-
-      authNav.append(button);
-    } else {
-      const link = document.createElement('a');
-
-      link.className = 'button button-small button-primary';
-      link.href = '#account-area';
-      link.textContent = 'Log in';
-
-      authNav.append(link);
-    }
-  }
-
-  function render() {
-    const currentUsername = localStorage.getItem(CURRENT_USER_KEY);
-    const users = readUsers();
-
-    const match = currentUsername && currentUsername !== GUEST_USERNAME
-      ? findUser(users, currentUsername)
-      : null;
-
-    if (currentUsername && currentUsername !== GUEST_USERNAME && !match) {
-      localStorage.removeItem(CURRENT_USER_KEY);
-    }
-
-    const isGuest = currentUsername === GUEST_USERNAME;
-    const isLoggedIn = Boolean(match);
-
-    if (authPanel) authPanel.hidden = isGuest || isLoggedIn;
-    if (profilePanel) profilePanel.hidden = !isLoggedIn;
-    if (guestPanel) guestPanel.hidden = !isGuest;
-
-    const heading = document.querySelector('[data-auth-heading]');
-
-    if (heading) {
-      heading.textContent = isLoggedIn
-        ? 'Your arcade account'
-        : isGuest
-          ? 'Guest game launcher'
-          : 'Log in or create an account';
-    }
-
-    renderNavigation(
-      isLoggedIn
-        ? match[1].username
-        : isGuest
-          ? GUEST_USERNAME
-          : ''
-    );
-
-    if (isLoggedIn) {
-      const account = match[1];
-
-      const username = document.querySelector('[data-profile-username]');
-      const points = document.querySelector('[data-total-points]');
-
-      if (username) username.textContent = account.username;
-
-      if (points) {
-        points.textContent = account.totalPoints.toLocaleString();
-      }
-
-      renderScores(account);
-    }
-  }
-
-  function setCurrentUser(username) {
-    localStorage.setItem(CURRENT_USER_KEY, username);
-    render();
-  }
-
-  function displayError(selector, error) {
-    setMessage(
-      selector,
-      error instanceof Error
-        ? error.message
-        : 'Something went wrong. Please try again.'
-    );
-  }
-
-  document.querySelectorAll('[data-select-view]').forEach((button) => {
-    button.addEventListener('click', () => {
-      setAuthView(button.dataset.selectView);
-    });
-  });
-
-  document.querySelectorAll('[data-auth-form]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const fields = new FormData(form);
-      const username = String(fields.get('username') || '').trim();
-      const password = String(fields.get('password') || '');
-      const message = '[data-auth-message]';
-
-      try {
-        const users = readUsers();
-
-        if (form.dataset.authForm === 'signup') {
-          if (
-            !USERNAME_PATTERN.test(username)
-            || username.toLowerCase() === GUEST_USERNAME.toLowerCase()
-          ) {
-            throw new Error(
-              'Choose a username with 3–24 letters, numbers, _ or -, other than Guest.'
-            );
-          }
-
-          if (password.length < 10 || password.length > 128) {
-            throw new Error(
-              'Your password must be between 10 and 128 characters.'
-            );
-          }
-
-          if (findUser(users, username)) {
-            throw new Error(
-              'That username is already in use on this device.'
-            );
-          }
-
-          users[username] = {
-            username,
-            password,
-            totalPoints: 0,
-            highScores: Object.create(null)
-          };
-
-          writeUsers(users);
-          setCurrentUser(username);
-        } else {
-          const found = findUser(users, username);
-
-          if (!found || found[1].password !== password) {
-            throw new Error('Incorrect username or password.');
-          }
-
-          setCurrentUser(found[1].username);
-        }
-
-        setMessage('[data-profile-message]', '');
-      } catch (error) {
-        displayError(message, error);
-      }
-    });
-  });
-
-  const guestButton = document.querySelector('[data-play-guest]');
-
-  if (guestButton) {
-    guestButton.addEventListener('click', () => {
-      try {
-        setCurrentUser(GUEST_USERNAME);
-      } catch (error) {
-        displayError('[data-auth-message]', error);
-      }
-    });
-  }
-
-  document.addEventListener('click', (event) => {
-    if (!event.target.closest('[data-logout]')) return;
-
-    try {
-      localStorage.removeItem(CURRENT_USER_KEY);
-      render();
-    } catch (error) {
-      displayError('[data-profile-message]', error);
-    }
-  });
-
-  document.querySelectorAll('[data-import]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!importInput) return;
-
-      importInput.value = '';
-      importInput.click();
-    });
-  });
-
-  if (importInput) {
-    importInput.addEventListener('change', async () => {
-      const file = importInput.files && importInput.files[0];
-
-      if (!file) return;
-
-      try {
-        if (file.size > 1024 * 1024) {
-          throw new Error('Save files must be smaller than 1 MB.');
-        }
-
-        const account = JSON.parse(await file.text());
-
-        if (!validateAccount(account)) {
-          throw new Error('This file is not a valid arcade save.');
-        }
-
-        const users = readUsers();
-        const existing = findUser(users, account.username);
-
-        if (existing) delete users[existing[0]];
-
-        const importedAccount = copyAccount(account);
-
-        users[importedAccount.username] = importedAccount;
-
-        writeUsers(users);
-        setCurrentUser(importedAccount.username);
-
-        setMessage(
-          '[data-profile-message]',
-          'Save imported successfully.'
-        );
-      } catch (error) {
-        displayError(
-          profilePanel && profilePanel.hidden
-            ? '[data-auth-message]'
-            : '[data-profile-message]',
-          error
-        );
-      }
-    });
-  }
-
-  const exportButton = document.querySelector('[data-export]');
-
-  if (exportButton) {
-    exportButton.addEventListener('click', () => {
-      try {
-        const users = readUsers();
-        const currentUsername = localStorage.getItem(CURRENT_USER_KEY);
-        const match = currentUsername && findUser(users, currentUsername);
-
-        if (!match) {
-          throw new Error('Log in before exporting a save.');
-        }
-
-        const blob = new Blob(
-          [JSON.stringify(match[1], null, 2)],
-          { type: 'application/json' }
-        );
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-
-        link.href = url;
-        link.download = `${match[1].username}-arcade-save.json`;
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch (error) {
-        displayError('[data-profile-message]', error);
-      }
-    });
-  }
-
-  try {
-    render();
-
-    if (authPanel && !authPanel.hidden) {
-      setAuthView('login');
-    }
-  } catch (error) {
-    displayError('[data-auth-message]', error);
-  }
+    }catch(err){msg('[data-auth-message]',err.message||'Something went wrong.')}
+    finally{if(button)button.disabled=false}
+  }));
+  const signup=$('[data-auth-form="signup"]');if(signup&&!signup.querySelector('[name=email]')){const label=document.createElement('label');label.htmlFor='signup-email';label.textContent='Email';const input=document.createElement('input');input.id='signup-email';input.name='email';input.type='email';input.autocomplete='email';input.required=true;input.placeholder='you@example.com';const pass=signup.querySelector('[name=password]');signup.insertBefore(input,pass);signup.insertBefore(label,input)}
+  const guest=$('[data-play-guest]');if(guest)guest.addEventListener('click',()=>render(guestName(),true));
+  document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]'))return;try{if(client)await client.auth.signOut();render('')}catch(err){msg('[data-profile-message]',err.message)}});
+  const exp=$('[data-export]');if(exp)exp.addEventListener('click',()=>{const data={username:currentName,exportedAt:new Date().toISOString(),note:'Online account profile. Game progress migration is not yet supported.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=currentName+'-slungus-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+  const imp=$('[data-import]');if(imp)imp.addEventListener('click',()=>msg('[data-auth-message]','Local save import is being updated for online accounts. Existing browser saves are not deleted.'));
+  if(client)client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
+  refresh().catch(e=>msg('[data-auth-message]',e.message));
 })();
