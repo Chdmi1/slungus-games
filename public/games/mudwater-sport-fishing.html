@@ -842,7 +842,7 @@ const ONLINE=(()=>{
    catches.push(p.name+' caught a '+payload.t+' '+payload.n+', '+payload.w.toFixed(1)+' kg');if(catches.length>5)catches.shift();renderFeed()
   }
  }
- async async function discard(){window.SlungusVoice?.detach();const old=channel;channel=null;roomK=0;for(const p of peers.values())disposePeer(p);peers.clear();renderPlayers();if(old&&ARC.sb)await ARC.sb.removeChannel(old).catch(()=>{})}
+ async function discard(){window.SlungusVoice?.detach();const old=channel;channel=null;roomK=0;for(const p of peers.values())disposePeer(p);peers.clear();renderPlayers();if(old&&ARC.sb)await ARC.sb.removeChannel(old).catch(()=>{})}
  async function joinRoom(water){
   if(!enabled||joining||leaving||closed||document.hidden||Date.now()<retryAt||!ARC.sb)return;
   joining=true;setStatus('Connecting');
