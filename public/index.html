@@ -103,6 +103,33 @@
           </div>
         </div>
         <p class="form-message" data-profile-message role="status" aria-live="polite"></p>
+
+        <section class="settings-panel" aria-labelledby="settings-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">ACCOUNT</span><h3 id="settings-heading">Settings</h3></div>
+            <button class="button button-outline button-small" type="button" data-settings-toggle aria-expanded="false">Open settings</button>
+          </div>
+          <div data-settings-content hidden>
+            <form class="form-stack" data-username-form novalidate>
+              <h4>Change username</h4>
+              <label for="settings-username">New username</label>
+              <input id="settings-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]+">
+              <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+              <p class="form-message" data-username-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Save username</button>
+            </form>
+            <form class="form-stack" data-password-form novalidate>
+              <h4>Change password</h4>
+              <label for="settings-password">New password</label>
+              <input id="settings-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <span class="field-hint">Use at least 10 characters.</span>
+              <label for="settings-password-confirm">Confirm new password</label>
+              <input id="settings-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <p class="form-message" data-password-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Update password</button>
+            </form>
+          </div>
+        </section>
       </section>
 
       <section class="guest-card" data-guest-panel hidden>
