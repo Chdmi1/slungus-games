@@ -31,7 +31,7 @@
   #editor textarea{width:100%;height:64px;box-sizing:border-box;font:11px ui-monospace,Consolas,monospace;border-radius:6px;border:0;padding:6px;resize:vertical}
   #stat{min-height:18px;margin:6px 0;color:#ffd77a}
   #editor p{margin:6px 0 0;font-size:12px;opacity:.85}
-</style>
+  #pdBoardBtn{position:fixed;top:14px;left:16px;z-index:6;border:0;border-radius:8px;padding:9px 13px;background:#174d91;color:white;font-weight:800;cursor:pointer}\n  #pdBoard{display:none;position:fixed;z-index:7;top:58px;left:16px;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#102746ed;color:white;font:600 14px system-ui;box-shadow:0 8px 30px #1238}\n  #pdBoard button{float:right}\n</style>
 </head>
 <body>
 <div id="hud">
@@ -43,7 +43,7 @@
   <div id="msg"></div>
   <div id="help">W/A/S/D or Arrows: drive &nbsp; Space: brake / drift<br>R: respawn at checkpoint &nbsp; T: restart run</div>
 </div>
-<button id="editBtn">Track Editor</button>
+<button id="pdBoardBtn" type="button">Leaderboard</button>\n<div id="pdBoard"><button id="pdBoardClose" type="button">Close</button><h3>PolyDash — Fastest times</h3><ol id="pdBoardRows"><li>Loading…</li></ol></div>\n<button id="editBtn">Track Editor</button>
 <div id="editor">
   <h3>Track Editor</h3>
   <div class="g" id="pal"></div>
@@ -55,7 +55,7 @@
   <p><span id="count">0 blocks</span><br>Left-click place · Right-click delete · R rotate · Q/E or Shift+wheel height · wheel zoom · WASD pan · middle-drag or Alt+drag orbit.<br>Checkpoints count in the order you place them; the cyan arrow shows driving direction. Use one Start/Finish for a lap (needs a checkpoint) or two for point-to-point.</p>
 </div>
 
-<script type="module">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
 
@@ -65,7 +65,7 @@ const GRAVITY = -22;
 const W = 16, STEP = 5, TH = 1.2;   // road width, slab length, slab thickness
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);\nconst pdSupabase = window.supabase?.createClient('https://kwhadnipnjgbakurwzix.supabase.co','sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya');\nasync function submitPolyDash(seconds){try{if(!pdSupabase)return;const {data:{user}}=await pdSupabase.auth.getUser();if(!user)return;const score=Math.round(seconds*1000);const {data:old,error:readError}=await pdSupabase.from('leaderboard_scores').select('score').eq('user_id',user.id).eq('game_key','polydash').maybeSingle();if(readError)throw readError;if(old&&Number(old.score)<=score)return;const {error}=await pdSupabase.from('leaderboard_scores').upsert({user_id:user.id,game_key:'polydash',score,updated_at:new Date().toISOString()},{onConflict:'user_id,game_key'});if(error)throw error}catch(e){console.warn('PolyDash leaderboard save failed',e)}}\nasync function showPolyDashBoard(){const box=$('pdBoard'),list=$('pdBoardRows');box.style.display='block';list.textContent='Loading…';try{const {data,error}=await pdSupabase.from('leaderboard_scores').select('user_id,score').eq('game_key','polydash').order('score',{ascending:true}).limit(10);if(error)throw error;if(!data.length){list.textContent='No times yet — set the first record!';return}const ids=[...new Set(data.map(x=>x.user_id))];const {data:ps,error:pe}=await pdSupabase.from('profiles').select('id,username').in('id',ids);if(pe)throw pe;const names=new Map(ps.map(x=>[x.id,x.username]));list.replaceChildren(...data.map((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+(names.get(x.user_id)||'Player')+' — '+(Number(x.score)/1000).toFixed(3)+' s';return li}))}catch(e){list.textContent='Leaderboard unavailable.';console.warn(e)}}\n$('pdBoardBtn').addEventListener('click',showPolyDashBoard);$('pdBoardClose').addEventListener('click',()=>$('pdBoard').style.display='none');
 
 /* ============================== RENDERER / SCENE ============================== */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -523,7 +523,7 @@ function onGate(g, tc) {
     showDelta(d);
   }
   if (g.label === 'FINISH') {
-    S.state = 'finished'; S.finalT = tc;
+    S.state = 'finished'; S.finalT = tc;\n    submitPolyDash(tc);
     const best = !pb || tc < pb.t;
     if (best) {
       // close the recording with a frame at/after the finish time, then save it alongside the PB
