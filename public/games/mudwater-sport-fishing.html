@@ -444,7 +444,7 @@ const fishM=new THREE.Group();scene.add(fishM);const fmat=new THREE.MeshPhongMat
 const fg=new THREE.SphereGeometry(.5,28,18);{const p=fg.attributes.position,uv=fg.attributes.uv;for(let i=0;i<p.count;i++){const z=p.getZ(i)*2,k=.45+.55*(z+1)/2,y=p.getY(i)*1.1*k;p.setXYZ(i,p.getX(i)*.42*k,y,z);uv.setXY(i,.2+(z+1)*.37,.5+y*.6)}fg.computeVertexNormals()}
 add(fg,fmat,0,0,0,fishM);const tail=add(new THREE.PlaneGeometry(.55,.75),fmat,0,0,-1.18,fishM);tail.rotation.y=-Math.PI/2;{const uv=tail.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.07+uv.getX(i)*.14,.22+uv.getY(i)*.56)}
 let skinName;function setSkin(f){if(skinName==f[0])return;skinName=f[0];if(fmat.map)fmat.map.dispose();fmat.map=new THREE.CanvasTexture(portrait(f));fmat.needsUpdate=true}
-const ring=[],drops=[];
+const ring=[],drops=[],splashRingMat=new THREE.MeshBasicMaterial({color:0xdde8e4,transparent:true,side:2});
 let UW=false;
 // ---------- realistic fish model: lofted from the portrait silhouette ----------
 const FTX={},FMC={};
@@ -555,7 +555,7 @@ function updateFish(dt,bp){
   const h=bp.clone().sub(st).setY(0).normalize();
   UF={F:want,m,sc,mode:'in',t:0,ph:R()*6,mouth:st.clone(),cen:new THREE.Vector3(),start:st,h,yaw:Math.atan2(h.x,h.z),yaw0:Math.atan2(h.x,h.z),pitch:0,roll:0,open:0,amp:.05,frq:8,bend:0,vel:new THREE.Vector3(),b0:null,last:'in',bt:0}}
  if(!UF)return null;
- const u=UF;u.t+=dt;
+ const u=UF;if(G.st=='fight'&&u.F===G.fish){u.fightAcc=(u.fightAcc||0)+dt;if(u.fightAcc<.05)return u;dt=u.fightAcc;u.fightAcc=0}u.t+=dt;
  if(!want&&u.mode!='leave'&&u.mode!='gone'){u.mode=G.st=='card'?'gone':'leave';u.t=0;u.vel.set(Math.sin(u.yaw),0,Math.cos(u.yaw)).multiplyScalar(u.last=='nib'?.6:.4)}
  let M=null,Ty=u.yaw,Tp=0,Tr=0,To=0,rate=10;
  if(want){
@@ -595,7 +595,7 @@ function rigFrame(dt,a,b,out,fighting){
  const top=rp.clone();top.y+=.05;let E;
  if(S.rig=='float'&&!fighting&&!(u&&u.mode=='take'))E=b.clone();else{const t=a.y/Math.max(.001,a.y-top.y);E=a.clone().lerp(top,cl(t,0,1));E.y=0}
  const ld=fighting?Math.max(...(G.load||[0])):0,tr=fighting?cl((G.T||0)/(G.lim||1),0,1.2):0,sag=fighting?(1-cl(tr,0,1))*.6+cl(G.slack,0,1.5)*.25:.8,vib=fighting?tr*.014:0;
- const p=lg.attributes.position;for(let i=0;i<21;i++){let P;if(i<=13){const k=i/13;P=a.clone().lerp(E,k);P.y-=Math.sin(k*Math.PI)*sag;P.y+=Math.sin(time*45+i*1.7)*vib*Math.sin(k*Math.PI)}else{P=E.clone().lerp(top,(i-13)/7)}p.setXYZ(i,P.x,P.y,P.z)}p.needsUpdate=true;
+ const p=lg.attributes.position;for(let i=0;i<21;i++){let x,y,z;if(i<=13){const k=i/13;x=a.x+(E.x-a.x)*k;y=a.y+(E.y-a.y)*k-Math.sin(k*Math.PI)*sag+Math.sin(time*45+i*1.7)*vib*Math.sin(k*Math.PI);z=a.z+(E.z-a.z)*k}else{const k=(i-13)/7;x=E.x+(top.x-E.x)*k;y=E.y+(top.y-E.y)*k;z=E.z+(top.z-E.z)*k}p.setXYZ(i,x,y,z)}p.needsUpdate=true;
  line.material.color.set(fighting&&ld>.85?0xff4030:0xf2f2e8)}
 
 // ---------- cameras ----------
@@ -630,8 +630,7 @@ ${fbar('Energy',G.sta,Math.round(G.sta*100)+'%',1)}${fbar('Line',ld[0],'')}${fba
 <div class="ft"><b class="kq">Q</b><div class="trk dr"><s style="width:${(dr-1)/7*100}%;background:#5aa8ff"></s><u style="left:${cl(tr,0,1)*(dr-1)/7*100}%;background:${G.slip?'#f2b035':'#fff'}"></u></div><b class="kq">E</b><span>Drag ${kg.toFixed(1)} kg</span></div>`}
 
 const splashRingGeo=new THREE.RingGeometry(.85,1,16),splashDropGeo=new THREE.SphereGeometry(.04,4,3),splashDropMat=new THREE.MeshBasicMaterial({color:0xdde8e4});
-function splash(x,z,n){const m=add(splashRingGeo,new THREE.MeshBasicMaterial({color:0xdde8e4,transparent:true,side:2}),x,.09,z,scene);m.rotation.x=-Math.PI/2;m.scale.setScalar(.1);ring.push(m);
-for(let i=0;i<n;i++){const d=new THREE.Mesh(splashDropGeo,splashDropMat);d.position.set(x,.1,z);d.v=new THREE.Vector3((R()-.5)*3,1.5+R()*3,(R()-.5)*3);scene.add(d);drops.push(d)}}
+function splash(x,z,n){if(ring.length<8){const m=add(splashRingGeo,splashRingMat,x,.09,z,scene);m.rotation.x=-Math.PI/2;m.scale.setScalar(.1);ring.push(m)}for(let i=0;i<n&&drops.length<48;i++){const d=new THREE.Mesh(splashDropGeo,splashDropMat);d.position.set(x,.1,z);d.v=new THREE.Vector3((R()-.5)*3,1.5+R()*3,(R()-.5)*3);scene.add(d);drops.push(d)}}
 const rg=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:3600},(_,i)=>i%3==1?R()*14:(R()-.5)*40),3)),rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xaac4d8,size:.07}));scene.add(rain);
 
 // game logic
@@ -825,7 +824,7 @@ man.updateMatrixWorld(true);const a=tip.getWorldPosition(V(0,0,0)),out=['flight'
 let by=lure.y;if(G.st=='wait')by=G.take>0?-.45:G.nib>0?Math.sin(time*25)*.05-.02:Math.sin(time*2)*.02+.03;if(fighting)by=-.2;
 const b=out?V(lure.x,by,lure.z):V(a.x,a.y-.7,a.z);bob.position.copy(b);bob.visible=!fighting&&(S.rig=='float'||G.st!='wait');
 fishM.visible=false;rigFrame(dt,a,b,out,fighting);
-for(let i=ring.length;i--;){const m=ring[i];m.scale.addScalar(dt*1.3);m.material.opacity-=dt*.8;if(m.material.opacity<=0){scene.remove(m);m.material.dispose();ring.splice(i,1)}}
+for(let i=ring.length;i--;){const m=ring[i];m.scale.addScalar(dt*1.3);m.material.opacity-=dt*.8;if(m.material.opacity<=0){scene.remove(m);ring.splice(i,1)}}
 for(let i=drops.length;i--;){const d=drops[i];d.v.y-=9.8*dt;d.position.addScaledVector(d.v,dt);if(d.position.y<0){scene.remove(d);drops.splice(i,1)}}
 camFrame(dt,b,out,fighting);draw();hud(dt)}
 let mmT=0;function hud(dt){if((mmT-=dt)<0){mmT=.1;drawMap($('#mm canvas'),0)}$('#msg').style.display=G.msgT>0?'block':'none';$('#msg').textContent=G.msg;
