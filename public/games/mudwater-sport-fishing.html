@@ -492,7 +492,7 @@ function makeFish(f){
   for(let i=0;i<cnt;i++){let y=base[i*3+1],z=base[i*3+2];const x=base[i*3];
    if(th>.001&&z>.3&&y<ym){const a=th*cl((ym-y)/.006,0,1),dz=z-.3,dy=y-ym,cs=Math.cos(a),sn=Math.sin(a);y=ym+dy*cs-dz*sn;z=.3+dz*cs+dy*sn}
    p[i*3]=x+wv(base[i*3+2],ph,amp,c);p[i*3+1]=y;p[i*3+2]=z}
-  pos.needsUpdate=true;bg.computeVertexNormals();
+  pos.needsUpdate=true;
   const zt=-.352;tailG.position.x=wv(zt,ph,amp,c);tailG.rotation.y=Math.atan((wv(zt+.02,ph,amp,c)-wv(zt-.02,ph,amp,c))/.04)+Math.sin(ph*1.0+1)*.12*Math.min(1,amp*14);
   dG.position.x=wv(-.07,ph,amp,c);aG.position.x=wv(-.15,ph,amp,c);eyes.forEach(e=>e.position.z=X(430));cav.position.x=wv(.4,ph,amp,c);
   pecs.forEach(([pg,sx])=>{pg.rotation.y=-sx*(.55+.28*Math.sin(ph*.5+(sx>0?0:1.2)));pg.position.x=sx*q340.hw/SC*.9+wv(.18,ph,amp,c)});
