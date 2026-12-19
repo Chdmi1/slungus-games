@@ -228,11 +228,10 @@ g.connect(A.destination);s.start(t);s.stop(t+dur)}
 const plop=v=>{snd(320,70,.18,v,'sine');snd(900,300,.3,v)};
 
 // scene
-const basePixelRatio=ARC.gpu?(window.devicePixelRatio||1):.75;let activePixelRatio=basePixelRatio;const ren=new THREE.WebGLRenderer(ARC.glOpts);ren.setPixelRatio(activePixelRatio);document.body.prepend(ren.domElement);
+const ren=new THREE.WebGLRenderer(ARC.glOpts);ren.setPixelRatio(ARC.gpu?(window.devicePixelRatio||1):.75);document.body.prepend(ren.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,400);scene.fog=new THREE.Fog(0,35,150);scene.background=new THREE.Color();
 const hemi=new THREE.HemisphereLight(0xcfe4ff,0x3a3420,.7),sun=new THREE.DirectionalLight(0xffeecc,.8);scene.add(hemi,sun);
 const resize=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
-const setFightQuality=fighting=>{const ratio=fighting?Math.min(basePixelRatio,1):basePixelRatio;if(ratio!==activePixelRatio){activePixelRatio=ratio;ren.setPixelRatio(ratio);resize()}};
 const shore=x=>3*Math.sin(x*.08)*Math.min(1,Math.abs(x)/8);
 function H(x,z){const d=z-shore(x);if(d>0)return Math.min(d*.14,2)+Math.sin(x*.3)*Math.sin(z*.25)*.15;
 if(S.loc&&d<-24)return Math.min((-24-d)*.3,3)-.2;let h=Math.max(d*.2,S.loc?-3.5:-4.5);if(x>12&&d<-16)h-=Math.min((x-12)*.4,3);if(!S.loc&&d<-120)h=Math.max(h,Math.min(-8+(-120-d)*.25,2.5));return h}
@@ -341,7 +340,7 @@ const trophy=add(new THREE.PlaneGeometry(2,1),new THREE.MeshLambertMaterial({map
 add(cyl(.28,.33,.8),0x3f5a48,x,y+1.05,14);add(new THREE.SphereGeometry(.2,14,10),0xc99772,x,y+1.65,14);add(cyl(.21,.23,.14,14),0x9a3b2c,x,y+1.83,14);add(new THREE.SphereGeometry(.14,10,8),0xbdb6a8,x,y+1.55,13.87);
 const l=new THREE.PointLight(0xffc478,.8,12);l.position.set(x,y+2.6,14);world.add(l)}
 ren.shadowMap.enabled=ARC.gpu;ren.shadowMap.autoUpdate=false;ren.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=ARC.gpu;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:120});sun.shadow.bias=-.001;scene.add(sun.target);
-let mirrorAcc=0,shadowAcc=0;function draw(dt){if(G.st=='fight')shadowAcc=0;else{shadowAcc+=dt||0;if(ARC.gpu&&shadowAcc>=.2){shadowAcc=0;ren.shadowMap.needsUpdate=true}}world.dome.visible=world.ring.visible=!UW;if(UW){water.visible=false;world.zones.visible=false;ren.render(scene,cam);return}mirrorAcc+=dt||0;if(mirrorAcc>=(G.st=='fight'?.5:.08)){mirrorAcc=0;const d=cam.getWorldDirection(new V3());mcam.copy(cam);mcam.position.y*=-1;mcam.lookAt(mcam.position.x+d.x,mcam.position.y-d.y,mcam.position.z+d.z);mcam.updateMatrixWorld();U.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);water.visible=false;world.zones.visible=false;ren.clippingPlanes=clip;ren.setRenderTarget(rt);ren.render(scene,mcam);ren.setRenderTarget(null);ren.clippingPlanes=[]}water.visible=true;world.zones.visible=S.radar&&!G.radarOff;ren.render(scene,cam)}
+let mirrorAcc=0,shadowAcc=0;function draw(dt){shadowAcc+=dt||0;if(ARC.gpu&&shadowAcc>=.2){shadowAcc=0;ren.shadowMap.needsUpdate=true}world.dome.visible=world.ring.visible=!UW;if(UW){water.visible=false;world.zones.visible=false;ren.render(scene,cam);return}mirrorAcc+=dt||0;if(mirrorAcc>=(G.st=='fight'?.16:.08)){mirrorAcc=0;const d=cam.getWorldDirection(new V3());mcam.copy(cam);mcam.position.y*=-1;mcam.lookAt(mcam.position.x+d.x,mcam.position.y-d.y,mcam.position.z+d.z);mcam.updateMatrixWorld();U.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);water.visible=false;world.zones.visible=false;ren.clippingPlanes=clip;ren.setRenderTarget(rt);ren.render(scene,mcam);ren.setRenderTarget(null);ren.clippingPlanes=[]}water.visible=true;world.zones.visible=S.radar&&!G.radarOff;ren.render(scene,cam)}
 // fish art: one drawing per species, used on the model and the catch card
 const art={};
 function extras(g,L,deep){const y0=128-deep,y1=128+deep,c2=L.c2||'#0006',P=L.p;g.save();
@@ -817,7 +816,7 @@ sun.intensity=Math.max(.08,el)*[1,.45,.3][G.wx];U.sunDir.value.set(Math.cos((G.h
 rain.visible=G.wx==2;if(rainG)rainG.gain.value=rain.visible?.006:0;;
 if(rain.visible){rainAcc+=dt;if(rainAcc>=.05){const rdt=rainAcc;rainAcc=0;const p=rg.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-rdt*14;p.setY(i,y<0?14:y)}p.needsUpdate=true;rain.position.set(G.x,0,G.z);if(R()<rdt*12)splash(G.x+(R()-.5)*20,G.z-R()*15,0)}}
 if(A&&day>.6&&G.wx<2&&R()<dt*.15){const f=2500+R()*1500;snd(f,f*1.4,.12,.04,'sine');setTimeout(()=>snd(f*1.2,f*.8,.15,.04,'sine'),170)}
-const fighting=G.st=='fight';setFightQuality(fighting);UW=G.view==3&&(G.st=='wait'||fighting);const tpv=G.view==2||(G.view==3&&!UW);man.position.set(G.x,gy()-(G.boating?.46:0),G.z);man.visible=!UW;if(S.boat!=null&&boatI!==S.boat){if(boatM)scene.remove(boatM);boatI=S.boat;boatM=makeBoat(BOATS[boatI][3],scene)}if(boatM){boatM.visible=!!G.boating;boatM.position.set(G.x,0,G.z);boatM.rotation.y=G.yaw}man.rotation.y=fighting?G.ang:G.yaw;
+const fighting=G.st=='fight';UW=G.view==3&&(G.st=='wait'||fighting);const tpv=G.view==2||(G.view==3&&!UW);man.position.set(G.x,gy()-(G.boating?.46:0),G.z);man.visible=!UW;if(S.boat!=null&&boatI!==S.boat){if(boatM)scene.remove(boatM);boatI=S.boat;boatM=makeBoat(BOATS[boatI][3],scene)}if(boatM){boatM.visible=!!G.boating;boatM.position.set(G.x,0,G.z);boatM.rotation.y=G.yaw}man.rotation.y=fighting?G.ang:G.yaw;
 const bend=fighting?cl(G.T/GEAR.rod[S.rod][1],0,1.2)*.3:0;joints.forEach((j,i)=>j.rotation.x=i?bend:fighting?1.3-G.rodA*1.1:G.st=='charge'?(G.mode?1.8:.9-G.pow*1.8):1);
 if(tpv)joints[0].position.set(-.1,1.12,.3);else joints[0].position.set(-.28,1.38,.55);anG.visible=tpv;fpArms.forEach(m=>m.visible=!tpv);if(tpv)animAngler(dt,fighting);
 man.updateMatrixWorld(true);const a=tip.getWorldPosition(V(0,0,0)),out=['flight','wait','fight'].includes(G.st);
