@@ -825,7 +825,7 @@ const b=out?V(lure.x,by,lure.z):V(a.x,a.y-.7,a.z);bob.position.copy(b);bob.visib
 fishM.visible=false;rigFrame(dt,a,b,out,fighting);
 for(let i=ring.length;i--;){const m=ring[i];m.scale.addScalar(dt*1.3);m.material.opacity-=dt*.8;if(m.material.opacity<=0){scene.remove(m);ring.splice(i,1)}}
 for(let i=drops.length;i--;){const d=drops[i];d.v.y-=9.8*dt;d.position.addScaledVector(d.v,dt);if(d.position.y<0){scene.remove(d);drops.splice(i,1)}}
-camFrame(dt,b,out,fighting);draw(dt)hud(dt)}
+camFrame(dt,b,out,fighting);draw(dt);hud(dt)}
 let mmT=0;function hud(dt){if((mmT-=dt)<0){mmT=.1;drawMap($('#mm canvas'),0)}$('#msg').style.display=G.msgT>0?'block':'none';$('#msg').textContent=G.msg;
 const sb=$('[data-a=shop]');sb.textContent=atShop()?'Trade (F)':'Shop';sb.classList.toggle('on',atShop());
 const bb=$('[data-a=boats]');bb.textContent=atBoat()?'Boat shop (F)':'Boats';bb.classList.toggle('on',atBoat());$('[data-a=board]').textContent=G.boating?'Leave boat':'Board boat';
