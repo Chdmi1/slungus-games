@@ -340,8 +340,7 @@ const trophy=add(new THREE.PlaneGeometry(2,1),new THREE.MeshLambertMaterial({map
 add(cyl(.28,.33,.8),0x3f5a48,x,y+1.05,14);add(new THREE.SphereGeometry(.2,14,10),0xc99772,x,y+1.65,14);add(cyl(.21,.23,.14,14),0x9a3b2c,x,y+1.83,14);add(new THREE.SphereGeometry(.14,10,8),0xbdb6a8,x,y+1.55,13.87);
 const l=new THREE.PointLight(0xffc478,.8,12);l.position.set(x,y+2.6,14);world.add(l)}
 ren.shadowMap.enabled=ARC.gpu;ren.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=ARC.gpu;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:120});sun.shadow.bias=-.001;scene.add(sun.target);
-function draw(){world.dome.visible=world.ring.visible=!UW;if(UW){water.visible=false;world.zones.visible=false;ren.render(scene,cam);return}const d=cam.getWorldDirection(new V3());mcam.copy(cam);mcam.position.y*=-1;mcam.lookAt(mcam.position.x+d.x,mcam.position.y-d.y,mcam.position.z+d.z);mcam.updateMatrixWorld();U.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
-water.visible=false;world.zones.visible=false;ren.clippingPlanes=clip;ren.setRenderTarget(rt);ren.render(scene,mcam);ren.setRenderTarget(null);ren.clippingPlanes=[];water.visible=true;world.zones.visible=S.radar&&!G.radarOff;ren.render(scene,cam)}
+let mirrorAcc=0;function draw(dt){world.dome.visible=world.ring.visible=!UW;if(UW){water.visible=false;world.zones.visible=false;ren.render(scene,cam);return}mirrorAcc+=dt||0;if(mirrorAcc>=(G.st=='fight'?.16:.08)){mirrorAcc=0;const d=cam.getWorldDirection(new V3());mcam.copy(cam);mcam.position.y*=-1;mcam.lookAt(mcam.position.x+d.x,mcam.position.y-d.y,mcam.position.z+d.z);mcam.updateMatrixWorld();U.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);water.visible=false;world.zones.visible=false;ren.clippingPlanes=clip;ren.setRenderTarget(rt);ren.render(scene,mcam);ren.setRenderTarget(null);ren.clippingPlanes=[]}water.visible=true;world.zones.visible=S.radar&&!G.radarOff;ren.render(scene,cam)}
 // fish art: one drawing per species, used on the model and the catch card
 const art={};
 function extras(g,L,deep){const y0=128-deep,y1=128+deep,c2=L.c2||'#0006',P=L.p;g.save();
@@ -826,7 +825,7 @@ const b=out?V(lure.x,by,lure.z):V(a.x,a.y-.7,a.z);bob.position.copy(b);bob.visib
 fishM.visible=false;rigFrame(dt,a,b,out,fighting);
 for(let i=ring.length;i--;){const m=ring[i];m.scale.addScalar(dt*1.3);m.material.opacity-=dt*.8;if(m.material.opacity<=0){scene.remove(m);ring.splice(i,1)}}
 for(let i=drops.length;i--;){const d=drops[i];d.v.y-=9.8*dt;d.position.addScaledVector(d.v,dt);if(d.position.y<0){scene.remove(d);drops.splice(i,1)}}
-camFrame(dt,b,out,fighting);draw();hud(dt)}
+camFrame(dt,b,out,fighting);draw(dt)hud(dt)}
 let mmT=0;function hud(dt){if((mmT-=dt)<0){mmT=.1;drawMap($('#mm canvas'),0)}$('#msg').style.display=G.msgT>0?'block':'none';$('#msg').textContent=G.msg;
 const sb=$('[data-a=shop]');sb.textContent=atShop()?'Trade (F)':'Shop';sb.classList.toggle('on',atShop());
 const bb=$('[data-a=boats]');bb.textContent=atBoat()?'Boat shop (F)':'Boats';bb.classList.toggle('on',atBoat());$('[data-a=board]').textContent=G.boating?'Leave boat':'Board boat';
