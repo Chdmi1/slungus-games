@@ -23,6 +23,7 @@
     <nav class="nav-links" aria-label="Main navigation">
       <a class="nav-link" href="#games">Games</a>
       <a class="nav-link" href="https://ads.slungus.net/">Ads</a>
+      <button class="streamer-toggle" type="button" id="streamerToggle" aria-pressed="false">Streamer mode: OFF</button>
       <span class="auth-nav" data-auth-nav></span>
     </nav>
   </header>
@@ -324,7 +325,7 @@
 
     <section aria-label="Sponsored">
       
-      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/cd8e3bd030118af6a446f5a455ac7efa"></script>
+      <script async fetchpriority="high" data-cfasync="false" data-streamer-ad-src="https://bauval.org/21/cd8e3bd030118af6a446f5a455ac7efa"></script>
       <div id="container-cd8e3bd030118af6a446f5a455ac7efa"></div>
     </section>
   </main>
@@ -335,5 +336,35 @@
     <a class="brand brand-small" href="./">SLUNGUS<span>GAMES</span></a>
     <p>Made for the love of play.</p>
   </footer>
+<script>
+(() => {
+  const key = "slungus-streamer-mode";
+  const toggle = document.getElementById("streamerToggle");
+  const adSection = document.querySelector('[aria-label="Sponsored"]');
+  const adScriptUrl = adSection?.querySelector("[data-streamer-ad-src]")?.dataset.streamerAdSrc;
+  const adContainer = document.getElementById("container-cd8e3bd030118af6a446f5a455ac7efa");
+  let adLoaded = false;
+  function setStreamerMode(enabled) {
+    document.body.classList.toggle("streamer-mode", enabled);
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.textContent = enabled ? "Streamer mode: ON" : "Streamer mode: OFF";
+    try { localStorage.setItem(key, enabled ? "1" : "0"); } catch (_) {}
+    if (!enabled && !adLoaded && adScriptUrl) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.fetchPriority = "high";
+      script.dataset.cfasync = "false";
+      script.src = adScriptUrl;
+      adSection.querySelector("[data-streamer-ad-src]")?.remove();
+      adSection.insertBefore(script, adContainer);
+      adLoaded = true;
+    }
+  }
+  let saved = false;
+  try { saved = localStorage.getItem(key) === "1"; } catch (_) {}
+  toggle.addEventListener("click", () => setStreamerMode(!document.body.classList.contains("streamer-mode")));
+  setStreamerMode(saved);
+})();
+</script>
 </body>
 </html>
