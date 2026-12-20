@@ -721,12 +721,13 @@ const MUD_ONLINE=(()=>{
   const loc=roomLocation();let joined=false;
   for(let k=1;k<=10;k++){
    const ch=MUD_SB.channel('mudwater:'+loc+':'+k,{config:{private:false,presence:{key:uid},broadcast:{self:false}}});channel=ch;roomLoc=loc;roomNumber=k;peers.clear();
-   ch.on('presence',{event:'sync'},presence);
+   let resolveSync,firstSyncDone=false;const firstSync=new Promise(resolve=>{resolveSync=resolve});
+   ch.on('presence',{event:'sync'},()=>{presence();if(!firstSyncDone){firstSyncDone=true;resolveSync(Object.values(ch.presenceState()).reduce((n,a)=>n+a.length,0))}});
    ch.on('broadcast',{event:'chat'},msg=>{const p=msg&&msg.payload;if(!p||p.i===uid||!peers.has(p.i)||typeof p.t!=='string')return;addLine((peers.get(p.i).username||'Angler')+': '+clean(p.t,120))});
    ch.on('broadcast',{event:'pose'},msg=>receivePose(msg&&msg.payload));
    const ready=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};ch.subscribe(state=>{if(state==='SUBSCRIBED')finish(true);if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state))finish(false)});setTimeout(()=>finish(false),9000)});
    if(!ready)throw Error('Realtime unavailable');
-   const count=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};ch.on('presence',{event:'sync'},()=>finish(Object.values(ch.presenceState()).reduce((n,a)=>n+a.length,0)));setTimeout(()=>finish(-1),3500)});
+   const count=await Promise.race([firstSync,new Promise(resolve=>setTimeout(()=>resolve(-1),3500))]);
    if(count<0)throw Error('Presence sync unavailable');
    if(count>=4){await MUD_SB.removeChannel(ch);channel=null;continue}
    const tracked=await ch.track({userId:uid,username,game:'mudwater',loc,x:G.x,z:G.z,yaw:G.yaw,boat:!!G.boating});
@@ -743,7 +744,6 @@ const MUD_ONLINE=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden){closed=true;drop()}else if(closed){closed=false;retryAt=0;join()}});
  addEventListener('pagehide',()=>{closed=true;if(channel){const old=channel;channel=null;if(MUD_SB)MUD_SB.removeChannel(old).catch(()=>{})}});
  function tick(){if(closed||document.hidden)return;const loc=roomLocation();if(channel&&loc!==roomLoc){drop().then(()=>{closed=false;retryAt=0;join()});return}if(!channel&&!joining&&Date.now()>=retryAt){join();return}if(!channel)return;const now=performance.now();if(now-lastPoseAt>=333){const pose={i:uid,x:Math.round(G.x*100)/100,z:Math.round(G.z*100)/100,yaw:Math.round(G.yaw*100)/100,loc,boat:!!G.boating};if(!lastPose||Math.hypot(pose.x-lastPose.x,pose.z-lastPose.z)>.12||Math.abs(pose.yaw-lastPose.yaw)>.08||pose.boat!==lastPose.boat){channel.send({type:'broadcast',event:'pose',payload:pose}).catch(()=>{});lastPose=pose;lastPoseAt=now}}}
- $('mudBoardOpen').addEventListener('click',()=>{});
  init();return{tick};
 })();
 async function mudLoadBoards(){const money=document.getElementById('mudMoneyBoard'),xp=document.getElementById('mudXpBoard');if(!MUD_SB){money.textContent=xp.textContent='Unavailable';return}for(const key of ['mudwater_money','mudwater_xp']){const el=key==='mudwater_money'?money:xp;try{const q=await MUD_SB.from('leaderboard_scores').select('user_id,score').eq('game_key',key).order('score',{ascending:false}).limit(10);if(q.error)throw q.error;if(!q.data||!q.data.length){el.textContent='No scores yet';continue}const ids=Array.from(new Set(q.data.map(x=>x.user_id))),p=await MUD_SB.from('profiles').select('id,username').in('id',ids),names=new Map((p.data||[]).map(x=>[x.id,x.username]));el.replaceChildren(...q.data.map((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+(names.get(x.user_id)||'Angler')+' — '+(key==='mudwater_money'?'
