@@ -363,6 +363,32 @@
   let saved = false;
   try { saved = localStorage.getItem(key) === "1"; } catch (_) {}
   toggle.addEventListener("click", () => setStreamerMode(!document.body.classList.contains("streamer-mode")));
+
+  // Hold S and T together to toggle streamer mode.
+  const heldKeys = new Set();
+  let comboActive = false;
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLElement &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+
+    if (event.code === "KeyS" || event.code === "KeyT") {
+      heldKeys.add(event.code);
+      if (heldKeys.has("KeyS") && heldKeys.has("KeyT") && !comboActive) {
+        comboActive = true;
+        setStreamerMode(!document.body.classList.contains("streamer-mode"));
+      }
+    }
+  });
+  document.addEventListener("keyup", (event) => {
+    heldKeys.delete(event.code);
+    if (!heldKeys.has("KeyS") || !heldKeys.has("KeyT")) comboActive = false;
+  });
+  window.addEventListener("blur", () => {
+    heldKeys.clear();
+    comboActive = false;
+  });
+
   setStreamerMode(saved);
 })();
 </script>
