@@ -425,7 +425,7 @@ main { max-width: 1200px; }
 }
 
 
-/* Comic Sans site-wide font override, as requested. */
-html, body, body * {
-  font-family: "Comic Sans MS", "Comic Sans", cursive !important;
+/* Comic Sans across the Slungus homepage. Comic Neue is the webfont fallback. */
+html, body, body *, body *::before, body *::after {
+  font-family: "Comic Sans MS", "Comic Neue", "Comic Sans", cursive !important;
 }
