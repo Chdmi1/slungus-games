@@ -245,8 +245,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
   --muted: #a09b8e;
   --purple: #e28a3b;
   --cyan: #d5b77a;
-  --font-display: "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
-  --font-body: Inter, "Segoe UI", Arial, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "DM Sans", sans-serif;
 }
 body {
   background: #10100f;
@@ -272,7 +272,7 @@ main { max-width: 1200px; }
 .hero-copy { padding: 54px 0 60px; }
 .eyebrow {
   color: #d69a59;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-body);
   font-size: 10px;
   letter-spacing: .13em;
 }
@@ -323,7 +323,7 @@ main { max-width: 1200px; }
 }
 .game-count {
   color: #b7ad9c;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-body);
   border: 1px solid #494438;
   padding: 6px 9px;
 }
@@ -351,7 +351,7 @@ main { max-width: 1200px; }
 .art-tone-3 { background: #343126; }
 .game-art-mark {
   color: #e8c18b;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-body);
   font-size: 49px;
   font-weight: 700;
   text-shadow: none;
@@ -363,7 +363,7 @@ main { max-width: 1200px; }
 .game-card-body { padding: 15px 16px 17px; }
 .game-category {
   color: #d69a59;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-body);
   letter-spacing: .08em;
 }
 .game-card h3 {
@@ -375,7 +375,7 @@ main { max-width: 1200px; }
 .game-card-body p { color: #aaa497; }
 .game-creator {
   color: #827d72;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-body);
 }
 .game-actions .button { flex: 0 1 auto; }
 .account-section { padding: 28px 0 36px; }
