@@ -455,3 +455,6 @@ body.streamer-mode a[href="https://ads.slungus.net/"] {
 @media (max-width: 600px) {
   .streamer-toggle { padding: 7px 8px; font-size: 10px; }
 }
+
+/* Streamer mode is controlled with the S + T shortcut. */
+#streamerToggle { display: none !important; }
