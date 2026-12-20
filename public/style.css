@@ -423,3 +423,9 @@ main { max-width: 1200px; }
   .game-art { height: 125px; }
   .site-footer { padding-right: 19px; padding-left: 19px; }
 }
+
+
+/* Comic Sans site-wide font override, as requested. */
+html, body, body * {
+  font-family: "Comic Sans MS", "Comic Sans", cursive !important;
+}
