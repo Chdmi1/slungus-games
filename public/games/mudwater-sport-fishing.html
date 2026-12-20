@@ -453,13 +453,15 @@ function rigFrame(dt,a,b,out,fighting){
   const p=lg.attributes.position;for(let i=0;i<21;i++){const k=i/20,sag=out?.8:0;p.setXYZ(i,a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k-Math.sin(k*Math.PI)*sag,a.z+(b.z-a.z)*k)}p.needsUpdate=true;line.material.color.set(0xf2f2e8);return}
  let tgt=S.rig=='float'?Math.min(S.depth,bot):bot-.05;const retr=!!(keys.KeyR&&G.st=='wait');if('cp'.includes(S.bait)&&retr)tgt=Math.min(tgt,Math.max(.4,bot*.55));
  UWS.bd+=(tgt-UWS.bd)*Math.min(1,dt*1.3);const bp=V(lure.x,-cl(UWS.bd,.05,Math.max(.1,bot-.05)),lure.z);
- const u=updateFish(dt,bp),hooked=!!u&&(u.mode=='take'||u.mode=='fight');const rp=hooked?u.mouth.clone():bp;
- lrig.visible=UW;lrig.position.copy(rp);lrig.rotation.y=hooked?u.yaw:'cp'.includes(S.bait)?Math.atan2(G.x-lure.x,G.z-lure.z):Math.sin(time*.7)*.4;
+ const u=updateFish(dt,bp),hooked=!!u&&(u.mode=='take'||u.mode=='fight');
+ const rx=hooked?u.mouth.x:bp.x,ry=hooked?u.mouth.y:bp.y,rz=hooked?u.mouth.z:bp.z;
+ lrig.visible=UW;lrig.position.set(rx,ry,rz);lrig.rotation.y=hooked?u.yaw:'cp'.includes(S.bait)?Math.atan2(G.x-lure.x,G.z-lure.z):Math.sin(time*.7)*.4;
  lrigU.bait.visible=!(hooked&&'wms'.includes(S.bait));rigAnim(time,retr||hooked);
- const top=rp.clone();top.y+=.05;let E;
- if(S.rig=='float'&&!fighting&&!(u&&u.mode=='take'))E=b.clone();else{const t=a.y/Math.max(.001,a.y-top.y);E=a.clone().lerp(top,cl(t,0,1));E.y=0}
+ const topY=ry+.05;let ex,ez;
+ if(S.rig=='float'&&!fighting&&!(u&&u.mode=='take')){ex=b.x;ez=b.z}
+ else{const t=cl(a.y/Math.max(.001,a.y-topY),0,1);ex=a.x+(rx-a.x)*t;ez=a.z+(rz-a.z)*t}
  const ld=fighting?Math.max(...(G.load||[0])):0,tr=fighting?cl((G.T||0)/(G.lim||1),0,1.2):0,sag=fighting?(1-cl(tr,0,1))*.6+cl(G.slack,0,1.5)*.25:.8,vib=fighting?tr*.014:0;
- const p=lg.attributes.position;for(let i=0;i<21;i++){let P;if(i<=13){const k=i/13;P=a.clone().lerp(E,k);P.y-=Math.sin(k*Math.PI)*sag;P.y+=Math.sin(time*45+i*1.7)*vib*Math.sin(k*Math.PI)}else{P=E.clone().lerp(top,(i-13)/7)}p.setXYZ(i,P.x,P.y,P.z)}p.needsUpdate=true;
+ const p=lg.attributes.position;for(let i=0;i<21;i++){let x,y,z;if(i<=13){const k=i/13;x=a.x+(ex-a.x)*k;y=a.y*(1-k)-Math.sin(k*Math.PI)*sag+Math.sin(time*45+i*1.7)*vib*Math.sin(k*Math.PI);z=a.z+(ez-a.z)*k}else{const k=(i-13)/7;x=ex+(rx-ex)*k;y=topY*k;z=ez+(rz-ez)*k}p.setXYZ(i,x,y,z)}p.needsUpdate=true;
  line.material.color.set(fighting&&ld>.85?0xff4030:0xf2f2e8)}
 
 // ---------- cameras ----------
@@ -704,13 +706,35 @@ fctx.clearRect(0,0,320,88);for(let i=0;i<48;i++){const v=activity((G.hour+i/2)%2
 const MUD_SB=window.supabase&&window.supabase.createClient('https://kwhadnipnjgbakurwzix.supabase.co','sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya');
 const MUD_ONLINE=(()=>{
  const $=id=>document.getElementById(id),status=$('mudOnlineStatus'),list=$('mudOnlinePlayers'),box=$('mudChat'),input=$('mudChatInput'),log=$('mudChatLog');
- let channel=null,uid='',username='Angler',joining=false,retryAt=0,lastChat=0,closed=false;
- const peers=new Map(),lines=[],clean=(v,n)=>typeof v==='string'?v.replace(/[<>]/g,'').slice(0,n):'';
- function render(){list.replaceChildren();for(const p of peers.values()){const d=document.createElement('div');d.textContent='● '+p.username;list.append(d)}status.textContent=channel?'Online · '+(peers.size+1)+' anglers':'Connecting…'}
+ let channel=null,uid='',username='Angler',joining=false,retryAt=0,lastChat=0,closed=false,lastPoseAt=0,lastPose=null,roomLoc=-1,roomNumber=0;
+ const peers=new Map(),avatars=new Map(),lines=[],muted=new Set(),clean=(v,n)=>typeof v==='string'?v.replace(/[<>]/g,'').slice(0,n):'';
+ const roomLocation=()=>Number(S.loc)||0;
+ function removeAvatar(id){const a=avatars.get(id);if(a){scene.remove(a);a.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});avatars.delete(id)}}
+ function makeAvatar(){const g=new THREE.Group(),cloth=new THREE.MeshPhongMaterial({color:0x477b91}),skin=new THREE.MeshPhongMaterial({color:0xe0b78c}),wood=new THREE.MeshPhongMaterial({color:0x79552d});const body=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.62,8),cloth);body.position.y=.78;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),skin);head.position.y=1.2;g.add(head);const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,1.25,6),wood);rod.position.set(.22,1.05,.18);rod.rotation.z=-.22;g.add(rod);g.userData.label=null;return g}
+ function updateAvatars(){for(const[id,p]of peers){if(p.loc!==roomLoc||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;let a=avatars.get(id);if(!a){a=makeAvatar();avatars.set(id,a);scene.add(a)}a.position.set(p.x,Math.max(H(p.x,p.z),0),p.z);a.rotation.y=Number(p.yaw)||0;a.visible=true}for(const[id,a]of avatars)if(!peers.has(id)||peers.get(id).loc!==roomLoc){removeAvatar(id)}}
+ function render(){list.replaceChildren();for(const p of peers.values()){const d=document.createElement('div');d.textContent='● '+p.username+(muted.has(p.userId)?' (muted)':'');list.append(d)}status.textContent=channel?'Online · '+(peers.size+1)+' anglers':'Connecting…';updateAvatars()}
  function addLine(t){lines.push(t);if(lines.length>12)lines.shift();log.replaceChildren();for(const v of lines){const d=document.createElement('div');d.textContent=v;log.append(d)}log.scrollTop=log.scrollHeight}
- function refresh(){const state=channel&&channel.presenceState?channel.presenceState():{},seen=new Set();for(const group of Object.values(state))for(const p of group||[]){if(!p||p.userId===uid||typeof p.userId!=='string')continue;seen.add(p.userId);peers.set(p.userId,{username:clean(p.username,24)||'Angler'})}for(const id of peers.keys())if(!seen.has(id))peers.delete(id);render();if(window.SlungusVoice)window.SlungusVoice.refresh()}
- async function drop(){if(window.SlungusVoice)window.SlungusVoice.detach();const old=channel;channel=null;peers.clear();render();if(old&&MUD_SB)await MUD_SB.removeChannel(old).catch(()=>{})}
- async function join(){if(joining||closed||document.hidden||!MUD_SB||Date.now()<retryAt)return;joining=true;status.textContent='Connecting…';try{const ch=MUD_SB.channel('slungus:mudwater:lake',{config:{private:false,presence:{key:uid},broadcast:{self:false}}});channel=ch;ch.on('presence',{event:'sync'},refresh);ch.on('broadcast',{event:'chat'},msg=>{const p=msg&&msg.payload;if(!p||p.i===uid||!peers.has(p.i)||typeof p.t!=='string')return;addLine((peers.get(p.i).username||'Angler')+': '+clean(p.t,120))});const ready=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};ch.subscribe(state=>{if(state==='SUBSCRIBED')finish(true);if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state))finish(false)});setTimeout(()=>finish(false),9000)});if(!ready)throw Error('Realtime unavailable');const tracked=await ch.track({userId:uid,username:username,game:'mudwater'});if(tracked!=='ok')throw Error('Presence unavailable');if(window.SlungusVoice)window.SlungusVoice.attach(ch,uid,()=>Array.from(peers.keys()));refresh();$('mudLogin').hidden=true}catch(e){await drop();status.textContent='Offline · retrying';retryAt=Date.now()+15000;console.warn('Mudwater online:',e)}finally{joining=false}}
+ function presence(){const state=channel&&channel.presenceState?channel.presenceState():{},seen=new Set();for(const group of Object.values(state))for(const p of group||[]){if(!p||p.userId===uid||typeof p.userId!=='string')continue;seen.add(p.userId);const old=peers.get(p.userId)||{};peers.set(p.userId,{...old,userId:p.userId,username:clean(p.username,24)||'Angler',loc:Number.isInteger(p.loc)?p.loc:roomLoc,x:Number.isFinite(p.x)?p.x:(old.x||0),z:Number.isFinite(p.z)?p.z:(old.z||0),yaw:Number.isFinite(p.yaw)?p.yaw:0})}for(const id of peers.keys())if(!seen.has(id)){peers.delete(id);removeAvatar(id)}render();window.SlungusVoice?.refresh()}
+ function receivePose(payload){if(!payload||payload.i===uid||!peers.has(payload.i)||!Number.isFinite(payload.x)||!Number.isFinite(payload.z)||!Number.isFinite(payload.yaw)||Math.abs(payload.x)>200||Math.abs(payload.z)>200||payload.loc!==roomLoc)return;const p=peers.get(payload.i);p.x=payload.x;p.z=payload.z;p.yaw=payload.yaw;p.boat=!!payload.boat;updateAvatars()}
+ async function drop(){window.SlungusVoice?.detach();const old=channel;channel=null;roomNumber=0;peers.clear();for(const id of avatars.keys())removeAvatar(id);render();if(old&&MUD_SB)await MUD_SB.removeChannel(old).catch(()=>{})}
+ async function join(){if(joining||closed||document.hidden||!MUD_SB||Date.now()<retryAt)return;joining=true;status.textContent='Connecting…';try{
+  const loc=roomLocation();let joined=false;
+  for(let k=1;k<=10;k++){
+   const ch=MUD_SB.channel('mudwater:'+loc+':'+k,{config:{private:false,presence:{key:uid},broadcast:{self:false}}});channel=ch;roomLoc=loc;roomNumber=k;peers.clear();
+   ch.on('presence',{event:'sync'},presence);
+   ch.on('broadcast',{event:'chat'},msg=>{const p=msg&&msg.payload;if(!p||p.i===uid||!peers.has(p.i)||typeof p.t!=='string')return;addLine((peers.get(p.i).username||'Angler')+': '+clean(p.t,120))});
+   ch.on('broadcast',{event:'pose'},msg=>receivePose(msg&&msg.payload));
+   const ready=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};ch.subscribe(state=>{if(state==='SUBSCRIBED')finish(true);if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state))finish(false)});setTimeout(()=>finish(false),9000)});
+   if(!ready)throw Error('Realtime unavailable');
+   const count=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};ch.on('presence',{event:'sync'},()=>finish(Object.values(ch.presenceState()).reduce((n,a)=>n+a.length,0)));setTimeout(()=>finish(-1),3500)});
+   if(count<0)throw Error('Presence sync unavailable');
+   if(count>=4){await MUD_SB.removeChannel(ch);channel=null;continue}
+   const tracked=await ch.track({userId:uid,username,game:'mudwater',loc,x:G.x,z:G.z,yaw:G.yaw,boat:!!G.boating});
+   if(tracked!=='ok')throw Error('Presence unavailable');
+   window.SlungusVoice?.attach(ch,uid,()=>Array.from(peers.keys()));$('mudLogin').hidden=true;presence();joined=true;break;
+  }
+  if(!joined)throw Error('All nearby rooms are full');
+ }catch(e){await drop();status.textContent='Offline · retrying';retryAt=Date.now()+15000;console.warn('Mudwater online:',e)}finally{joining=false}}
  async function init(){if(!MUD_SB){status.textContent='Online service unavailable';return}try{const q=await MUD_SB.auth.getSession(),session=q.data&&q.data.session;if(session&&session.user){uid=session.user.id;const p=await MUD_SB.from('profiles').select('username').eq('id',uid).maybeSingle();username=clean((p.data&&p.data.username)||((session.user.email||'').split('@')[0])||'Angler',24);$('mudLogin').hidden=true}else{uid=crypto.randomUUID();username=clean(localStorage.getItem('currentUser')||'Angler',24);if(!username||username==='Guest')username='Angler'}}catch(e){uid=crypto.randomUUID();console.warn(e)}await join()}
  function sendChat(t){if(!channel||!t||Date.now()-lastChat<1200)return;lastChat=Date.now();channel.send({type:'broadcast',event:'chat',payload:{i:uid,t:clean(t,120)}});addLine('You: '+clean(t,120))}
  function openChat(){box.style.display='block';input.focus()}function closeChat(){box.style.display='none';input.blur()}
@@ -718,8 +742,9 @@ const MUD_ONLINE=(()=>{
  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='j'&&!e.repeat&&!(e.target instanceof Element&&e.target.closest('input,textarea,select'))){e.preventDefault();openChat()}},true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){closed=true;drop()}else if(closed){closed=false;retryAt=0;join()}});
  addEventListener('pagehide',()=>{closed=true;if(channel){const old=channel;channel=null;if(MUD_SB)MUD_SB.removeChannel(old).catch(()=>{})}});
- function tick(){if(!channel&&!joining&&!closed&&!document.hidden&&Date.now()>=retryAt)join()}
- init();return{tick:tick};
+ function tick(){if(closed||document.hidden)return;const loc=roomLocation();if(channel&&loc!==roomLoc){drop().then(()=>{closed=false;retryAt=0;join()});return}if(!channel&&!joining&&Date.now()>=retryAt){join();return}if(!channel)return;const now=performance.now();if(now-lastPoseAt>=333){const pose={i:uid,x:Math.round(G.x*100)/100,z:Math.round(G.z*100)/100,yaw:Math.round(G.yaw*100)/100,loc,boat:!!G.boating};if(!lastPose||Math.hypot(pose.x-lastPose.x,pose.z-lastPose.z)>.12||Math.abs(pose.yaw-lastPose.yaw)>.08||pose.boat!==lastPose.boat){channel.send({type:'broadcast',event:'pose',payload:pose}).catch(()=>{});lastPose=pose;lastPoseAt=now}}}
+ $('mudBoardOpen').addEventListener('click',()=>{});
+ init();return{tick};
 })();
 async function mudLoadBoards(){const money=document.getElementById('mudMoneyBoard'),xp=document.getElementById('mudXpBoard');if(!MUD_SB){money.textContent=xp.textContent='Unavailable';return}for(const key of ['mudwater_money','mudwater_xp']){const el=key==='mudwater_money'?money:xp;try{const q=await MUD_SB.from('leaderboard_scores').select('user_id,score').eq('game_key',key).order('score',{ascending:false}).limit(10);if(q.error)throw q.error;if(!q.data||!q.data.length){el.textContent='No scores yet';continue}const ids=Array.from(new Set(q.data.map(x=>x.user_id))),p=await MUD_SB.from('profiles').select('id,username').in('id',ids),names=new Map((p.data||[]).map(x=>[x.id,x.username]));el.replaceChildren(...q.data.map((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+(names.get(x.user_id)||'Angler')+' — '+(key==='mudwater_money'?'
 let last=performance.now();
