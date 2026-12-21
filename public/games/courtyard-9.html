@@ -587,4 +587,4 @@ if(game==='play')while(acc>=1/60){update(1/60);acc-=1/60}else acc=0;if(game==='m
 ONLINE.tick(raw/1000);sun.target.position.set(cam.position.x,0,cam.position.z);sun.position.set(cam.position.x-30,45,cam.position.z+20);sun.target.updateMatrixWorld();sky.position.copy(cam.position);rd.render(scene,cam);dbgT-=raw;if(!$('dbg').hidden&&dbgT<=0){dbgT=250;const i=rd.info.render;$('dbg').textContent=`FPS ${fps.toFixed(0)}  frame ${ms.toFixed(1)} ms\nenemies ${enemies.filter(e=>e.state!=='dead').length}  tracers ${trs.filter(t=>t.on).length}  particles ${pl.filter(v=>v>0).length}\ndraw calls ${i.calls}  tris ${i.triangles}\nstate ${P.state}/${wst}  seed fixed`}}
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script><script src="./chat-game-bridge.js"></script></body></html>

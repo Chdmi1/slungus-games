@@ -196,6 +196,11 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .play-bar .button { padding: 9px 12px; font-size: 11px; }
 .game-stage { width: 100%; max-width: 1400px; flex: 1; display: flex; margin: 0 auto; padding: 20px; }
 .game-frame { width: 100%; min-height: calc(100vh - 107px); flex: 1; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.play-actions { display: flex; align-items: center; gap: 10px; }
+.play-actions kbd { margin-left: 5px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font: 10px ui-monospace, monospace; }
+.chat-overlay { position: fixed; z-index: 1000; inset: 0; background: rgba(8, 10, 16, .86); }
+.chat-overlay[hidden] { display: none; }
+.chat-overlay iframe { width: 100%; height: 100%; border: 0; }
 
 @media (max-width: 800px) {
   .hero-art { right: -200px; opacity: .45; }
@@ -224,6 +229,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
   .play-bar { height: 60px; gap: 12px; padding: 0 13px; }
   .play-bar .brand { font-size: 10px; }
   .play-bar h1 { font-size: 12px; }
+  .play-actions { gap: 5px; }
+  .play-actions .button { padding: 8px; }
   .game-stage { min-height: calc(100vh - 60px); padding: 10px; }
   .game-frame { min-height: calc(100vh - 80px); }
 }

@@ -19,7 +19,7 @@ GitHub Pages publishes the files in `public/`; the included GitHub Actions workf
 
 The Pages launcher provides local sign-up, login, guest play, and profile import/export using browser `localStorage`. Accounts and scores exist only in the current device/browser and are not secure server accounts; clearing browser data erases them. Use **Export Save (.json)** to back up or transfer a profile. The Pages version lists the HTML games included in `public/games/`; update the game cards in `public/index.html` and the score labels in `public/auth.js` when adding another static game. Uploads and community game storage still require the Node.js server and SQLite database, so those server features are not available on Pages. The existing Render deployment configuration remains available for running them.
 
-The Mudwater and Tidecore online lobbies use the signed-in local profile name for presence and text chat. Press `J` or use the Text chat button to open chat. Voice chat is opt-in and requires microphone permission on a secure connection (HTTPS); once enabled, use the voice button to mute or unmute the microphone. Voice may not connect on networks that block direct WebRTC traffic.
+Press `J` while playing a built-in game to open Slungus Chat. Chat uses the signed-in Slungus account and supports friend requests by username, direct messages, group chats, servers, and peer-to-peer voice calls in direct messages. Guests need to sign in or create an account before using it. Run `supabase/slungus-chat-setup.sql` in the Supabase SQL Editor after applying the chat schema to enable username lookup and atomic group/server creation. Voice calls require HTTPS, microphone permission, and a network that permits WebRTC traffic.
 
 ### Use a custom domain
 

@@ -13,11 +13,18 @@
   <header class="play-bar">
     <a class="brand" href="/">SLUNGUS<span>GAMES</span></a>
     <h1 data-play-title>Loading game…</h1>
-    <a class="button button-outline" href="/">Back to games</a>
+    <div class="play-actions">
+      <button class="button button-outline" type="button" data-chat-toggle aria-label="Open Slungus Chat (J)">Chat <kbd>J</kbd></button>
+      <a class="button button-outline" href="/">Back to games</a>
+    </div>
   </header>
   <main class="game-stage">
     <p class="empty-state" data-play-error hidden>This game could not be found. <a href="/">Return to the arcade.</a></p>
     <iframe class="game-frame" data-game-frame title="Game player" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="fullscreen; gamepad"></iframe>
   </main>
+  <div class="chat-overlay" data-chat-overlay hidden>
+    <iframe title="Slungus Chat" data-chat-frame allow="microphone"></iframe>
+  </div>
+  <script src="/chat-launcher.js" defer></script>
 </body>
 </html>
