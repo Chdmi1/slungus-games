@@ -25,10 +25,9 @@
 
   window.addEventListener('keydown', handleShortcut);
   window.addEventListener('message', (event) => {
-    if (event.origin !== location.origin) return;
     if (event.source === gameFrame.contentWindow && event.data?.type === 'slungus-chat-open') {
       setOpen(true);
-    } else if (event.source === chatFrame.contentWindow && event.data?.type === 'slungus-chat-close') {
+    } else if (event.source === chatFrame.contentWindow && event.origin === location.origin && event.data?.type === 'slungus-chat-close') {
       setOpen(false);
     }
   });
