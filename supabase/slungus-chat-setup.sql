@@ -142,7 +142,7 @@ begin
 
   if target_room is null then
     insert into public.slungus_chat_rooms (kind, name, owner_id)
-    values ('dm', null, current_user_id)
+    values ('dm', '', current_user_id)
     returning id into target_room;
 
     insert into public.slungus_chat_room_members (room_id, user_id, role)
