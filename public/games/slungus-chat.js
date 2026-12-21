@@ -627,6 +627,7 @@
 
   function bindEvents() {
     $('[data-close]').addEventListener('click', closeChat);
+    $('[data-dialog-cancel]').addEventListener('click', () => $('[data-dialog]').close());
     $('[data-add-friend]').addEventListener('click', () => showDialog('Add a friend', [
       { name: 'username', label: 'Their Slungus username', placeholder: 'Type an exact username', maxLength: 24 }
     ], 'Send request', ({ username }) => addFriend(username)));
