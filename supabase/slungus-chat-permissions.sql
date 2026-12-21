@@ -88,9 +88,9 @@ security definer
 set search_path = public, pg_temp
 as $$
   select auth.uid() is not null
-    and topic ~ '^slungus-room:[0-9a-fA-F-]{36}$'
+    and topic ~ '^slungus-room:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
     and public.is_slungus_chat_room_member(
-      substring(topic from '^slungus-room:([0-9a-fA-F-]{36})$')::uuid
+      substring(topic from '^slungus-room:([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$')::uuid
     );
 $$;
 
