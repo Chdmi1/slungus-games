@@ -60,7 +60,20 @@
 #arc a{color:#fff;text-decoration:none;padding:2px 8px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff14}
 #arc a:hover,#arc a:focus-visible{background:#ffffff30;outline:none}
 @media(max-width:520px){#arc{font-size:10px;gap:4px;padding:2px 4px}#arcUser{max-width:70px;overflow:hidden;text-overflow:ellipsis}}
-</style></head>
+</style>
+<style id="dopamine-upgrade">
+#juiceToast{position:absolute;left:50%;top:18%;z-index:8;transform:translate(-50%,-8px) scale(.8);opacity:0;pointer-events:none;text-align:center;font:900 clamp(20px,4vw,38px)/1 ui-monospace,monospace;letter-spacing:.12em;color:#fff;text-shadow:0 0 8px #22d3ee,0 0 24px #d946ef,0 0 42px #22d3ee;transition:opacity .12s,transform .18s;white-space:nowrap}
+#juiceToast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#juiceToast small{display:block;margin-top:8px;font-size:12px;letter-spacing:.18em;color:#a5f3fc;text-shadow:0 0 12px #22d3ee}
+#juiceMeter{position:absolute;left:12px;bottom:12px;z-index:5;width:130px;height:5px;border-radius:9px;background:#ffffff20;overflow:hidden;pointer-events:none}
+#juiceMeter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);box-shadow:0 0 12px #22d3ee;transition:width .15s}
+#game{position:relative}
+.start-btn{box-shadow:0 0 16px #22d3ee44, inset 0 0 12px #22d3ee18}
+.badge{box-shadow:0 0 10px currentColor}
+@keyframes juicePulse{50%{filter:brightness(1.8);transform:scale(1.06)}}
+#juiceToast.show{animation:juicePulse .35s ease}
+</style>
+</head>
 <body>
 <div id="arc"><span id="arcUser"></span><span id="arcMode" class="m"></span><a id="arcBack" href="../index.html#games">&larr; Back to Menu</a></div>
 <script data-game="neon-drift">
@@ -96,6 +109,8 @@ return{mode,gpu,user,
 
 <div class="stage">
   <div id="game"></div>
+<div id="juiceToast" aria-live="polite"></div><div id="juiceMeter"><i></i></div>
+
   <div class="overlay" id="overlay">
     <div id="ovTitle" class="title-big">NEON DRIFT</div>
     <div id="ovDesc" class="desc">Clear each level of neon invaders. Chain kills for combo multipliers, grab power-ups — and every 10th level, a boss awakens.</div>
@@ -310,7 +325,7 @@ function step(dt) {
   p.shield = Math.max(0, p.shield - dt);
   g.shake *= Math.pow(0.9, dt * 60);
   g.flash = Math.max(0, g.flash - dt * 3);
-  if (g.combo > 1) { g.comboT -= dt; if (g.comboT <= 0) g.combo = 1; }
+  if (g.combo > 1) { g.comboT -= dt; if (g.comboT <= 0) { g.combo = 1; if(window.neonJuiceMeter) window.neonJuiceMeter(1); } }
 
   for (const s of g.stars) { s.y += (40 + s.z * 220) * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } }
 
@@ -331,6 +346,7 @@ function step(dt) {
     g.level++;
     if (g.level % BOSS_EVERY !== 0) {
       g.score += 200 * g.level;
+      if(window.neonJuice) window.neonJuice("LEVEL CLEAR!", "+"+(200*g.level)+" BONUS");
       sfx.fanfare();
       burst(p.x, p.y - 40, "#a5f3fc", 24, 200);
     }
@@ -402,8 +418,9 @@ function step(dt) {
         burst(b.x, b.y, "#a5f3fc", 4, 120);
         if (e.hp <= 0) {
           const base = e.kind === "boss" ? 1200 : e.kind === "tank" ? 80 : e.kind === "weaver" ? 40 : e.kind === "bomber" ? 60 : 25;
-          g.combo = Math.min(9, g.combo + 1); g.comboT = 2.5;
+          g.combo = Math.min(12, g.combo + 1); g.comboT = 3.0;
           g.score += base * g.combo;
+          if (window.neonJuice) { window.neonJuice(g.combo >= 10 ? "UNSTOPPABLE!" : g.combo >= 7 ? "GODLIKE!" : g.combo >= 4 ? "COMBO x"+g.combo : "NICE HIT!", "+"+(base*g.combo)+" POINTS"); window.neonJuiceMeter(g.combo); }
           burst(e.x, e.y, e.kind === "boss" ? "#f0abfc" : "#fdba74", e.kind === "boss" ? 70 : 18, e.kind === "boss" ? 420 : 240);
           g.shake = Math.min(18, g.shake + (e.kind === "boss" ? 16 : 5));
           sfx.boom();
@@ -422,7 +439,9 @@ function step(dt) {
   if (p.inv <= 0) {
     for (const b of g.bullets) {
       if (b.friendly) continue;
-      if (Math.hypot(b.x - p.x, b.y - p.y) < p.r + b.r) { b.y = -999; hurtPlayer(); break; }
+      const distance = Math.hypot(b.x - p.x, b.y - p.y);
+      if (distance < p.r + b.r) { b.y = -999; hurtPlayer(); break; }
+      if (distance < p.r + b.r + 25 && !b.nearMiss) { b.nearMiss = true; g.score += 15; if(window.neonJuice) window.neonJuice("CLOSE CALL!", "+15 NEAR-MISS BONUS"); }
     }
     for (const e of g.enemies) {
       if (Math.hypot(e.x - p.x, e.y - p.y) < p.r + e.r * 0.8) { hurtPlayer(); e.hp = 0; burst(e.x, e.y, "#fdba74", 14, 220); break; }
@@ -434,7 +453,7 @@ function step(dt) {
   for (const pk of g.pickups) {
     pk.y += pk.vy * dt; pk.t += dt;
     if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 16) {
-      pk.y = -999; sfx.pickup();
+      pk.y = -999; sfx.pickup(); if(window.neonJuice) window.neonJuice(PICKUP_LABELS[pk.kind]+"!", "+50 BONUS");
       if (pk.kind === "heal") p.hp = Math.min(5, p.hp + 1);
       if (pk.kind === "shield") p.shield = 6;
       if (pk.kind === "rapid") p.rapid = 8;
@@ -636,5 +655,12 @@ new Phaser.Game({
 })();
 </script>
 <script src="./chat-game-bridge.js"></script>
+
+<script id="dopamine-upgrade-js">
+(()=>{const toast=document.getElementById('juiceToast'),meter=document.querySelector('#juiceMeter i');let timer=0,lastCombo=1;
+window.neonJuice=(headline,sub='')=>{toast.innerHTML=headline+(sub?'<small>'+sub+'</small>':'');toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),850)};
+window.neonJuiceMeter=(combo)=>{meter.style.width=Math.min(100,combo/12*100)+'%'};
+})();
+</script>
 </body>
 </html>
