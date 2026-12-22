@@ -129,7 +129,7 @@ function ui(){
  document.getElementById('shop').classList.toggle('open',shopOpen);
  const btn=(par,t,cls,fn)=>{const e=document.createElement('button');e.textContent=t;e.className=cls;e.onclick=()=>{fn();e.blur();ui()};par.appendChild(e);return e};
  for(const k in TYPES)if(own[k])btn(bar,INFO[k][1].toLowerCase(),type==k?'on':'',()=>type=k);
- btn(bar,'Shop · '+skulls+' gold','shopbtn',()=>{if(!shopOpen){if(!shopOffers.length)shopOffers=[['Field Dressing','Restore 45% health',25,()=>p.hp=Math.min(p.max,p.hp+p.max*.45)],['Sharpened Arrows','+15 damage',35,()=>up.dmg++],['Heavy Draw','Stronger knockback',35,()=>up.knock++]];shopOpen=true;}});
+ btn(bar,'Gold · '+skulls,'shopbtn',()=>{});
  if(!shopOpen)return;
  P.innerHTML='<div class="head"><h2>Choose an upgrade</h2><span class="money">🪙 '+skulls+' gold</span></div>';
  btn(P.firstChild,'✕','x',()=>{shopOpen=false;nextShop=Math.max(nextShop,kills+5)});
