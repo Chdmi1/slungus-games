@@ -124,86 +124,21 @@ const UPS={
 };
 
 function ui(){
- const b=document.getElementById('bar');
- const P=document.getElementById('panel');
- b.innerHTML='';
- P.innerHTML='';
+ const bar=document.getElementById('bar'),P=document.getElementById('panel');
+ bar.innerHTML='';P.innerHTML='';
  document.getElementById('shop').classList.toggle('open',shopOpen);
-
- const btn=(par,t,cls,f)=>{
-  const e=document.createElement('button');
-  e.textContent=t;
-  e.className=cls;
-  e.onclick=()=>{
-   f();
-   e.blur();
-   ui();
-  };
-  par.appendChild(e);
-  return e;
- };
-
- for(const k in TYPES)if(own[k]){
-  btn(b,INFO[k][1].toLowerCase(),type==k?'on':'',()=>type=k).title=INFO[k][1];
- }
-
- btn(b,'Shop','shopbtn',()=>{
-  shopOpen=true;
-  drag=null;
- });
-
+ const btn=(par,t,cls,fn)=>{const e=document.createElement('button');e.textContent=t;e.className=cls;e.onclick=()=>{fn();e.blur();ui()};par.appendChild(e);return e};
+ for(const k in TYPES)if(own[k])btn(bar,INFO[k][1].toLowerCase(),type==k?'on':'',()=>type=k);
+ btn(bar,'Shop · '+skulls+' gold','shopbtn',()=>{if(!shopOpen){if(!shopOffers.length)shopOffers=[['Field Dressing','Restore 45% health',25,()=>p.hp=Math.min(p.max,p.hp+p.max*.45)],['Sharpened Arrows','+15 damage',35,()=>up.dmg++],['Heavy Draw','Stronger knockback',35,()=>up.knock++]];shopOpen=true;}});
  if(!shopOpen)return;
-
- P.innerHTML=`<div class="head"><h2>Shop</h2><span class="money">${skulls} skulls</span></div>`;
- btn(P.firstChild,'✕','x',()=>shopOpen=false);
-
- const sec=t=>{
-  const h=document.createElement('h3');
-  h.textContent=t;
-  P.appendChild(h);
- };
-
- const item=([ico,n,d],extra,label,cls,off,f)=>{
-  const r=document.createElement('div');
-  r.className='item';
-  r.innerHTML=`<span class="info"><b>${n}${extra}</b><small>${d}</small></span>`;
-  P.appendChild(r);
-  btn(r,label,'buy '+cls,f).disabled=off;
- };
-
- sec('ARROWS');
-
- for(const k in TYPES){
-  const t=TYPES[k];
-  item(INFO[k],'',own[k]?(type==k?'using':'use'):t.cost+' skulls',
-   own[k]&&type==k?'eq':'',
-   !own[k]&&skulls<t.cost,
-   ()=>{
-    if(!own[k]){
-     skulls-=t.cost;
-     own[k]=1;
-    }
-    type=k;
-   });
- }
-
- sec('UPGRADES');
-
- for(const k in UPS){
-  const cost=30+up[k]*40;
-  item(UPS[k],` · Lv ${up[k]}`,cost+' skulls','',
-   over||skulls<cost,
-   ()=>{
-    skulls-=cost;
-    up[k]++;
-    if(k=='hp'){
-     p.max+=75;
-     p.hp+=75;
-    }
-   });
- }
+ P.innerHTML='<div class="head"><h2>Choose an upgrade</h2><span class="money">🪙 '+skulls+' gold</span></div>';
+ btn(P.firstChild,'✕','x',()=>{shopOpen=false;nextShop=Math.max(nextShop,kills+5)});
+ const note=document.createElement('p');note.textContent='Choose one upgrade, reroll, or skip.';P.appendChild(note);
+ shopOffers.forEach(o=>{const row=document.createElement('div');row.className='item';row.innerHTML='<span class="info"><b>'+o[0]+'</b><small>'+o[1]+'</small></span>';P.appendChild(row);const cost=o[2]+Math.floor(kills/10)*5;const buy=btn(row,'Buy · '+cost,'buy',()=>{if(skulls>=cost){skulls-=cost;o[3]();shopOpen=false;nextShop=kills+5;}});buy.disabled=skulls<cost;});
+ const foot=document.createElement('div');foot.style.cssText='display:flex;gap:8px;justify-content:space-between;margin-top:14px';P.appendChild(foot);
+ const rr=btn(foot,'↻ Reroll · 20','buy',()=>{if(skulls>=20){skulls-=20;const pool=[['Field Dressing','Restore 45% health',25,()=>p.hp=Math.min(p.max,p.hp+p.max*.45)],['Vitality','+60 max health and heal 60',35,()=>{p.max+=60;p.hp=Math.min(p.max,p.hp+60)}],['Sharpened Arrows','+15 damage',35,()=>up.dmg++],['Heavy Draw','Stronger knockback',35,()=>up.knock++],['Second Wind','Slow health regeneration',40,()=>up.regen++],['Quick Recovery','Faster stamina recovery',30,()=>up.st++]];shopOffers=pool.sort(()=>Math.random()-.5).slice(0,3);ui();}});rr.disabled=skulls<20;
+ btn(foot,'Skip','buy',()=>{shopOpen=false;nextShop=kills+5});
 }
-
 function burst(px,py,col,n){
  for(let i=0;i<n;i++){
   parts.push({
