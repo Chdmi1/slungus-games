@@ -18,8 +18,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Comic+Neue:wght@400;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=slungus-brand-7">
+  <link rel="stylesheet" href="./style.css?v=slungus-brand-8">
   <link rel="stylesheet" href="./launcher.css">
+  <script>
+    // Always start at the top after a reload or page restoration.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => window.scrollTo(0, 0));
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./auth.js" defer></script>
   <script src="./leaderboards.js" defer></script>
@@ -385,7 +390,7 @@
     </section>
   </main>
 
-  <div class="site-version" aria-label="Website version">v2.0.7</div>
+  <div class="site-version" aria-label="Website version">v2.0.8</div>
   <input class="visually-hidden" type="file" accept=".json,application/json" aria-label="Select an arcade save file" data-import-input>
 
   <footer class="site-footer">
