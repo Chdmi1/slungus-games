@@ -418,21 +418,31 @@
   const adScriptUrl = adSection?.querySelector("[data-streamer-ad-src]")?.dataset.streamerAdSrc;
   const adContainer = document.getElementById("container-cd8e3bd030118af6a446f5a455ac7efa");
   let adLoaded = false;
+  let vipActive = false;
+  function loadAdIfAllowed() {
+    if (vipActive || document.body.classList.contains("streamer-mode") || adLoaded || !adScriptUrl) return;
+    const script = document.createElement("script");
+    script.async = true;
+    script.fetchPriority = "high";
+    script.dataset.cfasync = "false";
+    script.src = adScriptUrl;
+    adSection.querySelector("[data-streamer-ad-src]")?.remove();
+    adSection.insertBefore(script, adContainer);
+    adLoaded = true;
+  }
+  window.addEventListener("slungus-account-status", event => {
+    vipActive = !!event.detail?.vip;
+    if (adSection) adSection.hidden = vipActive;
+    if (!vipActive) loadAdIfAllowed();
+  });
   function setStreamerMode(enabled) {
     document.body.classList.toggle("streamer-mode", enabled);
     toggle.setAttribute("aria-pressed", String(enabled));
     toggle.textContent = enabled ? "Streamer mode: ON" : "Streamer mode: OFF";
     try { localStorage.setItem(key, enabled ? "1" : "0"); } catch (_) {}
-    if (!enabled && !adLoaded && adScriptUrl) {
-      const script = document.createElement("script");
-      script.async = true;
-      script.fetchPriority = "high";
-      script.dataset.cfasync = "false";
-      script.src = adScriptUrl;
-      adSection.querySelector("[data-streamer-ad-src]")?.remove();
-      adSection.insertBefore(script, adContainer);
-      adLoaded = true;
-    }
+    if (!enabled) loadAdIfAllowed();
+    if (enabled && adSection) adSection.hidden = true;
+    if (!enabled && adSection) adSection.hidden = vipActive;
   }
   let saved = false;
   try { saved = localStorage.getItem(key) === "1"; } catch (_) {}
