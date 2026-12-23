@@ -27,6 +27,13 @@ create table if not exists public.slungus_referral_rewards (
   unique(user_id, referral_id, reward_type)
 );
 
+-- Upgrade existing installations: new successful referrals award 3 days.
+alter table public.slungus_referral_rewards
+  drop constraint if exists slungus_referral_rewards_reward_type_check;
+alter table public.slungus_referral_rewards
+  add constraint slungus_referral_rewards_reward_type_check
+  check (reward_type in ('vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic'));
+
 alter table public.profiles enable row level security;
 alter table public.slungus_referrals enable row level security;
 alter table public.slungus_referral_rewards enable row level security;
