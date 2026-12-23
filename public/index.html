@@ -419,8 +419,9 @@
   const adContainer = document.getElementById("container-cd8e3bd030118af6a446f5a455ac7efa");
   let adLoaded = false;
   let vipActive = false;
+  let accountStatusKnown = false;
   function loadAdIfAllowed() {
-    if (vipActive || document.body.classList.contains("streamer-mode") || adLoaded || !adScriptUrl) return;
+    if (!accountStatusKnown || vipActive || document.body.classList.contains("streamer-mode") || adLoaded || !adScriptUrl) return;
     const script = document.createElement("script");
     script.async = true;
     script.fetchPriority = "high";
@@ -431,6 +432,7 @@
     adLoaded = true;
   }
   window.addEventListener("slungus-account-status", event => {
+    accountStatusKnown = true;
     vipActive = !!event.detail?.vip;
     if (adSection) adSection.hidden = vipActive;
     if (!vipActive) loadAdIfAllowed();
