@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#100e15"/><stop offset="1" stop-color="#100e15"/></linearGradient><radialGradient id="g"><stop stop-color="#ff6500" stop-opacity=".45"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#b)"/><circle cx="760" cy="150" r="380" fill="url(#g)"/><path d="M490 70q220 190 0 410" fill="none" stroke="#ff6500" stroke-width="20"/><path d="M490 70v410" stroke="#e3dfeb" stroke-width="6"/><path d="M160 260h600" stroke="#e3dfeb" stroke-width="8"/><path d="M760 260l-55-32v64z" fill="#00d50e"/><g stroke="#00d50e" stroke-width="14" stroke-linecap="round"><path d="M340 260l-45 120 110 40m-65-160 90-70 50-70m-185 260-80 65"/></g><circle cx="340" cy="220" r="36" fill="#e3dfeb"/><path d="M0 455q220-65 440 0t520-20v105H0z" fill="#100e15" opacity=".72"/><rect x="5" y="5" width="950" height="530" fill="none" stroke="#e3dfeb" stroke-opacity=".2" stroke-width="8"/><text x="48" y="454" fill="#e3dfeb" font-family="Arial,sans-serif" font-size="54" font-weight="900">Floppy Fletchers</text><text x="52" y="495" fill="#ff6500" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">DRAW. AIM. FLOP.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#3b260d"/><stop offset=".55" stop-color="#17120f"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".25"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient>
+ <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#bg)"/><ellipse cx="480" cy="270" rx="360" ry="235" fill="url(#glow)"/>
+<g stroke="#f1df22" stroke-width="24" opacity=".95">
+ <path d="M480 35V135M480 405V505M80 270H190M770 270H880M185 85L265 165M695 375L775 455M775 85L695 165M265 375L185 455"/>
+</g>
+<g filter="url(#rough)"><path d="M330 130Q170 275 330 420" fill="none" stroke="#ff6500" stroke-width="30" stroke-linecap="round"/><path d="M330 130L670 420" stroke="#e3dfeb" stroke-width="9"/><path d="M330 275L720 205" stroke="#00d50e" stroke-width="20" stroke-linecap="round"/><path d="M720 205l-65-30 12 62Z" fill="#00d50e"/><path d="M270 275h120" stroke="#dc3300" stroke-width="18" stroke-linecap="round"/></g>
+<rect x="7" y="7" width="946" height="526" rx="26" fill="none" stroke="#e3dfeb" stroke-opacity=".18" stroke-width="8"/>
+</svg>
