@@ -63,7 +63,7 @@ function renderGameCards() {
   grid.innerHTML = games.map((game, index) => `
     <a class="game-card" href="${escapeText(game.staticHref || `/play/${encodeURIComponent(game.id)}`)}">
       <div class="game-art art-tone-${index % 4}">
-        <span class="game-art-mark">${['✳', '◈', '✦', '◎'][index % 4]}</span>
+        <img class="game-art-mark" src="/slungus-carrot.svg" alt="" loading="lazy">
         <span class="play-indicator" aria-hidden="true">▶</span>
       </div>
       <div class="game-card-body">
