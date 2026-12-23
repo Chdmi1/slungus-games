@@ -129,7 +129,7 @@
       if(rewards?.length){
         const h=document.createElement('strong');h.textContent='Your unlocked rewards';owned.append(h);
         const ul=document.createElement('ul');
-        for(const reward of rewards){const li=document.createElement('li');li.textContent=({vip_3_days:'VIP — 3 days ad-free',vip_7_days:'VIP — 7 days ad-free',skin:'Exclusive Slungus skin',mudwater_cash:'Mudwater cash reward',polydash_cosmetic:'PolyDash cosmetic'}[reward.reward_type]||'Referral reward');ul.append(li)}
+        for(const reward of rewards){const li=document.createElement('li');li.textContent=({vip_1_day:'VIP — 1 day ad-free',vip_3_days:'VIP — 3 days ad-free',vip_7_days:'VIP — 7 days ad-free',skin:'Exclusive Slungus skin',mudwater_cash:'Mudwater cash reward',polydash_cosmetic:'PolyDash cosmetic'}[reward.reward_type]||'Referral reward');ul.append(li)}
         owned.append(ul);
       }else owned.textContent='Your rewards will appear here after a friend verifies their email.';
     }
