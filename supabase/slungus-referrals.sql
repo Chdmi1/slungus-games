@@ -22,17 +22,17 @@ create table if not exists public.slungus_referral_rewards (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   referral_id uuid not null references public.slungus_referrals(id) on delete cascade,
-  reward_type text not null check (reward_type in ('vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic')),
+  reward_type text not null check (reward_type in ('vip_1_day','vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic')),
   created_at timestamptz not null default now(),
   unique(user_id, referral_id, reward_type)
 );
 
--- Upgrade existing installations: new successful referrals award 3 days.
+-- Upgrade existing installations: referrer receives 3 VIP days; referred friend receives 1 VIP day.
 alter table public.slungus_referral_rewards
   drop constraint if exists slungus_referral_rewards_reward_type_check;
 alter table public.slungus_referral_rewards
   add constraint slungus_referral_rewards_reward_type_check
-  check (reward_type in ('vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic'));
+  check (reward_type in ('vip_1_day','vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic'));
 
 alter table public.profiles enable row level security;
 alter table public.slungus_referrals enable row level security;
@@ -72,9 +72,11 @@ declare code text; referrer uuid; new_ref uuid; begin
   if new_ref is null then return new; end if;
   insert into public.slungus_referral_rewards(user_id,referral_id,reward_type) values
     (referrer,new_ref,'vip_3_days'),(referrer,new_ref,'skin'),
-    (new.id,new_ref,'vip_3_days'),(new.id,new_ref,'mudwater_cash'),
+    (new.id,new_ref,'vip_1_day'),(new.id,new_ref,'mudwater_cash'),
     (new.id,new_ref,'polydash_cosmetic');
-  update public.profiles set vip_until=greatest(coalesce(vip_until,now()),now())+interval '3 days'
+  update public.profiles
+  set vip_until = greatest(coalesce(vip_until,now()),now()) +
+    case when id=referrer then interval '3 days' else interval '1 day' end
   where id in (referrer,new.id);
   return new;
 end; $$;
