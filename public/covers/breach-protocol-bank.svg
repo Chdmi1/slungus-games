@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#100e15"/><stop offset="1" stop-color="#100e15"/></linearGradient><radialGradient id="g"><stop stop-color="#dc3300" stop-opacity=".45"/><stop offset="1" stop-color="#dc3300" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#b)"/><circle cx="760" cy="150" r="380" fill="url(#g)"/><rect x="150" y="100" width="660" height="390" rx="20" fill="#25222d" stroke="#e3dfeb" stroke-width="12"/><circle cx="490" cy="300" r="145" fill="#746f80" stroke="#ff6500" stroke-width="20"/><circle cx="490" cy="300" r="82" fill="#100e15" stroke="#e3dfeb" stroke-width="10"/><path d="M490 210v180m-90-90h180m-150-65l120 130m0-130L430 365" stroke="#00d50e" stroke-width="12"/><path d="M0 455q220-65 440 0t520-20v105H0z" fill="#100e15" opacity=".72"/><rect x="5" y="5" width="950" height="530" fill="none" stroke="#e3dfeb" stroke-opacity=".2" stroke-width="8"/><text x="48" y="454" fill="#e3dfeb" font-family="Arial,sans-serif" font-size="54" font-weight="900">Breach Protocol: Bank</text><text x="52" y="495" fill="#dc3300" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">BREAK THE VAULT</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#3b260d"/><stop offset=".55" stop-color="#17120f"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".25"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient>
+ <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#bg)"/><ellipse cx="480" cy="270" rx="360" ry="235" fill="url(#glow)"/>
+<g stroke="#f1df22" stroke-width="24" opacity=".95">
+ <path d="M480 35V135M480 405V505M80 270H190M770 270H880M185 85L265 165M695 375L775 455M775 85L695 165M265 375L185 455"/>
+</g>
+<g filter="url(#rough)"><rect x="300" y="135" width="360" height="300" rx="32" fill="#746f80" stroke="#dc3300" stroke-width="20"/><circle cx="480" cy="285" r="112" fill="#100e15" stroke="#ff6500" stroke-width="22"/><circle cx="480" cy="285" r="58" fill="none" stroke="#e3dfeb" stroke-width="16"/><path d="M480 180V390M375 285H585M405 210L555 360M555 210L405 360" stroke="#00d50e" stroke-width="14" stroke-linecap="round"/><path d="M660 170l85-55" stroke="#ff6500" stroke-width="20" stroke-linecap="round"/></g>
+<rect x="7" y="7" width="946" height="526" rx="26" fill="none" stroke="#e3dfeb" stroke-opacity=".18" stroke-width="8"/>
+</svg>
