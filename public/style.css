@@ -465,3 +465,89 @@ body.streamer-mode a[href="https://ads.slungus.net/"] {
 
 /* Streamer mode is controlled with the S + T shortcut. */
 #streamerToggle { display: none !important; }
+
+
+/* Slungus.net carrot identity — December 2026 */
+:root {
+  color-scheme: dark;
+  --sl-orange: #FF6500;
+  --sl-orange-deep: #DC3300;
+  --sl-green: #00D50E;
+  --sl-black: #100E15;
+  --sl-grey: #746F80;
+  --sl-white: #E3DFEB;
+  --sl-blue: #1E0063;
+  --sl-yellow: #E8DC26;
+  --bg: var(--sl-black);
+  --panel: #191720;
+  --panel-raised: #211e29;
+  --line: rgba(227,223,235,.15);
+  --text: var(--sl-white);
+  --muted: #aaa5b5;
+  --purple: var(--sl-orange);
+  --cyan: var(--sl-green);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F8F5FA;
+  --panel: #FFFFFF;
+  --panel-raised: #EEEAF3;
+  --line: rgba(16,14,21,.16);
+  --text: #100E15;
+  --muted: #625d6b;
+  --purple: #DC3300;
+  --cyan: #008D0A;
+}
+html, body { background: var(--bg); color: var(--text); }
+body { background-image: radial-gradient(ellipse at 50% -32%, rgba(255,101,0,.12), transparent 58%); }
+.site-header, .site-footer { background: var(--bg); border-color: var(--line); }
+.brand { gap: 9px; color: var(--sl-orange); font-family: "Comic Sans MS","Comic Neue",cursive; font-size: 20px; letter-spacing: -.035em; }
+.brand-word { color: var(--sl-orange); }
+.brand-dot { color: var(--sl-orange-deep) !important; }
+.brand-carrot { width: 34px; height: 43px; object-fit: contain; }
+.brand-carrot-small { width: 27px; height: 34px; }
+.theme-toggle {
+  flex: none; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--text); font: 700 11px "Comic Sans MS","Comic Neue",cursive; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--sl-orange); color: var(--sl-orange); }
+.hero { border-color: var(--line); }
+.eyebrow, .game-category { color: var(--sl-orange); }
+.pulse-dot { background: var(--sl-green); box-shadow: 0 0 12px rgba(0,213,14,.35); }
+.hero h1 span { color: var(--sl-orange); background: none; -webkit-text-fill-color: currentColor; }
+.button-primary, .button-primary:hover { background: var(--sl-orange); color: #100E15; box-shadow: 0 5px 18px rgba(255,101,0,.18); }
+.button-outline { border-color: rgba(255,101,0,.5); background: rgba(255,101,0,.08); color: var(--text); }
+.button-outline:hover { background: rgba(255,101,0,.16); }
+.button-quiet { color: var(--text); border-color: var(--line); }
+.game-card, .auth-card, .profile-card, .guest-card { background: var(--panel); border-color: var(--line); }
+.game-card:hover { border-color: var(--sl-orange); background: var(--panel-raised); }
+.game-art { background: #211b26; border-color: var(--line); }
+.art-tone-1 { background: #17251c; }
+.art-tone-2 { background: #302018; }
+.art-tone-3 { background: #24203a; }
+.game-art-mark, .art-tone-1 .game-art-mark, .art-tone-2 .game-art-mark, .art-tone-3 .game-art-mark { color: var(--sl-orange); }
+.category-filter { background: var(--panel-raised); color: var(--text); border-color: var(--line); }
+.category-filter[aria-pressed="true"] { background: rgba(255,101,0,.12); border-color: var(--sl-orange); color: var(--sl-orange); }
+.form-stack input, .form-stack textarea, .form-stack select { background: var(--bg); color: var(--text); border-color: var(--line); }
+.stat-card, .scores-card { background: var(--panel-raised); border-color: var(--line); }
+.stat-card strong, .scores-card li strong { color: var(--sl-orange); }
+.site-version {
+  position: fixed; z-index: 9999; left: 10px; bottom: 10px; padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--panel);
+  color: var(--muted); font: 10px "Comic Sans MS","Comic Neue",cursive; opacity: .82;
+}
+:root[data-theme="light"] body { background-image: radial-gradient(ellipse at 50% -32%, rgba(255,101,0,.10), transparent 58%); }
+:root[data-theme="light"] .auth-card,
+:root[data-theme="light"] .profile-card,
+:root[data-theme="light"] .guest-card { box-shadow: 0 12px 36px rgba(16,14,21,.07); }
+:root[data-theme="light"] .warning-banner { background: #FFF1E7; color: #813000; border-color: #F2B58F; }
+:root[data-theme="light"] .email-confirm-notice { background: #FFF4D9; color: #684400; border-color: #E8DC26; }
+:root[data-theme="light"] .form-stack label { color: #302b37; }
+:root[data-theme="light"] .form-stack input,
+:root[data-theme="light"] .form-stack textarea,
+:root[data-theme="light"] .form-stack select { background: #fff; }
+@media (max-width: 560px) {
+  .brand { font-size: 16px; }
+  .brand-carrot { width: 28px; height: 36px; }
+  .theme-toggle { padding: 7px 8px; font-size: 10px; }
+}
