@@ -2,6 +2,10 @@
 
 A community arcade for discovering and playing browser games. PolyDash, Mudwater: Sport Fishing, Neon Drift, and Tidecore are included in the static launcher.
 
+[![Creative Commons Attribution 4.0 International](https://i.creativecommons.org/l/by/4.0/88x31.png)](https://creativecommons.org/licenses/by/4.0/)
+
+Original content in this repository that is owned by Slungus Games is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party games, code, and assets remain subject to their respective licences.
+
 ## Run locally
 
 Requires Node.js 22 or newer.
