@@ -27,10 +27,10 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="./" aria-label="Slungus Games home">SLUNGUS<span>GAMES</span></a>
+    <a class="brand" href="./" aria-label="Slungus home"><img class="brand-carrot" src="./slungus-carrot.svg" alt=""><span class="brand-word">SLUNGUS<span class="brand-dot">.NET</span></span></a>
     <nav class="nav-links" aria-label="Main navigation">
       <a class="nav-link" href="#games">Games</a>
-      <button class="streamer-toggle" type="button" id="streamerToggle" aria-pressed="false">Streamer mode: OFF</button>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch colour theme">☀ Light mode</button><button class="streamer-toggle" type="button" id="streamerToggle" aria-pressed="false">Streamer mode: OFF</button>
       <span class="auth-nav" data-auth-nav></span>
     </nav>
   </header>
@@ -355,10 +355,11 @@
     </section>
   </main>
 
+  <div class="site-version" aria-label="Website version">v2.0.0</div>
   <input class="visually-hidden" type="file" accept=".json,application/json" aria-label="Select an arcade save file" data-import-input>
 
   <footer class="site-footer">
-    <a class="brand brand-small" href="./">SLUNGUS<span>GAMES</span></a>
+    <a class="brand brand-small" href="./"><img class="brand-carrot brand-carrot-small" src="./slungus-carrot.svg" alt=""><span class="brand-word">SLUNGUS<span class="brand-dot">.NET</span></span></a>
     <p>Made for the love of play.</p>
   </footer>
 <script>
@@ -417,5 +418,25 @@
   setStreamerMode(saved);
 })();
 </script>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.getElementById("themeToggle");
+  const key = "slungus-theme";
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    button.textContent = theme === "dark" ? "☀ Light mode" : "☾ Dark mode";
+    button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    try { localStorage.setItem(key, theme); } catch (_) {}
+  }
+  let saved = "";
+  try { saved = localStorage.getItem(key) || ""; } catch (_) {}
+  setTheme(saved === "light" ? "light" : "dark");
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
 </body>
 </html>
