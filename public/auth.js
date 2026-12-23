@@ -117,7 +117,7 @@
     if(field)field.value=location.origin+'/?ref='+encodeURIComponent(profile.referral_code);
     const {count}=await client.from('slungus_referrals').select('id',{count:'exact',head:true}).eq('referrer_id',user.id);
     const total=count||0;
-    const rank=total>=25?'Legend':total>=10?'Elite':total>=5?'Gold':total>=1?'Rising':'Newcomer';
+    const rank=currentName.toLowerCase()==='slungus'?'Owner':total>=25?'Legend':total>=10?'Elite':total>=5?'Gold':total>=1?'Rising':'Newcomer';
     const rankEl=document.querySelector('[data-slungus-rank]');if(rankEl)rankEl.textContent='Rank: '+rank;
     const vipEl=document.querySelector('[data-vip-status]');if(vipEl)vipEl.textContent=profile.vip_until&&new Date(profile.vip_until)>new Date()?'VIP until '+new Date(profile.vip_until).toLocaleDateString():'No active VIP';
     const countEl=$('[data-referral-count]');
