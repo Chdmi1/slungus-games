@@ -176,7 +176,7 @@ function die(m,vx,vy,hi){
  if(m==p)over=true;
  else{
   kills++;
-  skulls+=m.s>1?120:25;
+  // Gold is earned by collecting physical loot drops, not instant kill bonuses.
   p.hp=Math.min(p.max,p.hp+(m.special?45:18));
   apples.push({x:m.pl.x+m.dx,y:m.pl.y-20,k:m.special?2:(Math.random()<.25?1:0),t:0,vx:rnd(-30,30),vy:160});
   m.pl.vy=1;
@@ -201,7 +201,7 @@ function shoot(m,vx,vy,t,mine){
    x:h.x,y:h.y,
    vx:Math.cos(a+d)*v,
    vy:Math.sin(a+d)*v,
-   t,mine,life:6
+   t,mine,power:(!mine&&m.special)?1.6:1,life:6
   });
  }
  m.o[3].vx-=Math.cos(a)*120;
@@ -264,17 +264,11 @@ function update(dt){
  shake*=.88;
 
  if(!over){
-  if(spaceHeld)p.jy=Math.min(190,p.jy+520*dt);else p.jy=Math.max(0,p.jy-520*dt);
+  // Space moves the entire home platform up; releasing it lowers the platform.
+  p.pl.y=Math.max(320,Math.min(560,p.pl.y+(spaceHeld?-230:230)*dt));
+  p.pl.y0=p.pl.y;
+  p.jy=0;
   p.vy=0;
-
-  if(p.jy<=0){
-   if(p.vy<-300){
-    p.o[2].vy+=130;
-    p.o[1].vy+=90;
-   }
-   p.jy=0;
-   p.vy=0;
-  }
 
   p.st=Math.min(100+up.st*25,p.st+(16+up.st*6)*dt);
   if(up.regen)p.hp=Math.min(p.max,p.hp+up.regen*2*dt);
@@ -314,7 +308,7 @@ function update(dt){
 
     const pl={
      x:px,y:py,y0:py,
-     w:boss?170:115,
+     w:boss?190:145,
      vy:0,in:1
     };
 
@@ -338,6 +332,8 @@ function update(dt){
 
   for(const f of alive){
    f.t-=dt;
+
+   if(f.special&&Math.random()<.38)burst(f.P[2].x,f.P[2].y,f.col,2);
 
    if(f.burn>0){
     f.burn-=dt;
@@ -499,7 +495,7 @@ function update(dt){
      break;
     }
 
-    let d=(m.max/3+.01+(r.mine?up.dmg*15:0))*(k.mul==2?2:1);
+    let d=(m.max/3+.01+(r.mine?up.dmg*(15+Math.floor(kills/10)*5):0))*(k.mul==2?2:1)*(r.power||1);
 
     for(const j of [k.a,k.b]){
      m.o[j].vx+=r.vx*.45/m.s;
@@ -786,7 +782,7 @@ function draw(){
  drawMan(p);
  arrows.forEach(drawArrow);
 
- for(const a of apples){const col=a.k===2?'#d69a20':a.k===1?'#f1c644':'#e7b52c';x.fillStyle=col;x.strokeStyle='#6b4812';x.lineWidth=3;if(a.k===2){x.fillRect(a.x-17,a.y-12,34,24);x.strokeRect(a.x-17,a.y-12,34,24);}else{circ(a.x,a.y,13,col);x.strokeStyle='#fff0a0';x.lineWidth=2;x.beginPath();x.arc(a.x,a.y,7,0,7);x.stroke();}}
+ for(const a of apples){x.save();x.translate(a.x,a.y);x.strokeStyle='#6b4812';x.lineWidth=3;if(a.k===2){x.fillStyle='#d69a20';x.fillRect(-19,-12,38,24);x.strokeRect(-19,-12,38,24);x.fillStyle='#fff0a0';x.fillRect(-12,-6,24,5);}else if(a.k===1){x.fillStyle='#c88a24';x.beginPath();x.moveTo(-13,-8);x.lineTo(13,-8);x.lineTo(17,13);x.lineTo(-17,13);x.closePath();x.fill();x.stroke();x.fillStyle='#e3dfeb';x.fillRect(-4,-15,8,8);}else{circ(0,0,12,'#e7b52c');x.strokeStyle='#fff0a0';x.lineWidth=2;x.beginPath();x.arc(0,0,7,0,7);x.stroke();}x.restore();}
 
  for(const q of junk){
   x.globalAlpha=Math.min(1,q.life);
@@ -833,8 +829,9 @@ function draw(){
  x.strokeStyle='#2b2b2b';
  x.lineWidth=2;
  x.stroke();
- txt(spaceHeld?'RISE':'HOLD SPACE: RISE',p.pl.x,p.pl.y+116,spaceHeld?19:14,'center');
+ txt(spaceHeld?'PLATFORM RISING':'HOLD SPACE: RISE · RELEASE: LOWER',p.pl.x,p.pl.y+116,spaceHeld?17:12,'center');
 
+ txt('CLICK ENEMIES TO SHOOT',20,H-24,16,'left','#746f80');
  txt(`gold: ${skulls}`,20,40,26);
  txt(`kills: ${kills}`,W-20,40,26,'right');
 
