@@ -578,12 +578,12 @@ body *{background-color:var(--bg);color:var(--text);border-color:var(--line)}
 .slungus-intro{
   position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
   overflow:hidden;background:#100e15;pointer-events:none;
-  animation:slungus-intro-away .45s ease 2.12s forwards;
+  animation:slungus-intro-away .35s ease 1.8s forwards;
 }
 .slungus-intro img{
   display:block;width:min(75vw,620px);max-height:78vh;height:auto;object-fit:contain;
   opacity:1;transform:translate(0,0) scale(1);
-  animation:slungus-intro-to-logo 1.05s cubic-bezier(.2,.75,.25,1) 1.04s forwards;
+  animation:slungus-intro-to-logo .9s cubic-bezier(.2,.75,.25,1) .9s forwards;
 }
 @keyframes slungus-intro-to-logo{
   0%{opacity:1;transform:translate(0,0) scale(1)}
