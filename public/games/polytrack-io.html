@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100E15">
+  <meta name="description" content="Play the embedded PolyTrack browser version on Slungus Games.">
+  <title>PolyTrack — Browser Version | Slungus Games</title>
+  <link rel="icon" type="image/svg+xml" href="../slungus-carrot.svg">
+  <link rel="stylesheet" href="../style.css?v=slungus-brand-8">
+  <style>
+    html,body{margin:0;min-height:100%;background:#100E15;color:#E3DFEB}
+    .polytrack-page{max-width:1400px;margin:0 auto;padding:24px}
+    .polytrack-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+    .polytrack-frame{width:100%;height:min(78vh,850px);min-height:600px;border:1px solid #746F80;border-radius:14px;background:#09090b;overflow:hidden}
+    .polytrack-frame iframe{display:block;width:100%;height:100%;border:0}
+    @media(max-width:600px){.polytrack-page{padding:12px}.polytrack-frame{min-height:70vh;height:70vh}}
+  </style>
+</head>
+<body>
+  <main class="polytrack-page">
+    <div class="polytrack-top">
+      <div><span class="eyebrow">RACING</span><h1>PolyTrack — Browser Version</h1></div>
+      <a class="button button-outline button-small" href="../index.html#games">← Back to games</a>
+    </div>
+    <div class="polytrack-frame" id="game-slot"></div>
+  </main>
+  <div class="site-version" aria-label="Website version">v2.0.9</div>
+  <script>
+    const f = document.createElement('iframe');
+    f.src = "https://polytrack.io/";
+    f.title = "PolyTrack";
+    f.allow = "fullscreen; autoplay; gamepad";
+    f.allowFullscreen = true;
+    document.getElementById('game-slot').appendChild(f);
+  </script>
+</body>
+</html>
