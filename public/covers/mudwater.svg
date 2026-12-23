@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#100e15"/><stop offset="1" stop-color="#100e15"/></linearGradient><radialGradient id="g"><stop stop-color="#00d50e" stop-opacity=".45"/><stop offset="1" stop-color="#00d50e" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#b)"/><circle cx="760" cy="150" r="380" fill="url(#g)"/><path d="M0 340q160-60 320 0t320 0t320 0v200H0z" fill="#123e40"/><path d="M0 410q160-60 320 0t320 0t320 0" fill="none" stroke="#00d50e" stroke-width="8"/><path d="M220 270q110-140 280-65 90 40 190-20-40 120-180 140-180 30-290-55z" fill="#ff6500" stroke="#e3dfeb" stroke-width="8"/><path d="M510 205l130-85-30 125z" fill="#dc3300"/><circle cx="330" cy="240" r="12" fill="#100e15"/><path d="M770 45q-40 120 50 190t10 95" fill="none" stroke="#e3dfeb" stroke-width="8"/><path d="M0 455q220-65 440 0t520-20v105H0z" fill="#100e15" opacity=".72"/><rect x="5" y="5" width="950" height="530" fill="none" stroke="#e3dfeb" stroke-opacity=".2" stroke-width="8"/><text x="48" y="454" fill="#e3dfeb" font-family="Arial,sans-serif" font-size="54" font-weight="900">Mudwater: Sport Fishing</text><text x="52" y="495" fill="#00d50e" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">CAST. CATCH. COLLECT.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#3b260d"/><stop offset=".55" stop-color="#17120f"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".25"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient>
+ <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#bg)"/><ellipse cx="480" cy="270" rx="360" ry="235" fill="url(#glow)"/>
+<g stroke="#f1df22" stroke-width="24" opacity=".95">
+ <path d="M480 35V135M480 405V505M80 270H190M770 270H880M185 85L265 165M695 375L775 455M775 85L695 165M265 375L185 455"/>
+</g>
+<g filter="url(#rough)"><path d="M205 285Q340 130 500 230Q620 300 760 205Q710 380 520 390Q330 410 205 285Z" fill="#ff6500" stroke="#dc3300" stroke-width="20"/><path d="M500 235L650 145L625 285Z" fill="#00d50e"/><circle cx="340" cy="265" r="15" fill="#100e15"/><path d="M170 425Q320 360 470 425T790 425" fill="none" stroke="#00d50e" stroke-width="18" stroke-linecap="round"/></g>
+<rect x="7" y="7" width="946" height="526" rx="26" fill="none" stroke="#e3dfeb" stroke-opacity=".18" stroke-width="8"/>
+</svg>
