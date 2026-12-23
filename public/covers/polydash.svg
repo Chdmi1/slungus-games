@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#100e15"/><stop offset="1" stop-color="#100e15"/></linearGradient><radialGradient id="g"><stop stop-color="#ff6500" stop-opacity=".45"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#b)"/><circle cx="760" cy="150" r="380" fill="url(#g)"/><path d="M0 420L960 290v250H0Z" fill="#282330"/><path d="M0 470L960 340" stroke="#e3dfeb" stroke-width="10" stroke-dasharray="40 34"/><path d="M140 390l120-90h250l150 90-50 65H190z" fill="#ff6500" stroke="#e3dfeb" stroke-width="9"/><path d="M330 305l85-65 110 65z" fill="#746f80"/><circle cx="270" cy="450" r="42" fill="#100e15" stroke="#e3dfeb" stroke-width="12"/><circle cx="570" cy="450" r="42" fill="#100e15" stroke="#e3dfeb" stroke-width="12"/><path d="M700 80q160 0 160 150t-160 150" fill="none" stroke="#00d50e" stroke-width="22"/><path d="M0 455q220-65 440 0t520-20v105H0z" fill="#100e15" opacity=".72"/><rect x="5" y="5" width="950" height="530" fill="none" stroke="#e3dfeb" stroke-opacity=".2" stroke-width="8"/><text x="48" y="454" fill="#e3dfeb" font-family="Arial,sans-serif" font-size="54" font-weight="900">PolyDash</text><text x="52" y="495" fill="#ff6500" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">TIME TRIAL RACING</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#3b260d"/><stop offset=".55" stop-color="#17120f"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".25"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient>
+ <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#bg)"/><ellipse cx="480" cy="270" rx="360" ry="235" fill="url(#glow)"/>
+<g stroke="#f1df22" stroke-width="24" opacity=".95">
+ <path d="M480 35V135M480 405V505M80 270H190M770 270H880M185 85L265 165M695 375L775 455M775 85L695 165M265 375L185 455"/>
+</g>
+<g filter="url(#rough)"><path d="M225 325L300 220H585L705 325L670 395H260Z" fill="#ff6500" stroke="#dc3300" stroke-width="18"/><path d="M360 225l60-75h145l60 75Z" fill="#e3dfeb"/><circle cx="340" cy="390" r="48" fill="#100e15" stroke="#746f80" stroke-width="18"/><circle cx="600" cy="390" r="48" fill="#100e15" stroke="#746f80" stroke-width="18"/><path d="M190 440h580" stroke="#00d50e" stroke-width="15" stroke-linecap="round"/></g>
+<rect x="7" y="7" width="946" height="526" rx="26" fill="none" stroke="#e3dfeb" stroke-opacity=".18" stroke-width="8"/>
+</svg>
