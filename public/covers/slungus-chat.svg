@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#1e0063"/><stop offset="1" stop-color="#100e15"/></linearGradient><radialGradient id="g"><stop stop-color="#ff6500" stop-opacity=".45"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#b)"/><circle cx="760" cy="150" r="380" fill="url(#g)"/><g fill="none" stroke="#e3dfeb" stroke-width="14"><path d="M140 120h430q70 0 70 70v130q0 70-70 70H350l-110 85v-85h-100q-70 0-70-70V190q0-70 70-70z"/><path d="M500 270h250q70 0 70 70v80q0 70-70 70h-50v45l-85-45h-115q-70 0-70-70v-80q0-70 70-70z" stroke="#00d50e"/></g><g fill="#ff6500"><circle cx="250" cy="250" r="22"/><circle cx="350" cy="250" r="22"/><circle cx="450" cy="250" r="22"/></g><path d="M0 455q220-65 440 0t520-20v105H0z" fill="#100e15" opacity=".72"/><rect x="5" y="5" width="950" height="530" fill="none" stroke="#e3dfeb" stroke-opacity=".2" stroke-width="8"/><text x="48" y="454" fill="#e3dfeb" font-family="Arial,sans-serif" font-size="54" font-weight="900">Slungus Chat</text><text x="52" y="495" fill="#ff6500" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">TALK. PLAY. TOGETHER.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#3b260d"/><stop offset=".55" stop-color="#17120f"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".25"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient>
+ <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="960" height="540" fill="url(#bg)"/><ellipse cx="480" cy="270" rx="360" ry="235" fill="url(#glow)"/>
+<g stroke="#f1df22" stroke-width="24" opacity=".95">
+ <path d="M480 35V135M480 405V505M80 270H190M770 270H880M185 85L265 165M695 375L775 455M775 85L695 165M265 375L185 455"/>
+</g>
+<g filter="url(#rough)"><path d="M250 185Q250 130 310 130H650Q710 130 710 190V350Q710 405 650 405H430L325 470V405H310Q250 405 250 350Z" fill="#ff6500" stroke="#dc3300" stroke-width="18"/><path d="M345 230h270M345 290h190" fill="none" stroke="#100e15" stroke-width="24" stroke-linecap="round"/><circle cx="630" cy="370" r="34" fill="#00d50e"/></g>
+<rect x="7" y="7" width="946" height="526" rx="26" fill="none" stroke="#e3dfeb" stroke-opacity=".18" stroke-width="8"/>
+</svg>
