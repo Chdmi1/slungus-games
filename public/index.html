@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Comic+Neue:wght@400;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=slungus-brand-4">
+  <link rel="stylesheet" href="./style.css?v=slungus-brand-5">
   <link rel="stylesheet" href="./launcher.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./auth.js" defer></script>
@@ -26,6 +26,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Slungus Games","url":"https://slungus.net/","description":"Play free online browser games at Slungus. Discover racing games, fishing simulators, arcade games, action RPGs, archery and multiplayer games — no downloads required.","publisher":{"@type":"Organization","name":"Slungus Games","url":"https://slungus.net/"},"mainEntity":{"@type":"ItemList","name":"Free online browser games","itemListElement":[{"@type":"ListItem","position":1,"name":"PolyDash — Time Trial","url":"https://slungus.net/games/polydash.html"},{"@type":"ListItem","position":2,"name":"Mudwater: Sport Fishing","url":"https://slungus.net/games/mudwater-sport-fishing.html"},{"@type":"ListItem","position":3,"name":"Neon Drift","url":"https://slungus.net/games/neon-drift.html"},{"@type":"ListItem","position":4,"name":"Tidecore","url":"https://slungus.net/games/tidecore.html"},{"@type":"ListItem","position":5,"name":"Floppy Fletchers","url":"https://slungus.net/games/floppy-fletchers.html"}]}}</script>
 </head>
 <body>
+  <div class="slungus-intro" id="slungusIntro" aria-hidden="true">
+    <img src="./slungus-wordmark.webp" alt="">
+  </div>
+
   <header class="site-header">
     <a class="brand" href="./" aria-label="Slungus home"><img class="brand-wordmark" src="./slungus-wordmark.webp" alt="Slungus.net"></a>
     <nav class="nav-links" aria-label="Main navigation">
@@ -53,11 +57,6 @@
       </div>
     </section>
 
-    <section class="slungus-banner-strip" aria-label="Slungus animated banners">
-      <img src="https://cdn.discordapp.com/attachments/1119691771128057978/1585109104672641124/bannerslow.gif?ex=6b2c7764&amp;is=6b2b25e4&amp;hm=4659bcec5f36aa70a8a08287a84c0521f3552e1d3e4106e56c60790519af4138" alt="Slungus slow animated banner">
-      <img src="https://cdn.discordapp.com/attachments/1119691771128057978/1585109104236564610/bannernormal.gif?ex=6b2c7764&amp;is=6b2b25e4&amp;hm=e2664e7fdedf4fb32f8fc40ea486a2844736b1d3975b00773f8cdfdc9d15db8e" alt="Slungus animated banner">
-      <img src="https://cdn.discordapp.com/attachments/1119691771128057978/1585099543211417630/final.gif?ex=6b2c6e7c&amp;is=6b2b1cfc&amp;hm=1f40c0c91c8ccb2638df4ae56f3614a1ddd3a62473be8ed13f1652c8058e3236" alt="Slungus final animated banner">
-    </section>
 
     <section class="account-section" id="account-area" aria-labelledby="account-heading">
       <section class="auth-card" data-auth-panel>
@@ -147,6 +146,18 @@
               <button class="button button-primary button-wide" type="submit">Update password</button>
             </form>
           </div>
+        </section>
+
+        <section class="referral-panel" data-referral-panel hidden aria-labelledby="referral-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">GROW THE ARCADE</span><h3 id="referral-heading">Invite friends</h3></div>
+            <span class="referral-count" data-referral-count>0 successful invites</span>
+          </div>
+          <p>Share your personal link. When a friend signs up and verifies their email, you both unlock rewards.</p>
+          <div class="referral-link-row"><input data-referral-link readonly aria-label="Your referral link"><button class="button button-primary button-small" type="button" data-copy-referral>Copy link</button></div>
+          <p class="form-message" data-referral-message role="status" aria-live="polite"></p>
+          <div class="referral-rewards"><strong>Referral rewards</strong><ul><li>Exclusive Slungus skins and cosmetics</li><li>VIP status — ad-free while active</li><li>Mudwater cash and items</li><li>PolyDash cosmetics and unlocks</li></ul></div>
+          <div class="referral-owned" data-referral-owned></div>
         </section>
       </section>
 
@@ -374,7 +385,7 @@
     </section>
   </main>
 
-  <div class="site-version" aria-label="Website version">v2.0.3</div>
+  <div class="site-version" aria-label="Website version">v2.0.4</div>
   <input class="visually-hidden" type="file" accept=".json,application/json" aria-label="Select an arcade save file" data-import-input>
 
   <footer class="site-footer">

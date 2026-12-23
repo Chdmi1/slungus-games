@@ -573,3 +573,16 @@ body *{background-color:var(--bg);color:var(--text);border-color:var(--line)}
 .button-quiet,.theme-toggle,.streamer-toggle{background-color:var(--bg);color:var(--text)}
 .game-art,.art-tone-1,.art-tone-2,.art-tone-3{background-color:var(--sl-grey)}.category-filter[aria-pressed=true]{background-color:var(--sl-blue);color:var(--sl-white)}
 .warning-banner,.email-confirm-notice{background-color:var(--sl-yellow);color:var(--sl-black)}.slungus-banner-strip img{background-color:var(--sl-black)}
+
+/* One-shot Slungus logo drop intro */
+.slungus-intro{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#100e15;pointer-events:none;animation:slungus-intro-away 1s ease 1.75s forwards}
+.slungus-intro img{width:min(68vw,520px);height:auto;opacity:0;animation:slungus-logo-drop 1.05s cubic-bezier(.18,.78,.25,1) .12s both}
+@keyframes slungus-logo-drop{0%{opacity:0;transform:translateY(-115vh) rotate(-9deg) scale(.82)}65%{opacity:1;transform:translateY(18px) rotate(2deg) scale(1.03)}82%{transform:translateY(-8px) rotate(-1deg) scale(1)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes slungus-intro-away{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.slungus-intro{display:none}.slungus-intro img{animation:none}}
+.referral-panel{margin:22px auto 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:760px}
+.referral-panel p{color:var(--muted);font-size:13px;line-height:1.6}
+.referral-link-row{display:flex;gap:8px}.referral-link-row input{min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.referral-rewards,.referral-owned{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:9px}.referral-rewards ul,.referral-owned ul{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8}
+.referral-count{font-size:12px;color:var(--sl-green)}
+@media(max-width:600px){.referral-link-row{flex-direction:column}}

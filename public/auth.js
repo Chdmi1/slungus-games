@@ -2,6 +2,7 @@
   const SUPABASE_URL='https://kwhadnipnjgbakurwzix.supabase.co';
   const KEY='sb_publishable_nLvNRmAgpoZ29WzW7oiJ8A_0NObZ5Ya';
   const CURRENT='currentUser', GUEST_ID='slungusGuestId';
+  const referralCode=new URLSearchParams(location.search).get('ref')||new URLSearchParams(location.search).get('referral')||'';
   const pattern=/^[A-Za-z0-9_-]{3,24}$/;
   const $=s=>document.querySelector(s);
   const authPanel=$('[data-auth-panel]'),profilePanel=$('[data-profile]'),guestPanel=$('[data-guest-panel]'),nav=$('[data-auth-nav]');
@@ -33,7 +34,7 @@
         if(!pattern.test(username)||username.toLowerCase()==='guest')throw Error('Username must be 3–24 characters using letters, numbers, _ or -.');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address.');
         if(password.length<10||password.length>128)throw Error('Password must be 10–128 characters.');
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{username,referral_code:/^[A-Z0-9]{6,12}$/i.test(referralCode)?referralCode.toUpperCase():null}}});if(error)throw error;
         if(data.session){render(username);msg('[data-profile-message]','Account created and email verified. Your profile is saved online.')}
         else msg('[data-auth-message]','ACCOUNT CREATED — NOT READY TO LOG IN YET. Open the confirmation email sent to '+email+' and click CONFIRM YOUR EMAIL. Check Spam/Junk if you cannot find it. After confirming, return here and log in.');
       }else{
@@ -100,6 +101,34 @@
   });
   const exp=$('[data-export]');if(exp)exp.addEventListener('click',()=>{const data={username:currentName,exportedAt:new Date().toISOString(),note:'Online account profile. Game progress migration is not yet supported.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=currentName+'-slungus-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
   const imp=$('[data-import]');if(imp)imp.addEventListener('click',()=>msg('[data-auth-message]','Local save import is being updated for online accounts. Existing browser saves are not deleted.'));
-  if(client)client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
-  refresh().catch(e=>msg('[data-auth-message]',e.message));
+  if(client)client.auth.onAuthStateChange(()=>{setTimeout(()=>{refresh().then(loadReferralPanel)},0)});
+  refresh().then(loadReferralPanel).catch(e=>msg('[data-auth-message]',e.message));
+  async function loadReferralPanel(){
+    const panel=$('[data-referral-panel]');
+    if(!panel||!client)return;
+    const {data:{user}}=await client.auth.getUser();
+    if(!user)return;
+    const {data:profile,error}=await client.from('profiles').select('referral_code,vip_until').eq('id',user.id).single();
+    if(error||!profile?.referral_code)return;
+    panel.hidden=false;
+    const field=$('[data-referral-link]');
+    if(field)field.value=location.origin+'/?ref='+encodeURIComponent(profile.referral_code);
+    const {count}=await client.from('slungus_referrals').select('id',{count:'exact',head:true}).eq('referrer_id',user.id);
+    const countEl=$('[data-referral-count]');
+    if(countEl)countEl.textContent=(count||0)+' successful invite'+((count||0)===1?'':'s');
+    const {data:rewards}=await client.from('slungus_referral_rewards').select('reward_type,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+    const owned=$('[data-referral-owned]');
+    if(owned){
+      owned.replaceChildren();
+      if(rewards?.length){
+        const h=document.createElement('strong');h.textContent='Your unlocked rewards';owned.append(h);
+        const ul=document.createElement('ul');
+        for(const reward of rewards){const li=document.createElement('li');li.textContent=({vip_7_days:'VIP — 7 days ad-free',skin:'Exclusive Slungus skin',mudwater_cash:'Mudwater cash reward',polydash_cosmetic:'PolyDash cosmetic'}[reward.reward_type]||'Referral reward');ul.append(li)}
+        owned.append(ul);
+      }else owned.textContent='Your rewards will appear here after a friend verifies their email.';
+    }
+    const copy=$('[data-copy-referral]');
+    if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);msg('[data-referral-message]','Referral link copied!')}catch{field.select();msg('[data-referral-message]','Select and copy your referral link.')}}
+  }
+
 })();
