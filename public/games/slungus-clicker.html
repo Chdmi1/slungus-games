@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17120d">
+<title>Slungus Clicker — Slungus Games</title>
+<style>
+:root{color-scheme:dark;--bg:#17120d;--panel:#241b12;--panel2:#302317;--line:#59432b;--gold:#ffc85a;--cream:#fff2d7;--muted:#c4ad8c;--green:#a8df83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#5c4020 0,#17120d 60%);color:var(--cream);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:15px clamp(15px,4vw,42px);border-bottom:1px solid var(--line);background:#17120de8;position:sticky;top:0;z-index:5}.brand{color:var(--gold);text-decoration:none;font-weight:950;letter-spacing:.12em}.topstats{display:flex;gap:18px;align-items:center;color:var(--muted);font-size:13px}.topstats strong{color:var(--cream)}
+main{width:min(1200px,95vw);margin:24px auto 70px}.heading{text-align:center;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;font-weight:900}.heading h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1;margin:8px 0}.heading p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.3fr);gap:18px;align-items:start}.panel{background:#241b12ed;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 45px #0004}.rabbit-panel{text-align:center;position:sticky;top:84px}.counter{font-size:clamp(2rem,5vw,3.5rem);font-weight:950;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}.persec{color:var(--muted);margin:5px 0 14px}.rabbit-button{width:min(280px,75vw);aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff0cf,#d5a66b 68%,#9d6634);box-shadow:inset 0 -12px 0 #8e5a2c55,0 12px 0 #57381f,0 22px 35px #0007;cursor:pointer;display:grid;place-items:center;margin:0 auto 18px;transition:transform .08s;touch-action:manipulation}.rabbit-button:active{transform:scale(.94) translateY(5px);box-shadow:inset 0 -5px 0 #8e5a2c55,0 5px 0 #57381f,0 12px 22px #0007}.rabbit-button img{width:88%;height:88%;object-fit:cover;border-radius:50%;pointer-events:none}.rabbit-emoji{font-size:clamp(100px,18vw,175px);line-height:1;filter:drop-shadow(0 8px 4px #70421e55)}.hint{color:var(--muted);font-size:13px}.float{position:fixed;pointer-events:none;z-index:20;color:var(--gold);font-weight:950;font-size:22px;text-shadow:0 2px 5px #000;animation:floatup .8s ease-out forwards}@keyframes floatup{to{transform:translateY(-75px);opacity:0}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--cream);padding:9px 13px;font-weight:800;cursor:pointer}.tab[aria-selected=true]{background:var(--gold);color:#281a08;border-color:var(--gold)}.shop{display:grid;gap:10px}.shop-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:13px;padding:12px;background:#1c150f}.shop-item h3{margin:0;font-size:15px}.shop-item p{margin:3px 0 0;color:var(--muted);font-size:12px}.price{display:block;color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}.buy{border:1px solid var(--gold);border-radius:9px;padding:9px 12px;background:var(--gold);color:#241708;font-weight:900;cursor:pointer;min-width:90px}.buy:disabled{opacity:.38;cursor:not-allowed}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.section-title h2{font-size:19px;margin:0}.small{font-size:12px;color:var(--muted)}.upgrade-grid,.achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.upgrade,.achievement{border:1px solid var(--line);border-radius:12px;padding:11px;background:#1c150f}.upgrade strong,.achievement strong{display:block}.upgrade p,.achievement p{font-size:12px;color:var(--muted);margin:4px 0 0}.upgrade button{margin-top:8px;width:100%}.achievement.locked{opacity:.45}.statsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.statbox{background:#1c150f;border:1px solid var(--line);padding:12px;border-radius:12px}.statbox span{display:block;color:var(--muted);font-size:11px}.statbox strong{font-size:19px;color:var(--gold)}.bottom-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.utility{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;font-weight:800}.notice{color:var(--green);min-height:20px;font-size:12px;margin-top:8px}footer{text-align:center;color:var(--muted);padding:25px}footer a{color:var(--gold)}#version{position:fixed;left:10px;bottom:10px;padding:4px 8px;background:#17120d;border:1px solid var(--line);border-radius:7px;color:#d8c6aa;font-size:10px;z-index:10}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.rabbit-panel{position:static}.topstats{gap:8px;font-size:11px}.upgrade-grid,.achievements{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../">SLUNGUS GAMES</a><div class="topstats"><span>🥕 <strong id="topCarrots">0</strong></span><span>🐇 <strong id="topCps">0</strong>/s</span></div></header>
+<main>
+<div class="heading"><span class="eyebrow">THE OFFICIAL SLUNGUS RABBIT ECONOMY</span><h1>Slungus Clicker</h1><p>Feed the rabbit. Build the burrow. Become carrot-rich.</p></div>
+<div class="layout">
+<section class="panel rabbit-panel">
+<div class="counter" id="carrots">0 carrots</div><div class="persec"><span id="cps">0</span> carrots per second</div>
+<button class="rabbit-button" id="clickRabbit" aria-label="Click Slungus for carrots"><span class="rabbit-emoji" id="rabbitEmoji">🐰</span></button>
+<div class="hint">Click Slungus to collect carrots!</div>
+<p class="small" id="clickPower">+1 carrot per click</p>
+<div class="notice" id="notice" role="status"></div>
+</section>
+<section class="panel">
+<div class="tabs" role="tablist"><button class="tab" data-tab="shop" aria-selected="true">Burrow shop</button><button class="tab" data-tab="upgrades" aria-selected="false">Upgrades</button><button class="tab" data-tab="achievements" aria-selected="false">Achievements</button><button class="tab" data-tab="stats" aria-selected="false">Stats</button></div>
+<div id="shopTab"><div class="section-title"><h2>Grow your rabbit empire</h2><span class="small">Buy helpers for automatic carrots</span></div><div class="shop" id="shop"></div></div>
+<div id="upgradesTab" hidden><div class="section-title"><h2>Rabbit upgrades</h2><span class="small">Permanent boosts</span></div><div class="upgrade-grid" id="upgrades"></div></div>
+<div id="achievementsTab" hidden><div class="section-title"><h2>Achievements</h2><span class="small" id="achievementCount">0 unlocked</span></div><div class="achievements" id="achievements"></div></div>
+<div id="statsTab" hidden><div class="section-title"><h2>Burrow statistics</h2></div><div class="statsgrid" id="stats"></div><div class="bottom-actions"><button class="utility" id="saveBtn">Save now</button><button class="utility" id="exportBtn">Export save</button><button class="utility" id="resetBtn">Reset game</button></div></div>
+</section>
+</div>
+</main>
+<footer><a href="../">Back to Slungus Games</a></footer><div id="version">v1.0.0</div>
+<script>
+(()=>{
+const buildings=[
+{id:'bunny',name:'Bunny helper',desc:'A tiny friend who gathers carrots.',base:15,cps:0.1,icon:'🐇'},
+{id:'patch',name:'Carrot patch',desc:'Fresh carrots, grown just for Slungus.',base:100,cps:1,icon:'🥕'},
+{id:'hutch',name:'Comfy hutch',desc:'More rabbits means more carrot gathering.',base:650,cps:6,icon:'🏡'},
+{id:'farmer',name:'Rabbit farmer',desc:'A professional carrot enthusiast.',base:4000,cps:32,icon:'🧑‍🌾'},
+{id:'tractor',name:'Carrot tractor',desc:'Mechanised carrot harvesting.',base:25000,cps:180,icon:'🚜'},
+{id:'factory',name:'Carrot factory',desc:'Industrial-scale bunny snacks.',base:150000,cps:950,icon:'🏭'},
+{id:'moon',name:'Moon burrow',desc:'Carrots grown in low gravity.',base:1000000,cps:5200,icon:'🌙'},
+{id:'portal',name:'Carrot dimension',desc:'Infinite carrots. Questionable physics.',base:8000000,cps:30000,icon:'🌀'}
+];
+const upgrades=[
+{id:'paw',name:'Soft paws',desc:'Click power ×2',cost:50,apply:s=>s.clickMult*=2},
+{id:'teeth',name:'Big chompers',desc:'Click power ×3',cost:500,apply:s=>s.clickMult*=3},
+{id:'ears',name:'Radar ears',desc:'All helpers produce ×2',cost:1200,apply:s=>s.prodMult*=2},
+{id:'snack',name:'Premium pellets',desc:'Click power ×5',cost:12000,apply:s=>s.clickMult*=5},
+{id:'carrot',name:'Golden carrots',desc:'All production ×3',cost:50000,apply:s=>s.prodMult*=3},
+{id:'turbo',name:'Zoomies',desc:'Click power ×10',cost:250000,apply:s=>s.clickMult*=10},
+{id:'colony',name:'Rabbit colony',desc:'All production ×5',cost:1000000,apply:s=>s.prodMult*=5}
+];
+const achievements=[['first',1,'First nibble','Collect your first carrot.'],['ten',10,'Getting hungry','Collect 10 carrots.'],['hundred',100,'Carrot fan','Collect 100 carrots.'],['thousand',1000,'Tiny hoard','Collect 1,000 carrots.'],['tenk',10000,'Bunny banker','Collect 10,000 carrots.'],['million',1000000,'Carrot millionaire','Collect 1 million carrots.'],['helper',15,'Help arrives','Buy your first bunny helper.'],['team',100,'Bunny squad','Own 100 buildings.'],['idle',3600,'Taking it easy','Generate 1,000 carrots automatically.']];
+const defaults=()=>({carrots:0,total:0,clicks:0,clickMult:1,prodMult:1,buildings:{},bought:{},achievements:[],totalEarned:0,last:Date.now(),rebirths:0});
+let s=defaults();const $=id=>document.getElementById(id);const fmt=n=>{if(n<1000)return Math.floor(n).toLocaleString();const units=['K','M','B','T','Qa','Qi'];let i=-1;while(n>=1000&&i<units.length-1){n/=1000;i++}return n.toFixed(n>=100?0:n>=10?1:2)+units[i]};
+const count=id=>s.buildings[id]||0;const owned=()=>buildings.reduce((a,b)=>a+count(b.id),0);const cps=()=>buildings.reduce((a,b)=>a+count(b.id)*b.cps,0)*s.prodMult;const clickValue=()=>s.clickMult*(1+Math.floor(owned()/10));
+const cost=b=>Math.ceil(b.base*Math.pow(1.15,count(b.id)));function save(){s.last=Date.now();try{localStorage.setItem('slungus-clicker-save',JSON.stringify(s))}catch{}}
+function load(){try{const v=JSON.parse(localStorage.getItem('slungus-clicker-save'));if(v&&typeof v.carrots==='number'){s={...defaults(),...v};const away=Math.max(0,Math.min(8*3600,(Date.now()-(v.last||Date.now()))/1000));if(away>5){const earned=away*cps();s.carrots+=earned;s.total+=earned;s.totalEarned+=earned;setTimeout(()=>msg('Welcome back! Slungus collected '+fmt(earned)+' carrots while you were away.'),300)}}}catch{}}
+function msg(t){$('notice').textContent=t;clearTimeout(msg.timer);msg.timer=setTimeout(()=>$('notice').textContent='',4500)}
+function checkAchievements(){for(const [id,goal,name] of achievements){if(!s.achievements.includes(id)){let ok=id==='helper'?count('bunny')>=1:id==='team'?owned()>=100:id==='idle'?s.totalEarned>=1000:s.total>=goal;if(ok){s.achievements.push(id);msg('Achievement unlocked: '+name+'!')}}}}
+function render(){const rate=cps();$('carrots').textContent=fmt(s.carrots)+' carrots';$('cps').textContent=fmt(rate);$('topCarrots').textContent=fmt(s.carrots);$('topCps').textContent=fmt(rate);$('clickPower').textContent='+'+fmt(clickValue())+' carrots per click';renderShop();renderUpgrades();renderAchievements();renderStats()}
+function renderShop(){$('shop').innerHTML=buildings.map(b=>{const c=cost(b),n=count(b.id);return '<article class="shop-item"><div><h3>'+b.icon+' '+b.name+' <span class="small">×'+n+'</span></h3><p>'+b.desc+' · '+fmt(b.cps*s.prodMult)+' carrots/sec each</p><span class="price">'+fmt(c)+' 🥕</span></div><button class="buy" data-buy="'+b.id+'" '+(s.carrots<c?'disabled':'')+'>Buy</button></article>'}).join('')}
+function renderUpgrades(){$('upgrades').innerHTML=upgrades.map(u=>{const got=!!s.bought[u.id];return '<article class="upgrade"><strong>'+u.name+'</strong><p>'+u.desc+'</p><span class="price">'+(got?'Purchased':fmt(u.cost)+' 🥕')+'</span><button class="buy" data-upgrade="'+u.id+'" '+(got||s.carrots<u.cost?'disabled':'')+'>'+(got?'Owned':'Buy upgrade')+'</button></article>'}).join('')}
+function renderAchievements(){$('achievementCount').textContent=s.achievements.length+' / '+achievements.length+' unlocked';$('achievements').innerHTML=achievements.map(([id,g,n,d])=>'<article class="achievement '+(s.achievements.includes(id)?'':'locked')+'"><strong>'+(s.achievements.includes(id)?'🏆':'🔒')+' '+n+'</strong><p>'+d+'</p></article>').join('')}
+function renderStats(){$('stats').innerHTML=[['Total carrots earned',fmt(s.total)],['Carrots per second',fmt(cps())],['Total clicks',fmt(s.clicks)],['Buildings owned',fmt(owned())],['Click power',fmt(clickValue())],['Achievements',s.achievements.length+' / '+achievements.length]].map(([a,b])=>'<div class="statbox"><span>'+a+'</span><strong>'+b+'</strong></div>').join('')}
+function earn(n){s.carrots+=n;s.total+=n;s.totalEarned+=n;checkAchievements()}
+$('clickRabbit').addEventListener('click',e=>{const n=clickValue();earn(n);s.clicks++;const f=document.createElement('span');f.className='float';f.textContent='+'+fmt(n)+' 🥕';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),850);render()});
+$('shop').addEventListener('click',e=>{const b=buildings.find(x=>x.id===e.target.dataset.buy);if(!b)return;const c=cost(b);if(s.carrots<c)return;s.carrots-=c;s.buildings[b.id]=count(b.id)+1;render();save()});
+$('upgrades').addEventListener('click',e=>{const u=upgrades.find(x=>x.id===e.target.dataset.upgrade);if(!u||s.bought[u.id]||s.carrots<u.cost)return;s.carrots-=u.cost;s.bought[u.id]=true;u.apply(s);render();save();msg('Upgrade unlocked: '+u.name+'!')});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['shop','upgrades','achievements','stats'].forEach(t=>$(t+'Tab').hidden=t!==b.dataset.tab)}));
+$('saveBtn').onclick=()=>{save();msg('Game saved!')};$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='slungus-clicker-save.json';a.click();URL.revokeObjectURL(a.href)};
+$('resetBtn').onclick=()=>{if(confirm('Reset all Slungus Clicker progress? Export your save first if you want a backup.')){s=defaults();save();render();msg('Fresh burrow. Good luck!')}};
+load();render();let last=Date.now();setInterval(()=>{const now=Date.now(),dt=Math.min(2,(now-last)/1000);last=now;const n=cps()*dt;if(n>0)earn(n);render();},1000);setInterval(save,10000);window.addEventListener('beforeunload',save);
+})();
+</script>
+</body></html>
