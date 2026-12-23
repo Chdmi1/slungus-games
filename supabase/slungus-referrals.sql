@@ -22,7 +22,7 @@ create table if not exists public.slungus_referral_rewards (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   referral_id uuid not null references public.slungus_referrals(id) on delete cascade,
-  reward_type text not null check (reward_type in ('vip_7_days','skin','mudwater_cash','polydash_cosmetic')),
+  reward_type text not null check (reward_type in ('vip_3_days','vip_7_days','skin','mudwater_cash','polydash_cosmetic')),
   created_at timestamptz not null default now(),
   unique(user_id, referral_id, reward_type)
 );
@@ -64,10 +64,10 @@ declare code text; referrer uuid; new_ref uuid; begin
   values(referrer,new.id) on conflict(referred_id) do nothing returning id into new_ref;
   if new_ref is null then return new; end if;
   insert into public.slungus_referral_rewards(user_id,referral_id,reward_type) values
-    (referrer,new_ref,'vip_7_days'),(referrer,new_ref,'skin'),
-    (new.id,new_ref,'vip_7_days'),(new.id,new_ref,'mudwater_cash'),
+    (referrer,new_ref,'vip_3_days'),(referrer,new_ref,'skin'),
+    (new.id,new_ref,'vip_3_days'),(new.id,new_ref,'mudwater_cash'),
     (new.id,new_ref,'polydash_cosmetic');
-  update public.profiles set vip_until=greatest(coalesce(vip_until,now()),now())+interval '7 days'
+  update public.profiles set vip_until=greatest(coalesce(vip_until,now()),now())+interval '3 days'
   where id in (referrer,new.id);
   return new;
 end; $$;
