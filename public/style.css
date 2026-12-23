@@ -601,3 +601,8 @@ body *{background-color:var(--bg);color:var(--text);border-color:var(--line)}
   .slungus-intro{display:none}
   .slungus-intro img{animation:none}
 }
+
+
+/* Temporary Slungus-logo placeholders for every game icon. */
+.game-cover { object-fit: contain; padding: 18px; }
+.game-art-mark { display: block; position: absolute; top: 50%; left: 50%; width: 76px; height: 106px; object-fit: contain; transform: translate(-50%, -50%); }
