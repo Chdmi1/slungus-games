@@ -8,6 +8,7 @@
   const authPanel=$('[data-auth-panel]'),profilePanel=$('[data-profile]'),guestPanel=$('[data-guest-panel]'),nav=$('[data-auth-nav]');
   const client=window.supabase?.createClient(SUPABASE_URL,KEY);
   let currentName='';
+  function publishVIP(until){const vip=!!until&&new Date(until).getTime()>Date.now();window.dispatchEvent(new CustomEvent('slungus-account-status',{detail:{vip,vipUntil:until||null}}));}
   const msg=(s,t)=>{const e=$(s);if(e)e.textContent=t||''};
   function guestName(){let n=localStorage.getItem(GUEST_ID);if(!/^guest\d{9}$/.test(n||'')){n='guest'+Math.floor(100000000+Math.random()*900000000);localStorage.setItem(GUEST_ID,n)}return n}
   function view(v){document.querySelectorAll('[data-auth-form]').forEach(f=>f.hidden=f.dataset.authForm!==v);document.querySelectorAll('[data-select-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.selectView===v)));msg('[data-auth-message]','')}
@@ -22,8 +23,8 @@
     if(profilePanel){const u=$('[data-profile-username]');if(u)u.textContent=name}
     if(nav){nav.replaceChildren();if(name){const s=document.createElement('span');s.className='nav-greeting';s.textContent='Hey, '+name;const b=document.createElement('button');b.type='button';b.className='nav-link nav-button';b.dataset.logout='';b.textContent=guest?'Switch account':'Log out';nav.append(s,b)}else{const l=document.createElement('a');l.className='button button-small button-primary';l.href='#account-area';l.textContent='Log in';nav.append(l)}}
   }
-  async function getProfile(user){const {data,error}=await client.from('profiles').select('username').eq('id',user.id).single();if(error)throw error;return data.username}
-  async function refresh(){if(!client){msg('[data-auth-message]','Account service unavailable. Please reload.');return}const {data:{session}}=await client.auth.getSession();if(session){try{render(await getProfile(session.user))}catch(e){render(session.user.email||'Player')}}else{const n=localStorage.getItem(CURRENT);if(n&&n.startsWith('guest'))render(n,true);else render('')}}
+  async function getProfile(user){const {data,error}=await client.from('profiles').select('username,vip_until').eq('id',user.id).single();if(error)throw error;publishVIP(data.vip_until);return data.username}
+  async function refresh(){if(!client){msg('[data-auth-message]','Account service unavailable. Please reload.');return}const {data:{session}}=await client.auth.getSession();if(session){try{render(await getProfile(session.user))}catch(e){render(session.user.email||'Player')}}else{publishVIP(null);const n=localStorage.getItem(CURRENT);if(n&&n.startsWith('guest'))render(n,true);else render('')}}
   document.querySelectorAll('[data-select-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.selectView)));
   document.querySelectorAll('[data-auth-form]').forEach(form=>{form.noValidate=true;form.addEventListener('submit',async e=>{
     e.preventDefault();if(!client){msg('[data-auth-message]','Account service unavailable.');return}
@@ -107,15 +108,20 @@
     const panel=$('[data-referral-panel]');
     if(!panel||!client)return;
     const {data:{user}}=await client.auth.getUser();
-    if(!user)return;
+    if(!user){publishVIP(null);return}
     const {data:profile,error}=await client.from('profiles').select('referral_code,vip_until').eq('id',user.id).single();
     if(error||!profile?.referral_code)return;
+    publishVIP(profile.vip_until);
     panel.hidden=false;
     const field=$('[data-referral-link]');
     if(field)field.value=location.origin+'/?ref='+encodeURIComponent(profile.referral_code);
     const {count}=await client.from('slungus_referrals').select('id',{count:'exact',head:true}).eq('referrer_id',user.id);
+    const total=count||0;
+    const rank=total>=25?'Legend':total>=10?'Elite':total>=5?'Gold':total>=1?'Rising':'Newcomer';
+    const rankEl=document.querySelector('[data-slungus-rank]');if(rankEl)rankEl.textContent='Rank: '+rank;
+    const vipEl=document.querySelector('[data-vip-status]');if(vipEl)vipEl.textContent=profile.vip_until&&new Date(profile.vip_until)>new Date()?'VIP until '+new Date(profile.vip_until).toLocaleDateString():'No active VIP';
     const countEl=$('[data-referral-count]');
-    if(countEl)countEl.textContent=(count||0)+' successful invite'+((count||0)===1?'':'s');
+    if(countEl)countEl.textContent=total+' successful invite'+(total===1?'':'s');
     const {data:rewards}=await client.from('slungus_referral_rewards').select('reward_type,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
     const owned=$('[data-referral-owned]');
     if(owned){
@@ -123,7 +129,7 @@
       if(rewards?.length){
         const h=document.createElement('strong');h.textContent='Your unlocked rewards';owned.append(h);
         const ul=document.createElement('ul');
-        for(const reward of rewards){const li=document.createElement('li');li.textContent=({vip_7_days:'VIP — 7 days ad-free',skin:'Exclusive Slungus skin',mudwater_cash:'Mudwater cash reward',polydash_cosmetic:'PolyDash cosmetic'}[reward.reward_type]||'Referral reward');ul.append(li)}
+        for(const reward of rewards){const li=document.createElement('li');li.textContent=({vip_3_days:'VIP — 3 days ad-free',vip_7_days:'VIP — 7 days ad-free',skin:'Exclusive Slungus skin',mudwater_cash:'Mudwater cash reward',polydash_cosmetic:'PolyDash cosmetic'}[reward.reward_type]||'Referral reward');ul.append(li)}
         owned.append(ul);
       }else owned.textContent='Your rewards will appear here after a friend verifies their email.';
     }
