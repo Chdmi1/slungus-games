@@ -1,0 +1,17 @@
+{
+  "name": "slungus-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Slungus browser proxy service",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  }
+}
