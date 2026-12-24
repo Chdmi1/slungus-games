@@ -9,7 +9,7 @@ import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const controllerPath = dirname(require.resolve("@mercuryworkshop/scramjet-controller/dist/controller.api.js"));
+const controllerPath = dirname(require.resolve("@mercuryworkshop/scramjet-controller"));
 const libcurlPath = dirname(require.resolve("@mercuryworkshop/libcurl-transport"));
 const utilsPath = dirname(require.resolve("@mercuryworkshop/scramjet-utils"));
 const app = express();
