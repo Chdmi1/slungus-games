@@ -1,10 +1,6 @@
 # Slungus Proxy
 
-Separate Render service intended for `proxy.slungus.net`.
-
-## Current status
-
-This commit adds the isolated Node/Express service, health endpoint, and branded interface preview. **It is not yet a working browsing proxy**: the Scramjet controller, service-worker assets, and Wisp transport still need to be integrated and tested before enabling navigation.
+Separate Render web service for `proxy.slungus.net`, powered by Scramjet and a self-hosted Wisp transport.
 
 ## Render settings
 
@@ -14,4 +10,11 @@ This commit adds the isolated Node/Express service, health endpoint, and branded
 - Start Command: `npm start`
 - Health Check Path: `/health`
 
-Do not add credentials or API keys to this repository.
+A separate service entry has been added to the existing root `render.yaml`; the existing Slungus service configuration is preserved.
+
+## Notes
+
+- The service needs HTTPS and WebSocket upgrades.
+- Many ordinary websites should work, but some sites block proxy traffic or require DRM that cannot be relayed.
+- Render Free services sleep when idle and have resource/bandwidth limits; they are not suitable for guaranteed continuous video streaming.
+- Do not add API keys, passwords, or other secrets to this repository.
