@@ -1,11 +1,11 @@
 import express from "express";
 import http from "node:http";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { createProxyServer } from "http-proxy";
+import proxyModule from "http-proxy";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+const { createProxyServer } = proxyModule;
 const app = express();
 const server = http.createServer(app);
 const proxy = createProxyServer({ target: "http://127.0.0.1:6080", ws: true, changeOrigin: true });
@@ -48,7 +48,7 @@ app.post("/api/logout", (_req, res) => {
   res.setHeader("Set-Cookie", "slungus_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0");
   res.json({ ok: true });
 });
-app.get("/", async (req, res) => {
+app.get("/", (req, res) => {
   if (!authorized(req)) return res.sendFile(join(root, "public", "login.html"));
   res.sendFile(join(root, "public", "index.html"));
 });
