@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slungus Cloud Browser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101510;color:#f4f7f1;font:16px system-ui,sans-serif}
+main{width:min(92vw,420px);padding:32px;border:1px solid #344438;border-radius:18px;background:#19221b;box-shadow:0 18px 60px #0008}
+.brand{font-weight:900;letter-spacing:.12em;color:#ff9c35;font-size:25px}p{color:#b8c4b8;line-height:1.5}input,button{width:100%;padding:14px;border-radius:10px;font:inherit}input{margin:12px 0;background:#0d130e;border:1px solid #465447;color:white}button{border:0;background:#ff9c35;color:#17130d;font-weight:800;cursor:pointer}#error{color:#ff9b87;min-height:1.4em;font-size:14px}
+</style></head>
+<body><main><div class="brand">SLUNGUS.</div><h1>Cloud Browser</h1><p>Enter the access password to open your remote browser.</p>
+<form id="login"><input id="password" type="password" placeholder="Access password" autocomplete="current-password" required><button>OPEN BROWSER ↗</button></form><div id="error"></div></main>
+<script>
+document.getElementById("login").addEventListener("submit",async e=>{e.preventDefault();const error=document.getElementById("error");error.textContent="Signing in…";try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});if(!r.ok)throw new Error("Incorrect password");location.href="/"}catch(x){error.textContent=x.message}});
+</script></body></html>
