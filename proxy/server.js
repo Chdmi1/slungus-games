@@ -25,13 +25,13 @@ app.use((req,res,next)=>{
   next();
 });
 app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}));
-app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.1"}));
+app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.2"}));
 app.use("/scramjet/",express.static(scramjetPath,{fallthrough:false}));
 app.use("/controller/",express.static(controllerPath,{fallthrough:false}));
 app.use("/utils/",express.static(utilsPath,{fallthrough:false}));
 app.use("/libcurl/",express.static(libcurlPath,{fallthrough:false}));
 app.use(express.static(join(__dirname,"public"),{extensions:["html"],maxAge:"1h"}));
-app.use((_req,res)=>res.sendFile(join(__dirname,"public","index.html")));
+app.use((_req,res)=>res.status(404).type("text").send("Not found"));
 server.on("upgrade",(req,socket,head)=>{
   const pathname=new URL(req.url||"/","http://localhost").pathname;
   if(pathname==="/wisp/") { req.url=pathname; wisp.routeRequest(req,socket,head); }
