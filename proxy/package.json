@@ -1,6 +1,6 @@
 {
   "name": "slungus-proxy",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Slungus browser proxy powered by Scramjet",
@@ -14,6 +14,7 @@
     "@mercuryworkshop/scramjet": "2.0.67-alpha.2",
     "@mercuryworkshop/scramjet-controller": "0.0.14",
     "@mercuryworkshop/libcurl-transport": "^2.0.5",
+    "@mercuryworkshop/epoxy-transport": "^3.0.2",
     "@mercuryworkshop/wisp-js": "^0.4.1",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
