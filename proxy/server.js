@@ -29,7 +29,7 @@ app.use("/scramjet/",express.static(scramjetPath,{fallthrough:false}));
 app.use("/controller/",express.static(controllerPath,{fallthrough:false}));
 app.use("/libcurl/",express.static(libcurlPath,{fallthrough:false}));
 app.use(express.static(join(__dirname,"public"),{extensions:["html"],maxAge:"1h"}));
-app.get("*",(_req,res)=>res.sendFile(join(__dirname,"public","index.html")));
+app.use((_req,res)=>res.sendFile(join(__dirname,"public","index.html")));
 server.on("upgrade",(req,socket,head)=>{
   const pathname=new URL(req.url||"/","http://localhost").pathname;
   if(pathname==="/wisp/") wisp.routeRequest(req,socket,head);
