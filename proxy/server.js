@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const controllerPath = dirname(require.resolve("@mercuryworkshop/scramjet-controller"));
 const libcurlPath = dirname(require.resolve("@mercuryworkshop/libcurl-transport"));
+const epoxyPath = dirname(require.resolve("@mercuryworkshop/epoxy-transport"));
 const utilsPath = dirname(require.resolve("@mercuryworkshop/scramjet-utils"));
 const app = express();
 const server = http.createServer(app);
@@ -21,15 +22,16 @@ app.use((req,res,next)=>{
   res.setHeader("Cross-Origin-Opener-Policy","same-origin");
   res.setHeader("Cross-Origin-Embedder-Policy","require-corp");
   res.setHeader("Cross-Origin-Resource-Policy","same-origin");
-  if(req.path==="/sw.js") res.setHeader("Cache-Control","no-cache");
+  if(req.path==="/sw.js" || req.path==="/app.js" || req.path==="/") res.setHeader("Cache-Control","no-cache");
   next();
 });
 app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}));
-app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.2"}));
+app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.3"}));
 app.use("/scramjet/",express.static(scramjetPath,{fallthrough:false}));
 app.use("/controller/",express.static(controllerPath,{fallthrough:false}));
 app.use("/utils/",express.static(utilsPath,{fallthrough:false}));
 app.use("/libcurl/",express.static(libcurlPath,{fallthrough:false}));
+app.use("/epoxy/",express.static(epoxyPath,{fallthrough:false}));
 app.use(express.static(join(__dirname,"public"),{extensions:["html"],maxAge:"1h"}));
 app.use((_req,res)=>res.status(404).type("text").send("Not found"));
 server.on("upgrade",(req,socket,head)=>{
