@@ -1,0 +1,51 @@
+const input=document.getElementById("address");
+const form=document.getElementById("searchForm");
+const statusEl=document.getElementById("status");
+const frameHost=document.getElementById("browserHost");
+let controller,frame;
+function status(message,good=false){statusEl.textContent=message;statusEl.dataset.good=String(good);}
+function normalize(value){
+ value=value.trim(); if(!value)return "";
+ if(/^[a-z][a-z0-9+.-]*:\/\//i.test(value))return value;
+ if(value.includes(".")&&!/\s/.test(value))return "https://"+value;
+ return "https://www.google.com/search?q="+encodeURIComponent(value);
+}
+async function waitForSW(registration){
+ if(navigator.serviceWorker.controller)return navigator.serviceWorker.controller;
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error("Service worker did not take control. Reload and try again.")),12000);
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(timer);resolve(navigator.serviceWorker.controller);},{once:true});
+ });
+}
+async function init(){
+ status("Starting secure browser engine…");
+ const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+ await navigator.serviceWorker.ready;
+ const sw=await waitForSW(registration);
+ const {default:LibcurlClient}=await import("/libcurl/index.mjs");
+ const transport=new LibcurlClient({wisp:(location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/wisp/"});
+ await transport.init();
+ controller=new window.$scramjetController.Controller({serviceworker:sw,transport,config:{
+  prefix:"/~/sj/",scramjetPath:"/scramjet/scramjet.js",
+  injectPath:"/controller/controller.inject.js",wasmPath:"/scramjet/scramjet.wasm"
+ }});
+ await controller.wait();
+ frame=controller.createFrame();
+ frame.element.id="proxyFrame";
+ frame.element.allow="fullscreen; autoplay; encrypted-media; picture-in-picture";
+ frame.element.referrerPolicy="no-referrer";
+ frameHost.replaceChildren(frame.element);
+ status("Proxy engine ready",true);
+}
+async function navigate(value){
+ const url=normalize(value);if(!url)return;input.value=url;
+ try{if(!controller)await init();frame.go(url);status("Loading "+new URL(url).hostname,true);}
+ catch(error){console.error(error);status(error.message||"Could not start proxy");}
+}
+form.addEventListener("submit",e=>{e.preventDefault();navigate(input.value);});
+document.querySelectorAll("[data-url]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.url)));
+document.getElementById("back").addEventListener("click",()=>frame?.back());
+document.getElementById("forward").addEventListener("click",()=>frame?.forward());
+document.getElementById("reload").addEventListener("click",()=>frame?.reload());
+document.getElementById("home").addEventListener("click",()=>{frameHost.replaceChildren();frame=null;input.value="";status("Ready");});
+init().catch(error=>{console.error(error);status("Engine startup failed: "+(error.message||"unknown error"));});
