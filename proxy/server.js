@@ -17,6 +17,12 @@ const app = express();
 const server = http.createServer(app);
 const port = Number(process.env.PORT || 10000);
 
+// Use direct DNS queries instead of the container's OS getaddrinfo resolver.
+// This avoids intermittent ENOTFOUND failures for hosts such as googlevideo.com.
+wisp.options.dns_method = "resolve";
+wisp.options.dns_servers = ["1.1.1.1", "1.0.0.1"];
+wisp.options.dns_result_order = "ipv4first";
+
 app.disable("x-powered-by");
 app.use((req,res,next)=>{
   res.setHeader("Cross-Origin-Opener-Policy","same-origin");
@@ -26,7 +32,7 @@ app.use((req,res,next)=>{
   next();
 });
 app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}));
-app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.3"}));
+app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.4"}));
 app.use("/scramjet/",express.static(scramjetPath,{fallthrough:false}));
 app.use("/controller/",express.static(controllerPath,{fallthrough:false}));
 app.use("/utils/",express.static(utilsPath,{fallthrough:false}));
