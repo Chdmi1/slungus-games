@@ -30,6 +30,8 @@ async function init(){
   injectPath:"/controller/controller.inject.js",wasmPath:"/scramjet/scramjet.wasm"
  }});
  await controller.wait();
+ // Keep the Scramjet service worker alive so its frame routing table is not lost.
+ setInterval(()=>navigator.serviceWorker.controller?.postMessage("keepalive"),15000);
  frame=controller.createFrame();
  frame.element.id="proxyFrame";
  frame.element.allow="fullscreen; autoplay; encrypted-media; picture-in-picture";
