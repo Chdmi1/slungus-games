@@ -15,3 +15,12 @@ services:
         value: /var/data/slungus.sqlite
       - key: SESSION_SECRET
         generateValue: true
+  - type: web
+    name: slungus-proxy
+    runtime: node
+    plan: free
+    rootDir: proxy
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
