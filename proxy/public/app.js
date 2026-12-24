@@ -2,6 +2,7 @@ const input=document.getElementById("address");
 const form=document.getElementById("searchForm");
 const statusEl=document.getElementById("status");
 const frameHost=document.getElementById("browserHost");
+const transportMode=new URLSearchParams(location.search).get("transport")==="libcurl"?"libcurl":"epoxy";
 let controller,frame;
 function status(message,good=false){statusEl.textContent=message;statusEl.dataset.good=String(good);}
 function normalize(value){
@@ -18,26 +19,32 @@ async function waitForSW(registration){
  });
 }
 async function init(){
- status("Starting secure browser engine…");
+ status("Starting secure browser engine ("+transportMode+")…");
  const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
  await navigator.serviceWorker.ready;
  const sw=await waitForSW(registration);
- const {default:LibcurlClient}=await import("/libcurl/index.mjs");
- const transport=new LibcurlClient({wisp:(location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/wisp/"});
- await transport.init();
+ const wisp=(location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/wisp/";
+ let transport;
+ if(transportMode==="epoxy"){
+  const {EpoxyClient}=await import("/epoxy/index.mjs");
+  transport=new EpoxyClient({wisp});
+ }else{
+  const {default:LibcurlClient}=await import("/libcurl/index.mjs");
+  transport=new LibcurlClient({wisp});
+ }
+ if(typeof transport.init==="function") await transport.init();
  controller=new window.$scramjetController.Controller({serviceworker:sw,transport,config:{
   prefix:"/~/sj/",scramjetPath:"/scramjet/scramjet.js",
   injectPath:"/controller/controller.inject.js",wasmPath:"/scramjet/scramjet.wasm"
  }});
  await controller.wait();
- // Keep the Scramjet service worker alive so its frame routing table is not lost.
  setInterval(()=>navigator.serviceWorker.controller?.postMessage("keepalive"),15000);
  frame=controller.createFrame();
  frame.element.id="proxyFrame";
  frame.element.allow="fullscreen; autoplay; encrypted-media; picture-in-picture";
  frame.element.referrerPolicy="no-referrer";
  frameHost.replaceChildren(frame.element);
- status("Proxy engine ready",true);
+ status("Proxy ready • "+transportMode.toUpperCase()+" transport",true);
 }
 async function navigate(value){
  const url=normalize(value);if(!url)return;input.value=url;
