@@ -588,11 +588,15 @@ function onGate(g, tc) {
   }
   if (g.label === 'FINISH') {
     S.state = 'finished'; S.finalT = tc;
-    submitPolyDash(tc).then(result => {
-      if (!result.ok) msg('FINISH  ' + fmt(tc) + '\\n' + result.message + '\\nT to try again', 0);
-      else if (result.improved) msg('FINISH  ' + fmt(tc) + '\\nGLOBAL LEADERBOARD UPDATED!\\nT to try again', 0);
-      else msg('FINISH  ' + fmt(tc) + '\\nYour global record is still faster.\\nT to try again', 0);
-    });
+    if (leaderboardEligible) {
+      submitPolyDash(tc).then(result => {
+        if (!result.ok) msg('FINISH  ' + fmt(tc) + '\\n' + result.message + '\\nT to try again', 0);
+        else if (result.improved) msg('FINISH  ' + fmt(tc) + '\\nGLOBAL LEADERBOARD UPDATED!\\nT to try again', 0);
+        else msg('FINISH  ' + fmt(tc) + '\\nYour global record is still faster.\\nT to try again', 0);
+      });
+    } else {
+      msg('TEST TRACK COMPLETE  ' + fmt(tc) + '\\nPractice run — not submitted to the global leaderboard.\\nT to try again', 0);
+    }
     const best = !pb || tc < pb.t;
     if (best) {
       // close the recording with a frame at/after the finish time, then save it alongside the PB
@@ -671,6 +675,7 @@ addEventListener('resize', resize); resize();
 const CELL = 40, LV = 4, GRID = 10, MAXLV = 8;            // cell size (m), level height (m), grid half-extent, max level
 const BLOCKS = ['Straight', 'Turn 90°', 'Ramp', 'Boost Pad', 'Checkpoint', 'Start/Finish'];
 let mode = 'race';
+let leaderboardEligible = true; // Editor test tracks are practice runs, never global leaderboard runs.
 
 const padTex = (() => {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 192;
@@ -735,10 +740,12 @@ const hash = s => { let h = 5381; for (const ch of s) h = (h * 33 ^ ch.charCodeA
 
 /* ---- Loading tracks into the race ---- */
 function loadCustom() {
+  leaderboardEligible = false;
   clearTrack(); tgt = trackGroup; buildBlocks(blocks, true);
   PB_KEY = 'polydash.pb.c.' + hash(encode(blocks)); pb = loadPB(); makeRows(); restart();
 }
 function loadDefault() {
+  leaderboardEligible = true;
   clearTrack(); tgt = trackGroup; buildDefault();
   PB_KEY = 'polydash.pb.v1'; pb = loadPB(); makeRows(); restart();
 }
