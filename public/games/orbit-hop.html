@@ -27,7 +27,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 <body>
 <canvas id="c"></canvas>
 <div id="rhythmTag">RHYTHM MODE <b>• DESTROYER</b></div>
-<div id="versionTag">v1.1.0</div>
+<div id="versionTag">v1.1.1</div>
 <button id="mute" aria-label="Toggle sound">&#128266;</button>
 <script>
 (()=>{
@@ -91,8 +91,8 @@ const MUSIC={
   start(){
     if(this.started)return;
     this.started=true;
-    this.audio=new Audio('../assets/audio/Destroyer%20-%20Embark%20Studios%2C%20Sailor%20%26%20I.m4a');
-    this.audio.preload='auto';this.audio.loop=true;this.audio.volume=SFX.on ? 0.65 : 0;
+    this.audio=new Audio('/assets/audio/Destroyer%20-%20Embark%20Studios%2C%20Sailor%20%26%20I.m4a');
+    this.audio.preload='auto';this.audio.loop=true;this.audio.volume=0.8;
     const p=this.audio.play();if(p&&p.catch)p.catch(()=>{this.started=false;});
   },
   grade(){
@@ -103,7 +103,7 @@ const MUSIC={
     else if(dist<=.17){this.feedback='GOOD';this.good++;this.combo++;}
     else{this.feedback='MISS';this.miss++;this.combo=0;}
   },
-  setMuted(muted){if(this.audio)this.audio.volume=muted?0:.65;}
+  setMuted(muted){if(this.audio)this.audio.volume=muted?0:0.8;}
 };
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 
@@ -417,7 +417,7 @@ window.addEventListener('keydown',e=>{
   else if(e.code==='KeyM')toggleMute();
 });
 function syncMute(){$('mute').innerHTML=SFX.on?'&#128266;':'&#128263;';}
-function toggleMute(){SFX.on=!SFX.on;store.set('orbit.mute',SFX.on?'0':'1');MUSIC.setMuted(!SFX.on);if(SFX.on){SFX.unlock();SFX.click();}syncMute();}
+function toggleMute(){SFX.on=!SFX.on;store.set('orbit.mute',SFX.on?'0':'1');if(SFX.on){SFX.unlock();SFX.click();}syncMute();}
 $('mute').addEventListener('click',e=>{e.stopPropagation();toggleMute();e.currentTarget.blur();});
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,150));
