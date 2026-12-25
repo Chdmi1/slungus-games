@@ -92,7 +92,7 @@ const MUSIC={
     if(this.started)return;
     this.started=true;
     this.audio=new Audio('../assets/audio/Destroyer%20-%20Embark%20Studios%2C%20Sailor%20%26%20I.m4a');
-    this.audio.preload='auto';this.audio.loop=true;this.audio.volume=SFX.on?.65:0;
+    this.audio.preload='auto';this.audio.loop=true;this.audio.volume=SFX.on ? 0.65 : 0;
     const p=this.audio.play();if(p&&p.catch)p.catch(()=>{this.started=false;});
   },
   grade(){
