@@ -1,30 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
-<defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#17132b"/><stop offset=".55" stop-color="#100e15"/><stop offset="1" stop-color="#071e2b"/></linearGradient>
- <linearGradient id="accent" x2="1"><stop stop-color="#ff6500"/><stop offset="1" stop-color="#f1df22"/></linearGradient>
- <linearGradient id="shade" y2="1"><stop stop-color="#100e15" stop-opacity="0"/><stop offset="1" stop-color="#100e15" stop-opacity=".88"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
- <clipPath id="c1"><rect x="54" y="190" width="530" height="340" rx="24"/></clipPath>
- <clipPath id="c2"><rect x="610" y="190" width="250" height="160" rx="18"/></clipPath>
- <clipPath id="c3"><rect x="880" y="190" width="266" height="160" rx="18"/></clipPath>
- <clipPath id="c4"><rect x="610" y="370" width="250" height="160" rx="18"/></clipPath>
- <clipPath id="c5"><rect x="880" y="370" width="266" height="160" rx="18"/></clipPath>
-</defs>
-<rect width="1200" height="630" fill="url(#bg)"/>
-<circle cx="1050" cy="70" r="230" fill="#ff6500" opacity=".12" filter="url(#shadow)"/>
-<circle cx="170" cy="560" r="220" fill="#00d50e" opacity=".08" filter="url(#shadow)"/>
-<path d="M0 0H1200V10H0Z" fill="url(#accent)"/>
-<text x="58" y="82" fill="#f1df22" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="7">THE COMMUNITY ARCADE</text>
-<text x="54" y="158" fill="#fff" font-family="Arial,sans-serif" font-size="76" font-weight="900" letter-spacing="-3">SLUNGUS</text>
-<text x="505" y="151" fill="#c9c5d3" font-family="Arial,sans-serif" font-size="25" font-weight="600">PLAY FREE. PLAY MORE.</text>
-<g clip-path="url(#c1)"><image x="54" y="190" width="530" height="340" xlink:href="https://slungus.net/covers/polydash.svg" preserveAspectRatio="xMidYMid slice"/><rect x="54" y="190" width="530" height="340" fill="url(#shade)"/></g>
-<g clip-path="url(#c2)"><image x="610" y="190" width="250" height="160" xlink:href="https://slungus.net/covers/mudwater.svg" preserveAspectRatio="xMidYMid slice"/><rect x="610" y="190" width="250" height="160" fill="url(#shade)"/></g>
-<g clip-path="url(#c3)"><image x="880" y="190" width="266" height="160" xlink:href="https://slungus.net/covers/tidecore.svg" preserveAspectRatio="xMidYMid slice"/><rect x="880" y="190" width="266" height="160" fill="url(#shade)"/></g>
-<g clip-path="url(#c4)"><image x="610" y="370" width="250" height="160" xlink:href="https://slungus.net/covers/neon-drift.svg" preserveAspectRatio="xMidYMid slice"/><rect x="610" y="370" width="250" height="160" fill="url(#shade)"/></g>
-<g clip-path="url(#c5)"><image x="880" y="370" width="266" height="160" xlink:href="https://slungus.net/covers/one-more-slice.svg" preserveAspectRatio="xMidYMid slice"/><rect x="880" y="370" width="266" height="160" fill="url(#shade)"/></g>
-<g fill="#fff" font-family="Arial,sans-serif" font-weight="800"><text x="82" y="485" font-size="39">RACE. FISH. EXPLORE.</text><text x="82" y="520" font-size="18" fill="#f1df22" letter-spacing="3">YOUR NEXT GAME STARTS HERE</text></g>
-<g fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="2"><text x="628" y="326">MUDWATER</text><text x="898" y="326">TIDECORE</text><text x="628" y="506">NEON DRIFT</text><text x="898" y="506">ONE MORE SLICE</text></g>
-<g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"><rect x="54" y="190" width="530" height="340" rx="24"/><rect x="610" y="190" width="250" height="160" rx="18"/><rect x="880" y="190" width="266" height="160" rx="18"/><rect x="610" y="370" width="250" height="160" rx="18"/><rect x="880" y="370" width="266" height="160" rx="18"/></g>
-<text x="58" y="590" fill="#a9a5b5" font-family="Arial,sans-serif" font-size="18">slungus.net</text>
-<text x="1145" y="590" text-anchor="end" fill="#a9a5b5" font-family="Arial,sans-serif" font-size="16">FREE ONLINE BROWSER GAMES</text>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#17132b"/><stop offset="1" stop-color="#071e2b"/></linearGradient><radialGradient id="glow"><stop stop-color="#ff6500" stop-opacity=".22"/><stop offset="1" stop-color="#ff6500" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/><circle cx="600" cy="315" r="460" fill="url(#glow)"/>
+<image x="130" y="115" width="940" height="400" xlink:href="https://slungus.net/slungus-wordmark.webp" preserveAspectRatio="xMidYMid meet"/>
 </svg>
