@@ -447,10 +447,6 @@ html, body, body *, body *::before, body *::after {
   background: rgba(102,228,220,.12);
   color: var(--cyan);
 }
-body.streamer-mode [aria-label="Sponsored"],
-body.streamer-mode a[href="https://ads.slungus.net/"] {
-  display: none !important;
-}
 @media (max-width: 600px) {
   .streamer-toggle { padding: 7px 8px; font-size: 10px; }
 }
@@ -553,7 +549,7 @@ body,body *{box-shadow:none!important;text-shadow:none!important;background-imag
 .site-header,.site-footer{background:var(--bg)!important;border-color:var(--line)!important}
 .brand{display:inline-flex;align-items:center}.brand-wordmark{display:block;width:154px;height:58px;object-fit:contain}.brand-small .brand-wordmark{width:128px;height:48px}
 .nav-link,.nav-button,.nav-greeting{color:var(--text)}.nav-link:hover,.nav-button:hover{color:var(--sl-orange)}
-.theme-toggle,.streamer-toggle{background:var(--panel);color:var(--text);border:1px solid var(--line)}.theme-toggle:hover{border-color:var(--sl-orange);color:var(--sl-orange)}
+.theme-toggle{background:var(--panel);color:var(--text);border:1px solid var(--line)}.theme-toggle:hover{border-color:var(--sl-orange);color:var(--sl-orange)}
 .hero{background:var(--bg);border-color:var(--line)}.hero-art{display:none!important}.hero h1 span,.eyebrow,.game-category{color:var(--sl-orange)}.pulse-dot{background:var(--sl-green)}
 .button-primary,.button-primary:hover{background:var(--sl-orange);color:var(--sl-black);border-color:var(--sl-orange)}.button-outline{background:var(--bg);color:var(--text);border-color:var(--sl-orange)}.button-outline:hover{background:var(--sl-orange-deep);color:var(--sl-white)}.button-quiet{background:var(--bg);color:var(--text);border-color:var(--line)}
 .game-card,.auth-card,.profile-card,.guest-card,.stat-card,.scores-card{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)}.game-card:hover{background:var(--panel)!important;border-color:var(--sl-orange)!important}
@@ -570,7 +566,7 @@ body *{background-color:var(--bg);color:var(--text);border-color:var(--line)}
 .brand-wordmark{background-color:transparent}.eyebrow,.game-category,.hero h1 span,.nav-link:hover,.nav-button:hover{color:var(--sl-orange)}
 .pulse-dot{background-color:var(--sl-green)}.button-primary,.button-primary:hover{background-color:var(--sl-orange);color:var(--sl-black)}
 .button-outline{background-color:var(--bg);color:var(--text);border-color:var(--sl-orange)}.button-outline:hover{background-color:var(--sl-orange-deep);color:var(--sl-white)}
-.button-quiet,.theme-toggle,.streamer-toggle{background-color:var(--bg);color:var(--text)}
+.button-quiet,.theme-toggle{background-color:var(--bg);color:var(--text)}
 .game-art,.art-tone-1,.art-tone-2,.art-tone-3{background-color:var(--sl-grey)}.category-filter[aria-pressed=true]{background-color:var(--sl-blue);color:var(--sl-white)}
 .warning-banner,.email-confirm-notice{background-color:var(--sl-yellow);color:var(--sl-black)}.slungus-banner-strip img{background-color:var(--sl-black)}
 
