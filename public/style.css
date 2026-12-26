@@ -430,30 +430,6 @@ html, body, body *, body *::before, body *::after {
 }
 
 
-/* Streamer / YouTube capture mode */
-.streamer-toggle {
-  flex: none;
-  padding: 8px 11px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: rgba(255,255,255,.04);
-  color: var(--text);
-  font: 600 11px var(--font-body);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.streamer-toggle[aria-pressed="true"] {
-  border-color: rgba(102,228,220,.55);
-  background: rgba(102,228,220,.12);
-  color: var(--cyan);
-}
-@media (max-width: 600px) {
-  .streamer-toggle { padding: 7px 8px; font-size: 10px; }
-}
-
-/* Streamer mode is controlled with the S + T shortcut. */
-#streamerToggle { display: none !important; }
-
 
 /* Slungus.net carrot identity — December 2026 */
 :root {
