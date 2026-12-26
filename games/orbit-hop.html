@@ -344,7 +344,7 @@ function drawHUD(){
       T('fling yourself from planet to planet',cw/2,ch*.27+56*ui,Math.min(cw*.045,19*ui),'#c9cdf5','center',INK);
     }
     ctx.globalAlpha=a;T('TAP TO LAUNCH',cw/2,ch*.82,Math.min(cw*.07,30*ui),'#ffffff','center',INK);ctx.globalAlpha=1;
-    if(showTitle)T('Release at the right moment. Dodge mines. Grab stars.',cw/2,ch*.82+36*ui,Math.min(cw*.04,15*ui),'#9aa0d8','center',INK);
+    if(showTitle)T('Launch between planets. Dodge mines. Grab stars.',cw/2,ch*.82+36*ui,Math.min(cw*.04,15*ui),'#9aa0d8','center',INK);
   }
   if(state==='dead'){
     const t=clamp((performance.now()-deadAt)/1000,0,1),k=easeOut(clamp((t-.25)/.4,0,1));
