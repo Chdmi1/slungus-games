@@ -27,16 +27,12 @@ html,body{margin:0;height:100%;background:#0b0b1a;overflow:hidden;overscroll-beh
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #mute{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.18);
   background:rgba(20,20,40,.7);color:#fff;font-size:20px;cursor:pointer;touch-action:manipulation;padding:0}
-#rhythmTag{position:fixed;top:14px;left:14px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;
-  background:rgba(12,12,30,.68);color:#dce5ff;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:1.2px;pointer-events:none}
-#rhythmTag b{color:#19e3ff}
 #versionTag{position:fixed;bottom:7px;left:8px;color:rgba(220,225,255,.42);font:10px system-ui,sans-serif;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="rhythmTag">RHYTHM MODE <b>• DESTROYER</b></div>
-<div id="versionTag">v1.1.1</div>
+<div id="versionTag">v1.1.2</div>
 <button id="mute" aria-label="Toggle sound">&#128266;</button>
 <script>
 (()=>{
@@ -94,25 +90,6 @@ const SFX={ctx:null,on:store.get('orbit.mute')!=='1',master:null,nbuf:null,
   star(){this.tone(1180,.1,'square',.07);this.tone(1570,.18,'square',.07,0,.07);},
   die(){this.noise(.6,.55,2800,70);this.tone(200,.7,'sawtooth',.2,40);},
   click(){this.tone(700,.06,'triangle',.12,1000);}
-};
-const MUSIC={
-  audio:null,started:false,bpm:123,beat:60/123,combo:0,perfect:0,good:0,miss:0,feedback:'',feedbackAt:0,
-  start(){
-    if(this.started)return;
-    this.started=true;
-    this.audio=new Audio('/assets/audio/Destroyer%20-%20Embark%20Studios%2C%20Sailor%20%26%20I.m4a');
-    this.audio.preload='auto';this.audio.loop=true;this.audio.volume=0.8;
-    const p=this.audio.play();if(p&&p.catch)p.catch(()=>{this.started=false;});
-  },
-  grade(){
-    if(!this.started||!this.audio)return;
-    const t=this.audio.currentTime||0,phase=t/this.beat,dist=Math.abs(phase-Math.round(phase))*this.beat;
-    this.feedbackAt=performance.now();
-    if(dist<=.085){this.feedback='PERFECT';this.perfect++;this.combo++;}
-    else if(dist<=.17){this.feedback='GOOD';this.good++;this.combo++;}
-    else{this.feedback='MISS';this.miss++;this.combo=0;}
-  },
-  setMuted(muted){if(this.audio)this.audio.volume=muted?0:0.8;}
 };
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 
@@ -212,8 +189,6 @@ function die(why){
 }
 function action(){
   SFX.unlock();
-  const isLaunch=state==='ready'||(state==='play'&&player.mode==='orbit');
-  if(isLaunch){MUSIC.start();MUSIC.grade();}
   if(state==='ready'){state='play';showTitle=false;launch();}
   else if(state==='play'){if(player.mode==='orbit')launch();}
   else if(state==='dead'){if(performance.now()-deadAt>380){reset();}}
@@ -380,20 +355,7 @@ function drawHUD(){
   const sp=1+.35*scorePop;
   ctx.save();ctx.translate(cw/2,56*ui);ctx.scale(sp,sp);T(String(score),0,0,72*ui,'#ffffff','center',INK);ctx.restore();
   T('BEST '+best,16*ui,26*ui,16*ui,'#9aa0d8','left',INK);
-  if(MUSIC.started&&MUSIC.audio){
-    const phase=((MUSIC.audio.currentTime||0)/MUSIC.beat)%1;
-    const pulse=Math.pow(1-phase,2);
-    const cx=cw/2,cy=ch-52*ui,rad=12*ui+14*ui*pulse;
-    ctx.save();ctx.globalAlpha=.28+.55*pulse;ctx.strokeStyle='#19e3ff';ctx.lineWidth=3*ui;
-    ctx.beginPath();ctx.arc(cx,cy,rad,0,TAU);ctx.stroke();ctx.restore();
-    T('PERFECT '+MUSIC.perfect+'   GOOD '+MUSIC.good+'   COMBO x'+MUSIC.combo,cw/2,ch-86*ui,Math.min(14*ui,cw*.025),'#b8c9ff','center',INK);
-    if(MUSIC.feedback&&performance.now()-MUSIC.feedbackAt<650){
-      const fc=MUSIC.feedback==='PERFECT'?'#7dff6b':MUSIC.feedback==='GOOD'?'#ffd23f':'#ff6688';
-      T(MUSIC.feedback,cw/2,ch*.69,Math.min(48*ui,cw*.09),fc,'center',INK);
-    }
-  }else{
-    T('TAP ON THE BEAT',cw/2,ch-42*ui,Math.min(15*ui,cw*.028),'#9ceeff','center',INK);
-  }
+  T('DODGE MINES  •  GRAB STARS',cw/2,ch-42*ui,Math.min(15*ui,cw*.028),'#9ceeff','center',INK);
   if(state==='ready'){
     const a=.6+.4*Math.sin(gt*5);
     if(showTitle){
@@ -401,7 +363,7 @@ function drawHUD(){
       T('fling yourself from planet to planet',cw/2,ch*.27+56*ui,Math.min(cw*.045,19*ui),'#c9cdf5','center',INK);
     }
     ctx.globalAlpha=a;T('TAP TO LAUNCH',cw/2,ch*.82,Math.min(cw*.07,30*ui),'#ffffff','center',INK);ctx.globalAlpha=1;
-    if(showTitle)T('Release at the right moment. Dodge mines. Grab stars.',cw/2,ch*.82+36*ui,Math.min(cw*.04,15*ui),'#9aa0d8','center',INK);
+    if(showTitle)T('Launch between planets. Dodge mines. Grab stars.',cw/2,ch*.82+36*ui,Math.min(cw*.04,15*ui),'#9aa0d8','center',INK);
   }
   if(state==='dead'){
     const t=clamp((performance.now()-deadAt)/1000,0,1),k=easeOut(clamp((t-.25)/.4,0,1));
