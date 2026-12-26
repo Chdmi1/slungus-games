@@ -68,3 +68,11 @@ main {max-width:1080px;padding:0 8px}
 a {color:inherit}
 @media(max-width:900px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:20px}.hero-art{height:260px}.snack-hero-card{height:240px}}
 @media(max-width:600px){.site-header{height:auto;min-height:76px;padding:12px 18px;gap:12px}main{padding:0 18px}.hero{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0}.hero-copy{padding:42px 0 18px}.hero h1{font-size:55px}.hero-art{height:230px;margin-bottom:25px}.snack-hero-card{height:215px;width:100%}.snack-hero-card img{height:125px}.game-grid{grid-template-columns:1fr}.game-art{height:190px}.section-heading h2{font-size:23px}.nav-links{gap:12px;flex-wrap:wrap;justify-content:flex-end}.nav-links>.nav-link:first-child{display:inline}.nav-link{font-size:12px}.account-section{padding-top:0}.site-footer{padding:22px 18px;gap:10px;flex-wrap:wrap}}
+
+/* Typography and footer layout correction — Framer-style type scale */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+html,body,body *,body *::before,body *::after {font-family:'Nunito',system-ui,sans-serif !important;}
+.hero h1,.section-heading h2,.game-card h3,.upload-cta h2,.snack-hero-card strong,.auth-card h2,.profile-card h2,.guest-card h2 {font-family:'Fredoka',system-ui,sans-serif !important;font-weight:600;}
+.site-footer{width:100%!important;max-width:1080px!important;box-sizing:border-box!important;margin:0 auto!important;padding:26px 8px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:24px!important}
+.site-footer>*{min-width:0;max-width:100%}.site-footer p{max-width:420px;line-height:1.55}.site-footer .brand,.site-footer .brand-small{flex:0 0 auto}.site-footer nav,.site-footer .footer-links{display:flex;flex-wrap:wrap;gap:14px}
+@media(max-width:700px){.site-footer{padding:22px 18px!important;align-items:flex-start!important;flex-direction:column!important;gap:14px!important}.site-footer p{max-width:100%}}
