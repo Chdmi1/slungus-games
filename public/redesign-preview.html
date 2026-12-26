@@ -45,13 +45,7 @@
 
   <header class="site-header">
     <a class="brand" href="./" aria-label="Slungus home"><img class="brand-wordmark" src="./slungus-wordmark.webp" alt="Slungus.net"></a>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a class="nav-link" href="#games">Games</a>
-      <a class="nav-link" href="./studio.html">Studio</a>
-      <a class="nav-link" href="./contact.html">Contact</a>
-      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch colour theme">☀ Light mode</button>
-      <span class="auth-nav" data-auth-nav></span><span class="nav-link" data-slungus-rank>Rank: Newcomer</span>
-    </nav>
+    <div class="header-tagline"><span aria-hidden="true">✧</span> Small games. Big good times.</div>
   </header>
 
   <main>
@@ -62,137 +56,9 @@
         <p>Little games for your little breaks. A fresh batch of weird, wonderful fun, made for your browser.</p>
         <a class="button button-primary" href="#games">Explore the games <span aria-hidden="true">✧</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-orbit orbit-one"></div>
-        <div class="art-orbit orbit-two"></div>
-        <div class="art-core"><span>SG</span></div>
-        <span class="art-spark spark-one">✦</span>
-        <span class="art-spark spark-two">✧</span>
-        <span class="art-spark spark-three">✦</span>
-      </div>
+      <div class="hero-art" aria-hidden="true"><div class="snack-hero-card"><img src="./slungus-carrot.svg" alt=""><strong>100% homegrown fun</strong></div></div>
     </section>
 
-
-    <section class="account-section" id="account-area" aria-labelledby="account-heading">
-      <section class="auth-card" data-auth-panel>
-        <span class="eyebrow">YOUR ARCADE PROFILE</span>
-        <h2 id="account-heading" data-auth-heading>Log in or create an account</h2>
-        <p class="auth-intro">Save your arcade profile on this device or jump straight in as a guest.</p>
-        <p class="warning-banner">Your account is stored online. Guest progress is temporary until you create an account.</p>
-
-        <div class="auth-tabs" role="group" aria-label="Account action">
-          <button class="category-filter" type="button" data-select-view="login" aria-pressed="true">Log in</button>
-          <button class="category-filter" type="button" data-select-view="signup" aria-pressed="false">Sign up</button>
-        </div>
-
-        <form class="form-stack" data-auth-form="login" novalidate>
-          <label for="login-username">Email</label>
-          <input id="login-username" name="username" type="text" autocomplete="email" required maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false">
-          <label for="login-password">Password</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
-          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
-          <button class="button button-primary button-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
-        </form>
-
-        <form class="form-stack" data-auth-form="signup" hidden>
-          <div class="email-confirm-notice"><strong>IMPORTANT — EMAIL VERIFICATION REQUIRED</strong><span>After you create your account, open the confirmation email we send you and click its verification link. You cannot log in until you verify your email. Check your Spam/Junk folder too.</span></div>
-          <label for="signup-username">Username</label>
-          <input id="signup-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
-          <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
-          <label for="signup-email">Email</label>
-          <input id="signup-email" name="email" type="email" autocomplete="email" required>
-          <span class="field-hint">Use an email inbox you can open — you must click the verification link.</span>
-          <label for="signup-password">Password</label>
-          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
-          <span class="field-hint">Use at least 10 characters.</span>
-          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
-          <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
-        </form>
-
-        <div class="account-actions">
-          <button class="button button-outline" type="button" data-import>Import Save (.json)</button>
-          <button class="button button-quiet" type="button" data-play-guest>Play as Guest</button>
-        </div>
-      </section>
-
-      <section class="profile-card" data-profile hidden aria-labelledby="profile-heading">
-        <div class="profile-heading">
-          <div>
-            <span class="eyebrow">PLAYER PROFILE</span>
-            <h2 id="profile-heading">Welcome, <span data-profile-username></span></h2>
-          </div>
-          <div class="profile-actions">
-            <button class="button button-primary button-small" type="button" data-export>Export Save (.json)</button>
-            <button class="button button-quiet button-small" type="button" data-logout>Log out</button>
-          </div>
-        </div>
-        <p class="warning-banner">Your online account is active. Some older game progress is still stored locally and has not been migrated yet.</p>
-        <div class="profile-stats">
-          <div class="stat-card"><span class="stat-label">TOTAL POINTS</span><strong data-total-points>0</strong></div>
-          <div class="scores-card">
-            <h3>High scores</h3>
-            <ul data-high-scores></ul>
-          </div>
-        </div>
-        <p class="form-message" data-profile-message role="status" aria-live="polite"></p>
-
-        <section class="settings-panel" aria-labelledby="settings-heading">
-          <div class="settings-heading-row">
-            <div><span class="eyebrow">ACCOUNT</span><h3 id="settings-heading">Settings</h3></div>
-            <button class="button button-outline button-small" type="button" data-settings-toggle aria-expanded="false">Open settings</button>
-          </div>
-          <div data-settings-content hidden>
-            <form class="form-stack" data-username-form novalidate>
-              <h4>Change username</h4>
-              <label for="settings-username">New username</label>
-              <input id="settings-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]+">
-              <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
-              <p class="form-message" data-username-message role="status" aria-live="polite"></p>
-              <button class="button button-primary button-wide" type="submit">Save username</button>
-            </form>
-            <form class="form-stack" data-password-form novalidate>
-              <h4>Change password</h4>
-              <label for="settings-password">New password</label>
-              <input id="settings-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
-              <span class="field-hint">Use at least 10 characters.</span>
-              <label for="settings-password-confirm">Confirm new password</label>
-              <input id="settings-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
-              <p class="form-message" data-password-message role="status" aria-live="polite"></p>
-              <button class="button button-primary button-wide" type="submit">Update password</button>
-            </form>
-          </div>
-        </section>
-
-        <section class="referral-panel" data-referral-panel hidden aria-labelledby="referral-heading">
-          <div class="settings-heading-row">
-            <div><span class="eyebrow">GROW THE ARCADE</span><h3 id="referral-heading">Invite friends</h3></div>
-            <span class="referral-count" data-referral-count>0 successful invites</span>
-          </div>
-          <p>Share your personal link. When a friend signs up through it and verifies their email, your friend receives 1 day of VIP and you receive 3 days of VIP (ad-free).</p><p class="field-hint" data-vip-status>No active VIP</p>
-          <div class="referral-link-row"><input data-referral-link readonly aria-label="Your referral link"><button class="button button-primary button-small" type="button" data-copy-referral>Copy link</button></div>
-          <p class="form-message" data-referral-message role="status" aria-live="polite"></p>
-          <div class="referral-rewards"><strong>Referral rewards</strong><ul><li>Exclusive Slungus skins and cosmetics</li><li>VIP status — ad-free while active</li><li>Mudwater cash and items</li><li>PolyDash cosmetics and unlocks</li></ul></div>
-          <div class="referral-owned" data-referral-owned></div>
-        </section>
-      </section>
-
-      <section class="guest-card" data-guest-panel hidden>
-        <div>
-          <span class="eyebrow">GUEST MODE</span>
-          <h2>Playing as Guest</h2>
-          <p>Your games are ready. Your guest name stays on this browser. Create an account to save your profile online.</p>
-        </div>
-        <button class="button button-outline" type="button" data-logout>Switch account</button>
-      </section>
-    </section>
-
-    <section class="games-section" id="leaderboards" aria-labelledby="leaderboards-heading">
-      <div class="section-heading"><div><span class="eyebrow">THE FRIENDLY COMPETITION</span><h2 id="leaderboards-heading">Global leaderboards</h2></div></div>
-      <div class="game-grid" id="globalLeaderboards">
-        <article class="game-card"><div class="game-card-body"><h3>PolyDash — Fastest times</h3><ol data-board="polydash"><li>Loading leaderboard…</li></ol></div></article>
-        <article class="game-card"><div class="game-card-body"><h3>Mudwater — Highest money</h3><ol data-board="mudwater_money"><li>Loading leaderboard…</li></ol></div></article><article class="game-card"><div class="game-card-body"><h3>Mudwater — Most XP</h3><ol data-board="mudwater_xp"><li>Loading leaderboard…</li></ol></div></article>
-      </div>
-    </section>
 
     <section class="games-section" id="games" aria-labelledby="games-heading">
       <div class="section-heading">
@@ -397,6 +263,133 @@
     </section>
 
     
+    <section class="snack-note" aria-label="A little more play">
+      <span class="snack-note-icon" aria-hidden="true">♡</span>
+      <div><h2>A little less scroll. A little more play.</h2>
+      <p>Handmade little escapes for coffee breaks, bus rides, and whenever life needs a snack.</p></div>
+    </section>
+
+    <section class="account-section" id="account-area" aria-labelledby="account-heading">
+      <section class="auth-card" data-auth-panel>
+        <span class="eyebrow">YOUR ARCADE PROFILE</span>
+        <h2 id="account-heading" data-auth-heading>Log in or create an account</h2>
+        <p class="auth-intro">Save your arcade profile on this device or jump straight in as a guest.</p>
+        <p class="warning-banner">Your account is stored online. Guest progress is temporary until you create an account.</p>
+
+        <div class="auth-tabs" role="group" aria-label="Account action">
+          <button class="category-filter" type="button" data-select-view="login" aria-pressed="true">Log in</button>
+          <button class="category-filter" type="button" data-select-view="signup" aria-pressed="false">Sign up</button>
+        </div>
+
+        <form class="form-stack" data-auth-form="login" novalidate>
+          <label for="login-username">Email</label>
+          <input id="login-username" name="username" type="text" autocomplete="email" required maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
+          <button class="button button-primary button-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <form class="form-stack" data-auth-form="signup" hidden>
+          <div class="email-confirm-notice"><strong>IMPORTANT — EMAIL VERIFICATION REQUIRED</strong><span>After you create your account, open the confirmation email we send you and click its verification link. You cannot log in until you verify your email. Check your Spam/Junk folder too.</span></div>
+          <label for="signup-username">Username</label>
+          <input id="signup-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
+          <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          <span class="field-hint">Use an email inbox you can open — you must click the verification link.</span>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+          <span class="field-hint">Use at least 10 characters.</span>
+          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
+          <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="account-actions">
+          <button class="button button-outline" type="button" data-import>Import Save (.json)</button>
+          <button class="button button-quiet" type="button" data-play-guest>Play as Guest</button>
+        </div>
+      </section>
+
+      <section class="profile-card" data-profile hidden aria-labelledby="profile-heading">
+        <div class="profile-heading">
+          <div>
+            <span class="eyebrow">PLAYER PROFILE</span>
+            <h2 id="profile-heading">Welcome, <span data-profile-username></span></h2>
+          </div>
+          <div class="profile-actions">
+            <button class="button button-primary button-small" type="button" data-export>Export Save (.json)</button>
+            <button class="button button-quiet button-small" type="button" data-logout>Log out</button>
+          </div>
+        </div>
+        <p class="warning-banner">Your online account is active. Some older game progress is still stored locally and has not been migrated yet.</p>
+        <div class="profile-stats">
+          <div class="stat-card"><span class="stat-label">TOTAL POINTS</span><strong data-total-points>0</strong></div>
+          <div class="scores-card">
+            <h3>High scores</h3>
+            <ul data-high-scores></ul>
+          </div>
+        </div>
+        <p class="form-message" data-profile-message role="status" aria-live="polite"></p>
+
+        <section class="settings-panel" aria-labelledby="settings-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">ACCOUNT</span><h3 id="settings-heading">Settings</h3></div>
+            <button class="button button-outline button-small" type="button" data-settings-toggle aria-expanded="false">Open settings</button>
+          </div>
+          <div data-settings-content hidden>
+            <form class="form-stack" data-username-form novalidate>
+              <h4>Change username</h4>
+              <label for="settings-username">New username</label>
+              <input id="settings-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]+">
+              <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+              <p class="form-message" data-username-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Save username</button>
+            </form>
+            <form class="form-stack" data-password-form novalidate>
+              <h4>Change password</h4>
+              <label for="settings-password">New password</label>
+              <input id="settings-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <span class="field-hint">Use at least 10 characters.</span>
+              <label for="settings-password-confirm">Confirm new password</label>
+              <input id="settings-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <p class="form-message" data-password-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Update password</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="referral-panel" data-referral-panel hidden aria-labelledby="referral-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">GROW THE ARCADE</span><h3 id="referral-heading">Invite friends</h3></div>
+            <span class="referral-count" data-referral-count>0 successful invites</span>
+          </div>
+          <p>Share your personal link. When a friend signs up through it and verifies their email, your friend receives 1 day of VIP and you receive 3 days of VIP (ad-free).</p><p class="field-hint" data-vip-status>No active VIP</p>
+          <div class="referral-link-row"><input data-referral-link readonly aria-label="Your referral link"><button class="button button-primary button-small" type="button" data-copy-referral>Copy link</button></div>
+          <p class="form-message" data-referral-message role="status" aria-live="polite"></p>
+          <div class="referral-rewards"><strong>Referral rewards</strong><ul><li>Exclusive Slungus skins and cosmetics</li><li>VIP status — ad-free while active</li><li>Mudwater cash and items</li><li>PolyDash cosmetics and unlocks</li></ul></div>
+          <div class="referral-owned" data-referral-owned></div>
+        </section>
+      </section>
+
+      <section class="guest-card" data-guest-panel hidden>
+        <div>
+          <span class="eyebrow">GUEST MODE</span>
+          <h2>Playing as Guest</h2>
+          <p>Your games are ready. Your guest name stays on this browser. Create an account to save your profile online.</p>
+        </div>
+        <button class="button button-outline" type="button" data-logout>Switch account</button>
+      </section>
+    </section>
+
+    <section class="games-section" id="leaderboards" aria-labelledby="leaderboards-heading">
+      <div class="section-heading"><div><span class="eyebrow">THE FRIENDLY COMPETITION</span><h2 id="leaderboards-heading">Global leaderboards</h2></div></div>
+      <div class="game-grid" id="globalLeaderboards">
+        <article class="game-card"><div class="game-card-body"><h3>PolyDash — Fastest times</h3><ol data-board="polydash"><li>Loading leaderboard…</li></ol></div></article>
+        <article class="game-card"><div class="game-card-body"><h3>Mudwater — Highest money</h3><ol data-board="mudwater_money"><li>Loading leaderboard…</li></ol></div></article><article class="game-card"><div class="game-card-body"><h3>Mudwater — Most XP</h3><ol data-board="mudwater_xp"><li>Loading leaderboard…</li></ol></div></article>
+      </div>
+    </section>
+
     <section class="games-section seo-intro" aria-labelledby="discover-heading">
       <div class="section-heading"><div><span class="eyebrow">PLAY IN YOUR BROWSER</span><h2 id="discover-heading">Free online games at Slungus</h2></div></div>
       <p>Slungus is a community arcade for free online browser games. Play racing time trials, fishing simulators, arcade challenges, action adventures, archery games and multiplayer experiences directly in your browser. No game download is required for the browser games hosted here.</p>
@@ -405,7 +398,7 @@
 
   </main>
 
-  <div class="site-version" aria-label="Website version">v2.2-preview</div>
+  <div class="site-version" aria-label="Website version">v2.3-preview</div>
   <input class="visually-hidden" type="file" accept=".json,application/json" aria-label="Select an arcade save file" data-import-input>
 
   <footer class="site-footer">
