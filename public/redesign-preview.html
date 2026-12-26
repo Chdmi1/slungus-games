@@ -1,0 +1,446 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta property="og:image" content="https://slungus.net/slungus-wordmark.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/svg+xml">
+  <meta name="twitter:image" content="https://slungus.net/slungus-wordmark.webp">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Slungus Games">
+  <meta property="og:title" content="Slungus Games — Play Free Online Browser Games">
+  <meta property="og:description" content="Play free online browser games at Slungus. Discover racing games, fishing simulators, arcade games, action RPGs, archery and multiplayer games — no downloads required.">
+  <meta property="og:url" content="https://slungus.net/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://slungus.net/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100E15">
+  <meta name="description" content="Play free online browser games at Slungus. Discover racing games, fishing simulators, arcade games, action RPGs, archery and multiplayer games — no downloads required.">
+  <title>Slungus Games — Bite sized games</title>
+  <link rel="icon" type="image/svg+xml" href="./slungus-carrot.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Comic+Neue:wght@400;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=slungus-brand-8">\n  <link rel="stylesheet" href="./snack-shelf-preview.css">
+  <link rel="stylesheet" href="./launcher.css">
+  <script>
+    // Always start at the top after a reload or page restoration.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => window.scrollTo(0, 0));
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./auth.js" defer></script>
+  <script src="./leaderboards.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Slungus Games","url":"https://slungus.net/","image":"https://slungus.net/slungus-wordmark.webp","description":"Play free online browser games at Slungus. Discover racing games, fishing simulators, arcade games, action RPGs, archery and multiplayer games — no downloads required.","publisher":{"@type":"Organization","name":"Slungus Games","url":"https://slungus.net/","logo":"https://slungus.net/slungus-wordmark.webp"},"mainEntity":{"@type":"ItemList","name":"Free online browser games","itemListElement":[{"@type":"ListItem","position":1,"name":"PolyDash — Time Trial","url":"https://slungus.net/games/polydash.html"},{"@type":"ListItem","position":2,"name":"Mudwater: Sport Fishing","url":"https://slungus.net/games/mudwater-sport-fishing.html"},{"@type":"ListItem","position":3,"name":"Neon Drift","url":"https://slungus.net/games/neon-drift.html"},{"@type":"ListItem","position":4,"name":"Tidecore","url":"https://slungus.net/games/tidecore.html"},{"@type":"ListItem","position":5,"name":"Floppy Fletchers","url":"https://slungus.net/games/floppy-fletchers.html"}]}}</script>
+</head>
+<body>
+  <div class="slungus-intro" id="slungusIntro" aria-hidden="true">
+    <img src="./slungus-intro.gif" alt="" fetchpriority="high">
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Slungus home"><img class="brand-wordmark" src="./slungus-wordmark.webp" alt="Slungus.net"></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="nav-link" href="#games">Games</a>
+      <a class="nav-link" href="./studio.html">Studio</a>
+      <a class="nav-link" href="./contact.html">Contact</a>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch colour theme">☀ Light mode</button>
+      <span class="auth-nav" data-auth-nav></span><span class="nav-link" data-slungus-rank>Rank: Newcomer</span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse-dot"></span> THE COMMUNITY ARCADE</span>
+        <h1>Small games.<br><span>Big energy.</span></h1>
+        <p>Pick a game, choose your renderer, and chase your next high score.</p>
+        <a class="button button-primary" href="#games">Explore games <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-core"><span>SG</span></div>
+        <span class="art-spark spark-one">✦</span>
+        <span class="art-spark spark-two">✧</span>
+        <span class="art-spark spark-three">✦</span>
+      </div>
+    </section>
+
+
+    <section class="account-section" id="account-area" aria-labelledby="account-heading">
+      <section class="auth-card" data-auth-panel>
+        <span class="eyebrow">YOUR ARCADE PROFILE</span>
+        <h2 id="account-heading" data-auth-heading>Log in or create an account</h2>
+        <p class="auth-intro">Save your arcade profile on this device or jump straight in as a guest.</p>
+        <p class="warning-banner">Your account is stored online. Guest progress is temporary until you create an account.</p>
+
+        <div class="auth-tabs" role="group" aria-label="Account action">
+          <button class="category-filter" type="button" data-select-view="login" aria-pressed="true">Log in</button>
+          <button class="category-filter" type="button" data-select-view="signup" aria-pressed="false">Sign up</button>
+        </div>
+
+        <form class="form-stack" data-auth-form="login" novalidate>
+          <label for="login-username">Email</label>
+          <input id="login-username" name="username" type="text" autocomplete="email" required maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
+          <button class="button button-primary button-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <form class="form-stack" data-auth-form="signup" hidden>
+          <div class="email-confirm-notice"><strong>IMPORTANT — EMAIL VERIFICATION REQUIRED</strong><span>After you create your account, open the confirmation email we send you and click its verification link. You cannot log in until you verify your email. Check your Spam/Junk folder too.</span></div>
+          <label for="signup-username">Username</label>
+          <input id="signup-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+">
+          <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          <span class="field-hint">Use an email inbox you can open — you must click the verification link.</span>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+          <span class="field-hint">Use at least 10 characters.</span>
+          <p class="form-message" data-auth-message role="status" aria-live="polite"></p>
+          <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="account-actions">
+          <button class="button button-outline" type="button" data-import>Import Save (.json)</button>
+          <button class="button button-quiet" type="button" data-play-guest>Play as Guest</button>
+        </div>
+      </section>
+
+      <section class="profile-card" data-profile hidden aria-labelledby="profile-heading">
+        <div class="profile-heading">
+          <div>
+            <span class="eyebrow">PLAYER PROFILE</span>
+            <h2 id="profile-heading">Welcome, <span data-profile-username></span></h2>
+          </div>
+          <div class="profile-actions">
+            <button class="button button-primary button-small" type="button" data-export>Export Save (.json)</button>
+            <button class="button button-quiet button-small" type="button" data-logout>Log out</button>
+          </div>
+        </div>
+        <p class="warning-banner">Your online account is active. Some older game progress is still stored locally and has not been migrated yet.</p>
+        <div class="profile-stats">
+          <div class="stat-card"><span class="stat-label">TOTAL POINTS</span><strong data-total-points>0</strong></div>
+          <div class="scores-card">
+            <h3>High scores</h3>
+            <ul data-high-scores></ul>
+          </div>
+        </div>
+        <p class="form-message" data-profile-message role="status" aria-live="polite"></p>
+
+        <section class="settings-panel" aria-labelledby="settings-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">ACCOUNT</span><h3 id="settings-heading">Settings</h3></div>
+            <button class="button button-outline button-small" type="button" data-settings-toggle aria-expanded="false">Open settings</button>
+          </div>
+          <div data-settings-content hidden>
+            <form class="form-stack" data-username-form novalidate>
+              <h4>Change username</h4>
+              <label for="settings-username">New username</label>
+              <input id="settings-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]+">
+              <span class="field-hint">3–24 characters; letters, numbers, _ and -.</span>
+              <p class="form-message" data-username-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Save username</button>
+            </form>
+            <form class="form-stack" data-password-form novalidate>
+              <h4>Change password</h4>
+              <label for="settings-password">New password</label>
+              <input id="settings-password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <span class="field-hint">Use at least 10 characters.</span>
+              <label for="settings-password-confirm">Confirm new password</label>
+              <input id="settings-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+              <p class="form-message" data-password-message role="status" aria-live="polite"></p>
+              <button class="button button-primary button-wide" type="submit">Update password</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="referral-panel" data-referral-panel hidden aria-labelledby="referral-heading">
+          <div class="settings-heading-row">
+            <div><span class="eyebrow">GROW THE ARCADE</span><h3 id="referral-heading">Invite friends</h3></div>
+            <span class="referral-count" data-referral-count>0 successful invites</span>
+          </div>
+          <p>Share your personal link. When a friend signs up through it and verifies their email, your friend receives 1 day of VIP and you receive 3 days of VIP (ad-free).</p><p class="field-hint" data-vip-status>No active VIP</p>
+          <div class="referral-link-row"><input data-referral-link readonly aria-label="Your referral link"><button class="button button-primary button-small" type="button" data-copy-referral>Copy link</button></div>
+          <p class="form-message" data-referral-message role="status" aria-live="polite"></p>
+          <div class="referral-rewards"><strong>Referral rewards</strong><ul><li>Exclusive Slungus skins and cosmetics</li><li>VIP status — ad-free while active</li><li>Mudwater cash and items</li><li>PolyDash cosmetics and unlocks</li></ul></div>
+          <div class="referral-owned" data-referral-owned></div>
+        </section>
+      </section>
+
+      <section class="guest-card" data-guest-panel hidden>
+        <div>
+          <span class="eyebrow">GUEST MODE</span>
+          <h2>Playing as Guest</h2>
+          <p>Your games are ready. Your guest name stays on this browser. Create an account to save your profile online.</p>
+        </div>
+        <button class="button button-outline" type="button" data-logout>Switch account</button>
+      </section>
+    </section>
+
+    <section class="games-section" id="leaderboards" aria-labelledby="leaderboards-heading">
+      <div class="section-heading"><div><span class="eyebrow">THE FRIENDLY COMPETITION</span><h2 id="leaderboards-heading">Global leaderboards</h2></div></div>
+      <div class="game-grid" id="globalLeaderboards">
+        <article class="game-card"><div class="game-card-body"><h3>PolyDash — Fastest times</h3><ol data-board="polydash"><li>Loading leaderboard…</li></ol></div></article>
+        <article class="game-card"><div class="game-card-body"><h3>Mudwater — Highest money</h3><ol data-board="mudwater_money"><li>Loading leaderboard…</li></ol></div></article><article class="game-card"><div class="game-card-body"><h3>Mudwater — Most XP</h3><ol data-board="mudwater_xp"><li>Loading leaderboard…</li></ol></div></article>
+      </div>
+    </section>
+
+    <section class="games-section" id="games" aria-labelledby="games-heading">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">PICK YOUR PLAY</span>
+          <h2 id="games-heading">Games</h2>
+        </div>
+        <span class="game-count">15 GAMES</span>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Slungus Chat game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Communication</span>
+            <h3>Slungus Chat</h3>
+            <p>Friends, direct messages, group chats and community servers. Press J while playing to open chat without leaving your game.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/slungus-chat.html">Open Slungus Chat</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="PolyDash game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Racing</span>
+            <h3>PolyDash — Time Trial</h3>
+            <p>Race a low-poly circuit, hit every checkpoint, and chase your best time.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/polydash.html?mode=gpu">Play on GPU</a>
+              <a class="button button-outline button-small" href="./games/polydash.html?mode=cpu">Play on CPU</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="PolyTrack game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Racing</span>
+            <h3>PolyTrack</h3>
+            <p>Play the original low-poly racing game by Kodub, with track building and time trials. This is an independent third-party game, not AI-generated or made by Slungus Games.</p>
+            <span class="game-creator">BY KODUB · OFFICIAL GAME</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noopener noreferrer">Play PolyTrack ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Mudwater Sport Fishing game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Simulation</span>
+            <h3>Mudwater: Sport Fishing</h3>
+            <p>Cast a line, explore the water, and land freshwater fish in a detailed fishing sim.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/mudwater-sport-fishing.html?mode=gpu">Play on GPU</a>
+              <a class="button button-outline button-small" href="./games/mudwater-sport-fishing.html?mode=cpu">Play on CPU</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Courtyard 9 game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">FPS / Online</span>
+            <h3>Courtyard 9</h3>
+            <p>Fight through tactical enemy waves, queue with real players, and track AI bot counts.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/courtyard-9.html">Play Courtyard 9</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Neon Drift game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Arcade</span>
+            <h3>Neon Drift</h3>
+            <p>Dodge, shoot, and survive in a neon-lit space shooter.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/neon-drift.html?mode=gpu">Play on GPU</a>
+              <a class="button button-outline button-small" href="./games/neon-drift.html?mode=cpu">Play on CPU</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Tidecore game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Action RPG</span>
+            <h3>Tidecore</h3>
+            <p>Explore islands, battle raiders and bosses, and discover elemental powers.</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/tidecore.html?mode=gpu">Play on GPU</a>
+              <a class="button button-outline button-small" href="./games/tidecore.html?mode=cpu">Play on CPU</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Floppy Fletchers game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Action / Physics</span>
+            <h3>Floppy Fletchers</h3>
+            <p>Draw your bow, shoot arrows, defeat enemies, collect skulls and upgrade your weapons!</p>
+            <span class="game-creator">BY SLUNGUS GAMES</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/floppy-fletchers.html">Play</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Minecraft 1.8.8 game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Sandbox</span>
+            <h3>Minecraft (Eaglercraft) 1.8.8</h3>
+            <p>Explore, build, and survive in the classic 1.8.8 browser edition. Eaglercraft is a third-party project, not an AI-generated game made by Slungus Games.</p>
+            <span class="game-creator">EAGLERCRAFT</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/eaglercraft1-8.html">Play</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Minecraft 1.12.2 game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Sandbox</span>
+            <h3>Minecraft (Eaglercraft) 1.12.2</h3>
+            <p>Build and explore with the 1.12.2 browser edition. Eaglercraft is a third-party project, not an AI-generated game made by Slungus Games.</p>
+            <span class="game-creator">EAGLERCRAFT</span>
+            <div class="game-actions">
+              <a class="button button-primary button-small" href="./games/eaglercraft1-12.html">Play</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="One More Slice game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Arcade / Puzzle</span>
+            <h3>One More Slice</h3>
+            <p>Draw a laser line and slice the target with precision before time runs out.</p>
+            <span class="game-creator">NEW GAME</span>
+            <div class="game-actions"><a class="button button-primary button-small" href="./games/one-more-slice.html">Play</a></div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Orbit Hop game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Arcade / Skill</span>
+            <h3>Orbit Hop</h3>
+            <p>Hop between orbiting worlds and keep your run going.</p>
+            <span class="game-creator">NEW GAME</span>
+            <div class="game-actions"><a class="button button-primary button-small" href="./games/orbit-hop.html">Play</a></div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Breach Protocol Bank game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Action / Tactical</span>
+            <h3>Breach Protocol: Bank</h3>
+            <p>Take on a tactical bank-breach experience with match and story modes.</p>
+            <span class="game-creator">NEW GAME</span>
+            <div class="game-actions"><a class="button button-primary button-small" href="./games/breach-protocol-bank.html">Play</a></div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Slungus Clicker game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Idle / Clicker</span>
+            <h3>Slungus Clicker</h3>
+            <p>Grow your warren, hire rabbit helpers, and build a ridiculous carrot empire.</p>
+            <span class="game-creator">SLUNGUS ORIGINAL</span>
+            <div class="game-actions"><a class="button button-primary button-small" href="./games/slungus-clicker.html">Play</a></div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art"><img class="game-cover" src="./slungus-carrot.svg" alt="Cookie Clicker game icon" loading="lazy" decoding="async"></div>
+          <div class="game-card-body">
+            <span class="game-category">Idle / Clicker</span>
+            <h3>Cookie Clicker</h3>
+            <p>Bake cookies, buy upgrades, and grow your cookie empire. Cookie Clicker was created by Orteil; it is not AI-generated or made by Slungus Games.</p>
+            <span class="game-creator">OFFICIAL WEB VERSION</span>
+            <div class="game-actions"><a class="button button-primary button-small" href="https://orteil.dashnet.org/cookieclicker/" target="_blank" rel="noopener noreferrer">Play Cookie Clicker ↗</a></div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    
+    <section class="games-section seo-intro" aria-labelledby="discover-heading">
+      <div class="section-heading"><div><span class="eyebrow">PLAY IN YOUR BROWSER</span><h2 id="discover-heading">Free online games at Slungus</h2></div></div>
+      <p>Slungus is a community arcade for free online browser games. Play racing time trials, fishing simulators, arcade challenges, action adventures, archery games and multiplayer experiences directly in your browser. No game download is required for the browser games hosted here.</p>
+      <p>Explore <a href="./games/polydash.html">PolyDash, a racing time trial</a>; <a href="./games/mudwater-sport-fishing.html">Mudwater: Sport Fishing</a>, a freshwater fishing simulator; <a href="./games/neon-drift.html">Neon Drift</a>, an arcade space shooter; <a href="./games/tidecore.html">Tidecore</a>, an island action RPG; and <a href="./games/floppy-fletchers.html">Floppy Fletchers</a>, an archery action game. You can also discover puzzle, sandbox, tactical and other arcade games in the collection above.</p>
+    </section>
+
+  </main>
+
+  <div class="site-version" aria-label="Website version">v2.2-preview</div>
+  <input class="visually-hidden" type="file" accept=".json,application/json" aria-label="Select an arcade save file" data-import-input>
+
+  <footer class="site-footer">
+    <a class="brand brand-small" href="./" aria-label="Slungus home"><img class="brand-wordmark" src="./slungus-wordmark.webp" alt="Slungus.net"></a>
+    <p>Small games. Big good times.</p>
+    <p><a href="./studio.html">Studio</a> · <a href="./contact.html">Contact</a> · <a href="https://github.com/Chdmi1/slungus-games" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+    <p class="site-disclaimer" style="max-width:720px;margin:18px auto 0;font-size:13px;line-height:1.6;text-align:center">Not all games on Slungus Games are made by us. Most of our original games are created with the help of AI; some games are independently made by other creators or are third-party projects. Creator credits are shown on game listings where available.</p>
+    <div class="license-notice" style="max-width:720px;margin:18px auto 0;padding:14px 18px;border:1px solid var(--border, #51445d);border-radius:12px;text-align:center;font-size:13px;line-height:1.6">
+      <a rel="license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" aria-label="Creative Commons Attribution 4.0 International License">
+        <img alt="Creative Commons License" style="border-width:0;max-width:88px;height:auto;vertical-align:middle;margin-bottom:8px" src="https://i.creativecommons.org/l/by/4.0/88x31.png">
+      </a>
+      <p style="margin:6px 0">Content on <strong>Slungus Games</strong> is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International License</a>.</p>
+      <p style="margin:6px 0">Please provide clear, easily findable, and legible credit when reusing or adapting our work.</p>
+    </div>
+  </footer>
+
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const button = document.getElementById("themeToggle");
+  const key = "slungus-theme";
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    button.textContent = theme === "dark" ? "☀ Light mode" : "☾ Dark mode";
+    button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    try { localStorage.setItem(key, theme); } catch (_) {}
+  }
+  let saved = "";
+  try { saved = localStorage.getItem(key) || ""; } catch (_) {}
+  setTheme(saved === "light" ? "light" : "dark");
+  button.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+})();
+</script>
+
+</body>
+</html>
