@@ -50,6 +50,9 @@
   #pdBoardBtn{position:fixed;top:14px;left:16px;z-index:6;border:0;border-radius:8px;padding:9px 13px;background:#174d91;color:white;font-weight:800;cursor:pointer}
   #pdBoard{display:none;position:fixed;z-index:7;top:58px;left:16px;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#102746ed;color:white;font:600 14px system-ui;box-shadow:0 8px 30px #1238}
   #pdBoard button{float:right}
+  #pdGhostBtn{position:fixed;top:14px;right:142px;z-index:6;border:0;border-radius:8px;padding:9px 13px;background:#087f8c;color:white;font-weight:800;cursor:pointer}
+  #pdGhostPanel{display:none;position:fixed;z-index:7;top:58px;right:16px;width:min(300px,calc(100vw - 32px));padding:14px;border-radius:12px;background:#102746ed;color:white;font:600 14px system-ui;box-shadow:0 8px 30px #1238}
+  #pdGhostPanel select{width:100%;margin:8px 0;padding:9px;border-radius:7px;border:0}#pdGhostPanel button{border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -64,6 +67,8 @@
 </div>
 <button id="pdBoardBtn" type="button">Leaderboard</button>
 <div id="pdBoard"><button id="pdBoardClose" type="button">Close</button><h3>PolyDash — Fastest times</h3><ol id="pdBoardRows"><li>Loading…</li></ol></div>
+<button id="pdGhostBtn" type="button">World Ghost</button>
+<div id="pdGhostPanel"><button id="pdGhostClose" type="button">Close</button><h3>Race a World Record</h3><label for="pdGhostSelect">Choose a record</label><select id="pdGhostSelect"><option value="">Loading records…</option></select><p id="pdGhostInfo">Choose a world-record run to race its ghost.</p><button id="pdGhostOff" type="button">Turn ghost off</button></div>
 <button id="editBtn">Track Editor</button>
 <div id="editor">
   <h3>Track Editor</h3>
@@ -113,6 +118,58 @@ async function submitPolyDash(seconds){
     console.error('PolyDash leaderboard save failed:', e);
     return { ok: false, message: 'Could not save your time: ' + (e?.message || 'database error') };
   }
+}
+const PD_TRACK_KEY='default-v1';
+let selectedWorldGhost=null;
+async function loadWorldGhosts(){
+  const select=$('pdGhostSelect'); if(!select)return;
+  select.replaceChildren(new Option('Loading records…',''));
+  try{
+    if(!pdSupabase)throw new Error('Leaderboard service unavailable.');
+    const {data,error}=await pdSupabase.from('polydash_ghost_records').select('user_id,score,replay')
+      .eq('track_key',PD_TRACK_KEY).order('score',{ascending:true}).limit(25);
+    if(error)throw error;
+    const rows=data||[];
+    if(!rows.length){select.replaceChildren(new Option('No world records yet',''));return;}
+    const ids=[...new Set(rows.map(x=>x.user_id))];
+    const {data:profiles}=await pdSupabase.from('profiles').select('id,username').in('id',ids);
+    const names=new Map((profiles||[]).map(x=>[x.id,x.username]));
+    select.replaceChildren(new Option('Select a world record…',''));
+    rows.forEach((r,i)=>select.add(new Option('#'+(i+1)+' '+(names.get(r.user_id)||'Player')+' — '+(Number(r.score)/1000).toFixed(3)+' s',String(i))));
+    select._records=rows;
+    $('pdGhostInfo').textContent=rows.length+' world record ghost'+(rows.length===1?'':'s')+' available.';
+  }catch(e){
+    select.replaceChildren(new Option('World records unavailable',''));
+    $('pdGhostInfo').textContent='Run the PolyDash ghost-records database setup to enable this feature.';
+    console.warn('PolyDash world ghosts:',e);
+  }
+}
+function chooseWorldGhost(index){
+  const rows=$('pdGhostSelect')._records||[];
+  selectedWorldGhost=index===''?null:rows[Number(index)]||null;
+  if(!selectedWorldGhost?.replay?.hz||!Array.isArray(selectedWorldGhost.replay.f))selectedWorldGhost=null;
+  $('pdGhostInfo').textContent=selectedWorldGhost?'Racing '+$('pdGhostSelect').selectedOptions[0].textContent+'.':'Ghost disabled.';
+  updateGhost(S.state==='run'?S.t:0);
+}
+$('pdGhostBtn').addEventListener('click',()=>{$('pdGhostPanel').style.display='block';loadWorldGhosts();});
+$('pdGhostClose').addEventListener('click',()=>$('pdGhostPanel').style.display='none');
+$('pdGhostSelect').addEventListener('change',e=>chooseWorldGhost(e.target.value));
+$('pdGhostOff').addEventListener('click',()=>{$('pdGhostSelect').value='';chooseWorldGhost('');});
+async function submitWorldGhost(seconds,frames){
+  try{
+    if(!pdSupabase||!leaderboardEligible||!frames?.length)return;
+    const {data:{session}}=await pdSupabase.auth.getSession(); if(!session?.user)return;
+    const score=Math.round(Number(seconds)*1000);
+    const {data:old,error:readError}=await pdSupabase.from('polydash_ghost_records').select('score')
+      .eq('user_id',session.user.id).eq('track_key',PD_TRACK_KEY).maybeSingle();
+    if(readError)throw readError;
+    if(old&&Number(old.score)<=score)return;
+    const {error}=await pdSupabase.from('polydash_ghost_records').upsert({
+      user_id:session.user.id,track_key:PD_TRACK_KEY,score,replay:{hz:REC_HZ,f:frames}
+    },{onConflict:'user_id,track_key'});
+    if(error)throw error;
+    loadWorldGhosts();
+  }catch(e){console.warn('Could not save PolyDash world ghost:',e);}
 }
 async function showPolyDashBoard(){
   const box=$('pdBoard'),list=$('pdBoardRows');
@@ -387,7 +444,7 @@ const ghost = new THREE.Group(); ghost.visible = false; scene.add(ghost);
 const gq0 = new THREE.Quaternion(), gq1 = new THREE.Quaternion();
 // Place the ghost at run-time t, interpolating between the two surrounding 30 Hz frames
 function updateGhost(t) {
-  const gd = pb && pb.ghost;
+  const gd = (selectedWorldGhost && selectedWorldGhost.replay) || (pb && pb.ghost);
   if (!gd || !gd.f || gd.f.length < 14) { ghost.visible = false; return; }
   const f = gd.f, n = f.length / 7, x = clamp(t * gd.hz, 0, n - 1);
   const i = Math.floor(x), j = Math.min(i + 1, n - 1), a = x - i, A = i * 7, B = j * 7;
@@ -598,6 +655,8 @@ function onGate(g, tc) {
   if (g.label === 'FINISH') {
     S.state = 'finished'; S.finalT = tc;
     if (leaderboardEligible) {
+      if ((rec.length / 7 - 1) / REC_HZ < tc) pushFrame();
+      submitWorldGhost(tc,rec.slice());
       submitPolyDash(tc).then(result => {
         if (!result.ok) msg('FINISH  ' + fmt(tc) + '\\n' + result.message + '\\nT to try again', 0);
         else if (result.improved) msg('FINISH  ' + fmt(tc) + '\\nGLOBAL LEADERBOARD UPDATED!\\nT to try again', 0);
@@ -608,8 +667,7 @@ function onGate(g, tc) {
     }
     const best = !pb || tc < pb.t;
     if (best) {
-      // close the recording with a frame at/after the finish time, then save it alongside the PB
-      if ((rec.length / 7 - 1) / REC_HZ < tc) pushFrame();
+      // Keep the completed recording with the local personal best.
       pb = { t: tc, splits: S.splits.slice(), ghost: { hz: REC_HZ, f: rec.slice() } };
       savePB(pb); refreshPB();
     }
@@ -755,8 +813,10 @@ function loadCustom() {
 }
 function loadDefault() {
   leaderboardEligible = true;
+  selectedWorldGhost=null;
   clearTrack(); tgt = trackGroup; buildDefault();
   PB_KEY = 'polydash.pb.v1'; pb = loadPB(); makeRows(); restart();
+  loadWorldGhosts();
 }
 
 /* ---- Editor state, preview scene objects ---- */
