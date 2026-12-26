@@ -1,0 +1,70 @@
+/* Slungus Framer-inspired redesign preview. Only loaded by redesign-preview.html. */
+:root {
+ --bg:#fff9ed; --panel:#fffef9; --panel-raised:#f4f0e5; --line:rgba(27,57,42,.22);
+ --text:#193d2d; --muted:#435b4d; --purple:#f15a24; --cyan:#246b4a;
+ --font-display:"Bowlby One SC",system-ui,sans-serif; --font-body:"Karla",system-ui,sans-serif;
+ color-scheme:light;
+}
+html,body {background:#fff9ed;color:#193d2d}
+body {background:#fff9ed}
+.site-header {max-width:1080px;height:106px;padding:0 8px;border-bottom:1px solid #dfddcf}
+.brand-wordmark {display:block;width:142px;height:auto}
+.nav-link,.nav-button {color:#294c39}
+.nav-link:hover,.nav-button:hover {color:#ed531e}
+.nav-links {gap:22px}
+main {max-width:1080px;padding:0 8px}
+.hero {min-height:400px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:45px}
+.hero-copy {padding:48px 0 54px}
+.eyebrow {color:#246b4a;letter-spacing:.09em;font-size:11px}
+.pulse-dot {background:#f15a24;box-shadow:none}
+.hero h1 {font-family:var(--font-display);font-size:clamp(54px,6vw,76px);letter-spacing:-.04em;line-height:1.04;color:#246b4a;margin:18px 0}
+.hero h1 span {background:none;color:#246b4a;-webkit-text-fill-color:#246b4a}
+.hero-copy>p {color:#294c39;font-size:15px;max-width:380px}
+.button {border-radius:999px;font-size:13px}
+.button-primary {background:#f15a24;color:#fff;border:2px solid #193d2d;box-shadow:0 4px 0 #193d2d}
+.button-primary:hover {background:#ff713d;box-shadow:0 6px 0 #193d2d}
+.button-outline {border-color:#246b4a;color:#246b4a;background:#fff}
+.button-quiet {border-color:#d9ddcf;color:#294c39;background:#fff}
+.hero-art {position:relative;inset:auto;width:100%;height:310px;display:grid;place-items:center;opacity:1}
+.snack-hero-card {width:min(100%,450px);height:290px;border:2px solid #294c39;border-radius:28% 23% 7% 7% / 28% 25% 8% 8%;background:#e8efdc;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transform:rotate(2deg)}
+.snack-hero-card img {width:145px;height:165px;object-fit:contain}
+.snack-hero-card strong {font-family:var(--font-display);font-size:15px}
+.games-section {padding:28px 0 58px}
+.section-heading {align-items:center;margin-bottom:22px}
+.section-heading h2,.upload-cta h2 {font-family:var(--font-display);font-size:27px;letter-spacing:-.025em;color:#193d2d}
+.game-count {color:#246b4a;letter-spacing:0;font-weight:700;font-size:11px}
+.game-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.game-card {background:#fff;border:2px solid #294c39;border-radius:17px;box-shadow:0 4px 0 #294c39;transition:transform .18s ease,box-shadow .18s ease}
+.game-card:hover {transform:translateY(-4px);border-color:#294c39;box-shadow:0 8px 0 #294c39}
+.game-art {height:158px;background:#e8efdc}
+.game-cover {object-fit:cover}
+.game-card-body {padding:14px 14px 16px}
+.game-category {color:#246b4a;font-size:10px;letter-spacing:.07em}
+.game-card h3 {font-family:var(--font-display);font-size:15px;color:#193d2d;white-space:normal}
+.game-card-body p {color:#294c39;font-size:12px;min-height:54px}
+.game-creator {color:#56705e}
+.account-section {padding:10px 0 42px}
+.auth-card,.profile-card,.guest-card {background:#fff;border:2px solid #294c39;border-radius:18px;box-shadow:0 4px 0 #294c39;color:#193d2d}
+.auth-card h2,.profile-card h2,.guest-card h2 {color:#193d2d}
+.auth-intro,.guest-card p {color:#435b4d}
+.warning-banner {background:#fff2df;border-color:#f4c49e;color:#75451f}
+.category-filter {background:#fff;color:#294c39;border-color:#d4ddcf}
+.category-filter[aria-pressed=true] {background:#e8efdc;color:#193d2d;border-color:#246b4a}
+.form-stack label {color:#294c39}
+.form-stack input,.form-stack textarea,.form-stack select {background:#fff;color:#193d2d;border-color:#cbd5c8}
+.form-stack input:focus,.form-stack textarea:focus,.form-stack select:focus {border-color:#246b4a;box-shadow:0 0 0 3px #246b4a18}
+.stat-card,.scores-card {background:#f8f5eb;border-color:#d5ddcf}
+.stat-card strong,.scores-card li strong {color:#246b4a}
+.scores-card h3 {color:#193d2d}
+.scores-card li {color:#435b4d}
+.upload-cta {background:#ffe4cb;border:2px solid #294c39;border-radius:18px}
+.cta-icon {color:#246b4a;border-color:#9ab49c}
+.upload-cta p {color:#435b4d}
+.site-footer {max-width:1080px;border-top:1px solid #dfddcf}
+.site-footer p {color:#526b5b}
+.site-version {position:fixed;left:12px;bottom:10px;z-index:1000;padding:5px 8px;border:1px solid #cbd5c8;border-radius:8px;background:#fff9ed;color:#294c39;font:600 10px var(--font-body)}
+.seo-intro {color:#294c39}
+.seo-intro p {line-height:1.7}
+a {color:inherit}
+@media(max-width:900px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:20px}.hero-art{height:260px}.snack-hero-card{height:240px}}
+@media(max-width:600px){.site-header{height:auto;min-height:76px;padding:12px 18px;gap:12px}main{padding:0 18px}.hero{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0}.hero-copy{padding:42px 0 18px}.hero h1{font-size:55px}.hero-art{height:230px;margin-bottom:25px}.snack-hero-card{height:215px;width:100%}.snack-hero-card img{height:125px}.game-grid{grid-template-columns:1fr}.game-art{height:190px}.section-heading h2{font-size:23px}.nav-links{gap:12px;flex-wrap:wrap;justify-content:flex-end}.nav-links>.nav-link:first-child{display:inline}.nav-link{font-size:12px}.account-section{padding-top:0}.site-footer{padding:22px 18px;gap:10px;flex-wrap:wrap}}
