@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#100E15">
+<title>Slungus Admin Panel</title><link rel="icon" href="../slungus-carrot.svg">
+<link rel="stylesheet" href="./panel.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="./panel.js"></script>
+</head>
+<body>
+<header><a href="../" class="brand">SLUNGUS <span>/ PANEL</span></a><a href="../" class="back">← Back to arcade</a></header>
+<main>
+<section class="intro"><p class="eyebrow">PRIVATE ARCADE TOOLS</p><h1>Game panel<span>.</span></h1><p>Add games to the Slungus arcade. Changes appear on the homepage automatically.</p></section>
+<section class="panel" id="loginPanel">
+<h2>Admin sign in</h2><form id="loginForm"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" autocomplete="current-password" required><button type="submit">Unlock panel →</button><p class="message" id="loginMessage" role="status"></p></form>
+</section>
+<section class="panel" id="managePanel" hidden>
+<div class="panel-heading"><div><p class="eyebrow">GAME LIBRARY</p><h2>Add a game</h2></div><button class="quiet" id="logoutButton" type="button">Lock panel</button></div>
+<form id="gameForm">
+<label for="gameName">Game name</label><input id="gameName" maxlength="70" required placeholder="e.g. Slungus Kart">
+<label for="gameUrl">Game URL</label><input id="gameUrl" type="text" maxlength="500" required placeholder="./games/my-game.html or https://example.com">
+<p class="hint">Use a path on slungus.net or a full HTTPS link.</p>
+<label for="gameDescription">Description</label><textarea id="gameDescription" maxlength="240" rows="3" placeholder="What is the game about?"></textarea>
+<div class="two"><div><label for="gameCategory">Category</label><input id="gameCategory" maxlength="35" placeholder="Arcade"></div><div><label for="gameCreator">Creator credit</label><input id="gameCreator" maxlength="50" placeholder="BY SLUNGUS GAMES"></div></div>
+<label>Game icon</label><div class="icon-choice"><label class="choice"><input type="radio" name="iconMode" value="default" checked> Default Slungus icon</label><label class="choice"><input type="radio" name="iconMode" value="upload"> Upload my own</label></div>
+<div id="iconUpload" hidden><input id="gameIcon" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">PNG, JPG, WEBP or GIF. Maximum 2 MB.</p></div>
+<div class="preview"><img id="iconPreview" src="../slungus-carrot.svg" alt="Icon preview"><span>ICON PREVIEW</span></div>
+<button type="submit" id="saveButton">Add game to Slungus →</button><p class="message" id="formMessage" role="status"></p>
+</form>
+<div class="library-heading"><h2>Published games</h2><span id="gameCount">0 games</span></div><div id="gameList" class="game-list"><p class="hint">Loading games…</p></div>
+</section>
+</main>
+<footer>SLUNGUS GAMES · ADMIN PANEL</footer>
+</body></html>
