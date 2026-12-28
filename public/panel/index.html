@@ -6,6 +6,7 @@
 <title>Slungus Admin Panel</title><link rel="icon" href="../slungus-carrot.svg">
 <link rel="stylesheet" href="./panel.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script defer src="./panel.js"></script>
 </head>
 <body>
@@ -19,8 +20,7 @@
 <div class="panel-heading"><div><p class="eyebrow">GAME LIBRARY</p><h2>Add a game</h2></div><button class="quiet" id="logoutButton" type="button">Lock panel</button></div>
 <form id="gameForm">
 <label for="gameName">Game name</label><input id="gameName" maxlength="70" required placeholder="e.g. Slungus Kart">
-<label for="gameUrl">Game URL</label><input id="gameUrl" type="text" maxlength="500" required placeholder="./games/my-game.html or https://example.com">
-<p class="hint">Use a path on slungus.net or a full HTTPS link.</p>
+<label>Game files</label><div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop a ZIP or HTML game file"><strong>Drop your game here</strong><span>or click to browse · .ZIP or .HTML</span><input id="gameFiles" type="file" accept=".zip,.html,.htm,application/zip,text/html" hidden></div><p class="hint">Upload a single HTML file, or a ZIP containing index.html and its assets. Maximum 30 MB total; each file must be 4 MB or smaller.</p><p id="fileSummary" class="file-summary">No game selected.</p>
 <label for="gameDescription">Description</label><textarea id="gameDescription" maxlength="240" rows="3" placeholder="What is the game about?"></textarea>
 <div class="two"><div><label for="gameCategory">Category</label><input id="gameCategory" maxlength="35" placeholder="Arcade"></div><div><label for="gameCreator">Creator credit</label><input id="gameCreator" maxlength="50" placeholder="BY SLUNGUS GAMES"></div></div>
 <label>Game icon</label><div class="icon-choice"><label class="choice"><input type="radio" name="iconMode" value="default" checked> Default Slungus icon</label><label class="choice"><input type="radio" name="iconMode" value="upload"> Upload my own</label></div>
