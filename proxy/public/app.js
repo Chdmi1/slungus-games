@@ -26,7 +26,8 @@ async function init(){
  const wisp=(location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/wisp/";
  let transport;
  if(transportMode==="epoxy"){
-  const {EpoxyClient}=await import("/epoxy/index.mjs");
+  // epoxy-transport 3.x exposes its ESM client as the default export.
+  const {default:EpoxyClient}=await import("/epoxy/index.mjs");
   transport=new EpoxyClient({wisp});
  }else{
   const {default:LibcurlClient}=await import("/libcurl/index.mjs");
