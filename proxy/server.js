@@ -28,10 +28,17 @@ app.use((req,res,next)=>{
   res.setHeader("Cross-Origin-Opener-Policy","same-origin");
   res.setHeader("Cross-Origin-Embedder-Policy","require-corp");
   res.setHeader("Cross-Origin-Resource-Policy","same-origin");
+  // Permit the published Google Sites origin to frame the proxy.
+  res.setHeader("Content-Security-Policy","frame-ancestors 'self' https://sites.google.com");
   if(req.path==="/sw.js" || req.path==="/app.js" || req.path==="/") res.setHeader("Cache-Control","no-cache");
   next();
 });
-app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,crossOriginOpenerPolicy:false}));
+app.use(helmet({
+  contentSecurityPolicy:false,
+  crossOriginEmbedderPolicy:false,
+  crossOriginOpenerPolicy:false,
+  xFrameOptions:false
+}));
 app.get("/health",(_req,res)=>res.json({ok:true,service:"slungus-proxy",version:"1.0.4"}));
 app.use("/scramjet/",express.static(scramjetPath,{fallthrough:false}));
 app.use("/controller/",express.static(controllerPath,{fallthrough:false}));
