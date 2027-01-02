@@ -2,7 +2,8 @@ const input=document.getElementById("address");
 const form=document.getElementById("searchForm");
 const statusEl=document.getElementById("status");
 const frameHost=document.getElementById("browserHost");
-const transportMode=new URLSearchParams(location.search).get("transport")==="libcurl"?"libcurl":"epoxy";
+// Restore the previous Libcurl transport as the default. Epoxy remains available via ?transport=epoxy.
+const transportMode=new URLSearchParams(location.search).get("transport")==="epoxy"?"epoxy":"libcurl";
 let controller,frame;
 function status(message,good=false){statusEl.textContent=message;statusEl.dataset.good=String(good);}
 function normalize(value){
@@ -14,19 +15,34 @@ function normalize(value){
 async function waitForSW(registration){
  if(navigator.serviceWorker.controller)return navigator.serviceWorker.controller;
  return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>reject(new Error("Service worker did not take control. Reload and try again.")),12000);
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(timer);resolve(navigator.serviceWorker.controller);},{once:true});
+  let settled=false;
+  const finish=(controller)=>{
+   if(settled||!controller)return;
+   settled=true;
+   clearTimeout(timer);
+   navigator.serviceWorker.removeEventListener("controllerchange",onChange);
+   resolve(controller);
+  };
+  const onChange=()=>finish(navigator.serviceWorker.controller);
+  const timer=setTimeout(()=>{
+   if(settled)return;
+   settled=true;
+   navigator.serviceWorker.removeEventListener("controllerchange",onChange);
+   reject(new Error("Service worker did not take control. Try reloading the page."));
+  },20000);
+  // Listen before checking again to avoid missing a fast controllerchange event.
+  navigator.serviceWorker.addEventListener("controllerchange",onChange);
+  finish(navigator.serviceWorker.controller);
+  if(registration.active && navigator.serviceWorker.controller) finish(navigator.serviceWorker.controller);
  });
 }
 async function init(){
  status("Starting secure browser engine ("+transportMode+")…");
  const registration=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
- await navigator.serviceWorker.ready;
  const sw=await waitForSW(registration);
  const wisp=(location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/wisp/";
  let transport;
  if(transportMode==="epoxy"){
-  // epoxy-transport 3.x exposes its ESM client as the default export.
   const {default:EpoxyClient}=await import("/epoxy/index.mjs");
   transport=new EpoxyClient({wisp});
  }else{
